@@ -9,17 +9,24 @@ import { START as KITCHEN_START } from '../kitchen/src/config.js';
 import { ColdStoreScene } from '../coldstore/src/scene.js';
 import { ColdStoreControls } from '../coldstore/src/player.js';
 import { START as COLDSTORE_START } from '../coldstore/src/config.js';
+import { StorageScene } from '../storage/src/scene.js';
+import { StorageControls } from '../storage/src/player.js';
+import { START as STORAGE_START } from '../storage/src/config.js';
+import { LoungeScene } from '../lounge/src/scene.js';
+import { LoungeControls } from '../lounge/src/player.js';
+import { START as LOUNGE_START } from '../lounge/src/config.js';
 import { clamp } from '../dining/src/utils.js';
 
 /* ------------------------------------------------------------------ *
- * One page, four scenes.
+ * One page, six scenes.
  *
  * The dorm scene keeps its fixed eye point and look-only interaction;
- * the dining hall, the restaurant kitchen and the walk-in cold store all
- * use first-person walking controllers. Only one scene is rendered at a
- * time, but all four stay resident so switching is instant. The kitchen
- * cold-room door and the cold store's own heavy door are a bidirectional
- * portal pair.
+ * the dining hall, the restaurant kitchen, the walk-in cold store, the
+ * storage room and the second-floor lounge all use first-person walking
+ * controllers. Only one scene is rendered at a time, but all six stay
+ * resident so switching is instant. The kitchen cold-room door and the
+ * cold store's own heavy door are a bidirectional portal pair; the
+ * storage door is a locked hook for a future corridor.
  * ------------------------------------------------------------------ */
 
 const canvas = document.getElementById('stage');
@@ -43,6 +50,8 @@ const dormControls = document.getElementById('dormControls');
 const diningControlsBar = document.getElementById('diningControls');
 const kitchenControlsBar = document.getElementById('kitchenControls');
 const coldstoreControlsBar = document.getElementById('coldstoreControls');
+const storageControlsBar = document.getElementById('storageControls');
+const loungeControlsBar = document.getElementById('loungeControls');
 const sceneTabs = Array.from(document.querySelectorAll('.scene-tab'));
 
 const params = new URLSearchParams(window.location.search);
@@ -77,6 +86,10 @@ let kitchenScene = null;
 let kitchenControls = null;
 let coldStoreScene = null;
 let coldStoreControls = null;
+let storageScene = null;
+let storageControls = null;
+let loungeScene = null;
+let loungeControls = null;
 let raycaster = null;
 let dormHome = null;
 let dormYaw = 0;
@@ -84,6 +97,8 @@ let dormPitch = 0;
 let diningView = null;
 let kitchenView = null;
 let coldstoreView = null;
+let storageView = null;
+let loungeView = null;
 let rafId = 0;
 let toastTimer = 0;
 let lastFrameTime = performance.now();
@@ -106,6 +121,8 @@ function activeScene() {
   if (state.active === 'dining') return diningScene;
   if (state.active === 'kitchen') return kitchenScene;
   if (state.active === 'coldstore') return coldStoreScene;
+  if (state.active === 'storage') return storageScene;
+  if (state.active === 'lounge') return loungeScene;
   return dormScene;
 }
 
@@ -113,6 +130,8 @@ function activeMeshes() {
   if (state.active === 'dining') return diningScene.getInteractableMeshes();
   if (state.active === 'kitchen') return kitchenScene.getInteractableMeshes();
   if (state.active === 'coldstore') return coldStoreScene.getInteractableMeshes();
+  if (state.active === 'storage') return storageScene.getInteractableMeshes();
+  if (state.active === 'lounge') return loungeScene.getInteractableMeshes();
   return dormScene.interactiveMeshes;
 }
 
@@ -120,6 +139,8 @@ function activeItem(id) {
   if (state.active === 'dining') return diningScene.interactiveById.get(id);
   if (state.active === 'kitchen') return kitchenScene.interactiveById.get(id);
   if (state.active === 'coldstore') return coldStoreScene.interactiveById.get(id);
+  if (state.active === 'storage') return storageScene.interactiveById.get(id);
+  if (state.active === 'lounge') return loungeScene.interactiveById.get(id);
   return dormScene.interactiveById.get(id);
 }
 
@@ -148,7 +169,11 @@ function updateProjection() {
       ? KITCHEN_START.fov
       : state.active === 'coldstore'
         ? COLDSTORE_START.fov
-        : dormHome.fov;
+        : state.active === 'storage'
+          ? STORAGE_START.fov
+          : state.active === 'lounge'
+            ? LOUNGE_START.fov
+            : dormHome.fov;
   camera.aspect = aspect;
   camera.fov = aspect < 0.85 ? 78 : baseFov;
   camera.updateProjectionMatrix();
@@ -174,7 +199,11 @@ function setScene(name, { updateHash = true, resetView = false } = {}) {
       ? 'kitchen'
       : name === 'coldstore'
         ? 'coldstore'
-        : 'dorm';
+        : name === 'storage'
+          ? 'storage'
+          : name === 'lounge'
+            ? 'lounge'
+            : 'dorm';
   if (state.active === next && state.ready) {
     return;
   }
@@ -194,6 +223,16 @@ function setScene(name, { updateHash = true, resetView = false } = {}) {
     coldStoreControls.enabled = false;
     coldStoreControls.keys.clear();
   }
+  if (storageControls) {
+    if (state.active === 'storage') storageView = storageControls.getView();
+    storageControls.enabled = false;
+    storageControls.keys.clear();
+  }
+  if (loungeControls) {
+    if (state.active === 'lounge') loungeView = loungeControls.getView();
+    loungeControls.enabled = false;
+    loungeControls.keys.clear();
+  }
 
   state.active = next;
   state.recenter = null;
@@ -202,6 +241,8 @@ function setScene(name, { updateHash = true, resetView = false } = {}) {
     if (next === 'dining') diningView = null;
     else if (next === 'kitchen') kitchenView = null;
     else if (next === 'coldstore') coldstoreView = null;
+    else if (next === 'storage') storageView = null;
+    else if (next === 'lounge') loungeView = null;
     else {
       dormYaw = dormHome.yaw;
       dormPitch = dormHome.pitch;
@@ -255,6 +296,34 @@ function setScene(name, { updateHash = true, resetView = false } = {}) {
       pitch: COLDSTORE_START.pitch,
     };
     coldStoreControls.setView(view);
+  } else if (next === 'storage') {
+    camera.near = 0.03;
+    camera.far = 20;
+    camera.fov = STORAGE_START.fov;
+    camera.updateProjectionMatrix();
+    storageControls.enabled = true;
+    storageControls.keys.clear();
+    const view = storageView || {
+      x: STORAGE_START.x,
+      z: STORAGE_START.z,
+      yaw: STORAGE_START.yaw,
+      pitch: STORAGE_START.pitch,
+    };
+    storageControls.setView(view);
+  } else if (next === 'lounge') {
+    camera.near = 0.04;
+    camera.far = 80;
+    camera.fov = LOUNGE_START.fov;
+    camera.updateProjectionMatrix();
+    loungeControls.enabled = true;
+    loungeControls.keys.clear();
+    const view = loungeView || {
+      x: LOUNGE_START.x,
+      z: LOUNGE_START.z,
+      yaw: LOUNGE_START.yaw,
+      pitch: LOUNGE_START.pitch,
+    };
+    loungeControls.setView(view);
   } else {
     camera.near = 0.035;
     camera.far = 45;
@@ -265,7 +334,15 @@ function setScene(name, { updateHash = true, resetView = false } = {}) {
 
   updateProjection();
   if (renderer) {
-    renderer.toneMappingExposure = next === 'kitchen' ? 0.96 : next === 'coldstore' ? 0.85 : 1.02;
+    renderer.toneMappingExposure = next === 'kitchen'
+      ? 0.96
+      : next === 'coldstore'
+        ? 0.85
+        : next === 'storage'
+          ? 0.9
+          : next === 'lounge'
+            ? 1.04
+            : 1.02;
     renderer.shadowMap.needsUpdate = true;
   }
   updateSceneUI();
@@ -284,7 +361,11 @@ function setScene(name, { updateHash = true, resetView = false } = {}) {
         ? '#kitchen'
         : next === 'coldstore'
           ? '#coldstore'
-          : '#dorm';
+          : next === 'storage'
+            ? '#storage'
+            : next === 'lounge'
+              ? '#lounge'
+              : '#dorm';
     try {
       window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}${hash}`);
     } catch {
@@ -306,6 +387,8 @@ const DOOR_SPAWNS = Object.freeze({
   kitchenFromCold: { x: 4.6, z: -10.15, yaw: Math.PI, pitch: 0 },
   // Just inside the cold-store door, facing up the single aisle.
   coldstore: { x: COLDSTORE_START.x, z: 2.3, yaw: 0, pitch: -0.02 },
+  // Just inside the storage door, facing the five-tier shelf.
+  storage: { x: STORAGE_START.x, z: STORAGE_START.z, yaw: STORAGE_START.yaw, pitch: STORAGE_START.pitch },
 });
 
 function transitionToScene(next, label, spawnOverride = null) {
@@ -326,6 +409,10 @@ function transitionToScene(next, label, spawnOverride = null) {
   if (coldStoreControls) {
     coldStoreControls.enabled = false;
     coldStoreControls.keys.clear();
+  }
+  if (storageControls) {
+    storageControls.enabled = false;
+    storageControls.keys.clear();
   }
   if (sceneTransitionTitle) sceneTransitionTitle.textContent = label;
   if (sceneTransition) {
@@ -349,6 +436,10 @@ function transitionToScene(next, label, spawnOverride = null) {
       coldStoreControls.enabled = false;
       coldStoreControls.keys.clear();
     }
+    if (storageControls) {
+      storageControls.enabled = false;
+      storageControls.keys.clear();
+    }
 
     window.setTimeout(() => {
       if (sceneTransition) {
@@ -360,6 +451,7 @@ function transitionToScene(next, label, spawnOverride = null) {
         if (state.active === 'dining' && diningControls) diningControls.enabled = true;
         if (state.active === 'kitchen' && kitchenControls) kitchenControls.enabled = true;
         if (state.active === 'coldstore' && coldStoreControls) coldStoreControls.enabled = true;
+        if (state.active === 'storage' && storageControls) storageControls.enabled = true;
         markHoverDirty();
       }, 360);
     }, 500);
@@ -370,20 +462,38 @@ function updateSceneUI() {
   const dining = state.active === 'dining';
   const kitchen = state.active === 'kitchen';
   const coldstore = state.active === 'coldstore';
-  const title = dining ? '学生餐厅' : kitchen ? '餐厅后厨' : coldstore ? '冷库储藏室' : '单人宿舍';
+  const storage = state.active === 'storage';
+  const lounge = state.active === 'lounge';
+  const title = dining
+    ? '学生餐厅'
+    : kitchen
+      ? '餐厅后厨'
+      : coldstore
+        ? '冷库储藏室'
+        : storage
+          ? '杂物间'
+          : lounge
+            ? '生活区二层休息厅'
+            : '单人宿舍';
   const eyebrow = dining
     ? "Hope's Peak · Dining Hall"
     : kitchen
       ? "Hope's Peak · Kitchen"
       : coldstore
         ? "Hope's Peak · Cold Store"
-        : "Hope's Peak · Dormitory";
+        : storage
+          ? "Hope's Peak · Storage Room"
+          : lounge
+            ? "Hope's Peak · Living Area 2F Lounge"
+            : "Hope's Peak · Dormitory";
   if (sceneTitle) sceneTitle.textContent = title;
   if (sceneEyebrow) sceneEyebrow.textContent = eyebrow;
-  if (dormControls) dormControls.classList.toggle('is-hidden', dining || kitchen || coldstore);
+  if (dormControls) dormControls.classList.toggle('is-hidden', dining || kitchen || coldstore || storage || lounge);
   if (diningControlsBar) diningControlsBar.classList.toggle('is-hidden', !dining);
   if (kitchenControlsBar) kitchenControlsBar.classList.toggle('is-hidden', !kitchen);
   if (coldstoreControlsBar) coldstoreControlsBar.classList.toggle('is-hidden', !coldstore);
+  if (storageControlsBar) storageControlsBar.classList.toggle('is-hidden', !storage);
+  if (loungeControlsBar) loungeControlsBar.classList.toggle('is-hidden', !lounge);
   sceneTabs.forEach((tab) => {
     const active = tab.dataset.scene === state.active;
     tab.classList.toggle('is-active', active);
@@ -401,6 +511,10 @@ function look(deltaX, deltaY, sensitivity) {
     kitchenControls.look(deltaX, deltaY, sensitivity);
   } else if (state.active === 'coldstore') {
     coldStoreControls.look(deltaX, deltaY, sensitivity);
+  } else if (state.active === 'storage') {
+    storageControls.look(deltaX, deltaY, sensitivity);
+  } else if (state.active === 'lounge') {
+    loungeControls.look(deltaX, deltaY, sensitivity);
   } else {
     dormYaw -= deltaX * sensitivity;
     dormPitch = clamp(dormPitch - deltaY * sensitivity, -Math.PI / 2 + 0.075, Math.PI / 2 - 0.075);
@@ -423,6 +537,16 @@ function recenterView() {
   }
   if (state.active === 'coldstore') {
     if (coldStoreControls.recenter()) showToast('视野回正', 700);
+    markHoverDirty();
+    return;
+  }
+  if (state.active === 'storage') {
+    if (storageControls.recenter()) showToast('视野回正', 700);
+    markHoverDirty();
+    return;
+  }
+  if (state.active === 'lounge') {
+    if (loungeControls.recenter()) showToast('视野回正', 700);
     markHoverDirty();
     return;
   }
@@ -470,6 +594,8 @@ function setFrozen(value, announce = false) {
   if (diningControls) diningControls.setFrozen(state.frozen);
   if (kitchenControls) kitchenControls.setFrozen(state.frozen);
   if (coldStoreControls) coldStoreControls.setFrozen(state.frozen);
+  if (storageControls) storageControls.setFrozen(state.frozen);
+  if (loungeControls) loungeControls.setFrozen(state.frozen);
   document.body.classList.toggle('is-view-frozen', state.frozen);
   if (announce) showToast(state.frozen ? '视线已固定 · 右键解锁' : '视线已解锁', 1200);
   markHoverDirty();
@@ -489,7 +615,17 @@ function pickAt(clientX, clientY) {
   camera.updateMatrixWorld(true);
   const ndcX = state.isFullscreen ? 0 : (clientX / window.innerWidth) * 2 - 1;
   const ndcY = state.isFullscreen ? 0 : -(clientY / window.innerHeight) * 2 + 1;
-  raycaster.far = state.active === 'dining' ? 4.2 : state.active === 'kitchen' ? 4.2 : state.active === 'coldstore' ? 3.6 : 12;
+  raycaster.far = state.active === 'dining'
+    ? 4.2
+    : state.active === 'kitchen'
+      ? 4.2
+      : state.active === 'coldstore'
+        ? 3.6
+        : state.active === 'storage'
+          ? 3.8
+          : state.active === 'lounge'
+            ? 3.8
+            : 12;
   raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
   const hits = raycaster.intersectObjects(activeMeshes(), false);
   for (const hit of hits) {
@@ -511,7 +647,7 @@ function setPromptItem(item) {
       crosshair.classList.add('has-target');
       if (!state.isFullscreen) document.body.classList.add('can-interact');
     } else if (item.locked) {
-      interactionText.textContent = `${item.label} · 暂未开放`;
+      interactionText.textContent = item.prompt ? `${item.label} · ${item.prompt}` : `${item.label} · 暂未开放`;
       crosshair.classList.remove('has-target');
       document.body.classList.remove('can-interact');
     } else {
@@ -544,7 +680,7 @@ function refreshHover() {
 function lockResultMessage(item) {
   if (item?.sceneId === 'kitchen') return '后厨 · 暂未开放（已预留入口）';
   if (item?.sceneId === 'restroom') return '卫生间 · 暂未开放（已预留入口）';
-  if (item?.sceneId === 'corridor') return '正门 · 暂未开放（预留走廊切换）';
+  if (item?.sceneId === 'corridor') return `${item?.label ?? '正门'} · 暂未开放（预留走廊切换）`;
   return `${item?.label ?? '该区域'} · 暂未开放`;
 }
 
@@ -575,6 +711,21 @@ function toggleHovered() {
       transitionToScene('kitchen', '餐厅后厨', DOOR_SPAWNS.kitchenFromCold);
     } else {
       return false;
+    }
+  } else if (state.active === 'lounge') {
+    const result = loungeScene.toggleInteractive(item.id);
+    if (!result) return false;
+    if (result.locked) showToast(result.message || lockResultMessage(result), 2600);
+    else showToast(`${result.open ? '已打开' : '已关闭'}${result.label}`, 1100);
+  } else if (state.active === 'storage') {
+    const result = storageScene.toggleInteractive(item.id);
+    if (!result) {
+      return false;
+    }
+    if (result.locked) {
+      showToast(lockResultMessage(result), 2400);
+    } else {
+      showToast(`${result.open ? '已打开' : '已关闭'}${result.label}`, 1100);
     }
   } else {
     const result = dormScene.toggleInteractive(item.id);
@@ -868,6 +1019,14 @@ function animate(now) {
     coldStoreControls.update(dt);
     coldStoreScene.update(dt, elapsedTime);
     if (coldStoreControls.getSpeed() > 0.02) markHoverDirty();
+  } else if (state.active === 'storage') {
+    storageControls.update(dt);
+    storageScene.update(dt, elapsedTime);
+    if (storageControls.getSpeed() > 0.02) markHoverDirty();
+  } else if (state.active === 'lounge') {
+    loungeControls.update(dt);
+    loungeScene.update(dt, elapsedTime);
+    if (loungeControls.getSpeed() > 0.02) markHoverDirty();
   } else {
     updateDormRecenter(dt);
     dormScene.update(dt, elapsedTime);
@@ -898,6 +1057,8 @@ function getView() {
   if (state.active === 'dining') return diningControls.getView();
   if (state.active === 'kitchen') return kitchenControls.getView();
   if (state.active === 'coldstore') return coldStoreControls.getView();
+  if (state.active === 'storage') return storageControls.getView();
+  if (state.active === 'lounge') return loungeControls.getView();
   return {
     x: dormHome.position.x,
     z: dormHome.position.z,
@@ -928,6 +1089,22 @@ function setView(view = {}) {
   } else if (state.active === 'coldstore') {
     const current = coldStoreControls.getView();
     coldStoreControls.setView({
+      x: typeof view.x === 'number' ? view.x : current.x,
+      z: typeof view.z === 'number' ? view.z : current.z,
+      yaw: typeof view.yaw === 'number' ? view.yaw : current.yaw,
+      pitch: typeof view.pitch === 'number' ? view.pitch : current.pitch,
+    });
+  } else if (state.active === 'lounge') {
+    const current = loungeControls.getView();
+    loungeControls.setView({
+      x: typeof view.x === 'number' ? view.x : current.x,
+      z: typeof view.z === 'number' ? view.z : current.z,
+      yaw: typeof view.yaw === 'number' ? view.yaw : current.yaw,
+      pitch: typeof view.pitch === 'number' ? view.pitch : current.pitch,
+    });
+  } else if (state.active === 'storage') {
+    const current = storageControls.getView();
+    storageControls.setView({
       x: typeof view.x === 'number' ? view.x : current.x,
       z: typeof view.z === 'number' ? view.z : current.z,
       yaw: typeof view.yaw === 'number' ? view.yaw : current.yaw,
@@ -967,6 +1144,20 @@ function resetView() {
       yaw: COLDSTORE_START.yaw,
       pitch: COLDSTORE_START.pitch,
     });
+  } else if (state.active === 'lounge') {
+    loungeControls.setView({
+      x: LOUNGE_START.x,
+      z: LOUNGE_START.z,
+      yaw: LOUNGE_START.yaw,
+      pitch: LOUNGE_START.pitch,
+    });
+  } else if (state.active === 'storage') {
+    storageControls.setView({
+      x: STORAGE_START.x,
+      z: STORAGE_START.z,
+      yaw: STORAGE_START.yaw,
+      pitch: STORAGE_START.pitch,
+    });
   } else {
     dormYaw = dormHome.yaw;
     dormPitch = dormHome.pitch;
@@ -981,6 +1172,8 @@ function getInteractives() {
   if (state.active === 'dining') return diningScene.getInteractiveState();
   if (state.active === 'kitchen') return kitchenScene.getInteractiveState();
   if (state.active === 'coldstore') return coldStoreScene.getInteractiveState();
+  if (state.active === 'storage') return storageScene.getInteractiveState();
+  if (state.active === 'lounge') return loungeScene.getInteractiveState();
   return dormScene.getInteractiveState();
 }
 
@@ -995,6 +1188,8 @@ function getStats() {
     dining: diningScene.getStats(),
     kitchen: kitchenScene.getStats(),
     coldstore: coldStoreScene.getStats(),
+    storage: storageScene.getStats(),
+    lounge: loungeScene.getStats(),
   };
 }
 
@@ -1071,6 +1266,14 @@ async function boot() {
       renderer,
       maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
     });
+    storageScene = new StorageScene({
+      renderer,
+      maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+    });
+    loungeScene = new LoungeScene({
+      renderer,
+      maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+    });
   } catch (error) {
     console.error(error);
     loader.innerHTML = '<div class="loader-inner"><p class="loader-title">场景构建失败</p><p class="loader-subtitle">请打开控制台查看详细错误</p></div>';
@@ -1099,6 +1302,14 @@ async function boot() {
   coldStoreControls.attach(window);
   coldStoreControls.enabled = false;
 
+  storageControls = new StorageControls(camera, storageScene.collision);
+  storageControls.attach(window);
+  storageControls.enabled = false;
+
+  loungeControls = new LoungeControls(camera, loungeScene.collision);
+  loungeControls.attach(window);
+  loungeControls.enabled = false;
+
   raycaster = new THREE.Raycaster();
   raycaster.near = 0.02;
 
@@ -1109,7 +1320,11 @@ async function boot() {
       ? 'kitchen'
       : requested === 'coldstore'
         ? 'coldstore'
-        : 'dorm';
+        : requested === 'storage'
+          ? 'storage'
+          : requested === 'lounge'
+            ? 'lounge'
+            : 'dorm';
   setScene(state.active, { updateHash: false });
   state.ready = true;
 
@@ -1141,6 +1356,20 @@ async function boot() {
         yaw: (number('yaw', (COLDSTORE_START.yaw * 180) / Math.PI) * Math.PI) / 180,
         pitch: (number('pitch', (COLDSTORE_START.pitch * 180) / Math.PI) * Math.PI) / 180,
       });
+    } else if (state.active === 'storage') {
+      setView({
+        x: number('x', STORAGE_START.x),
+        z: number('z', STORAGE_START.z),
+        yaw: (number('yaw', (STORAGE_START.yaw * 180) / Math.PI) * Math.PI) / 180,
+        pitch: (number('pitch', (STORAGE_START.pitch * 180) / Math.PI) * Math.PI) / 180,
+      });
+    } else if (state.active === 'lounge') {
+      setView({
+        x: number('x', LOUNGE_START.x),
+        z: number('z', LOUNGE_START.z),
+        yaw: (number('yaw', (LOUNGE_START.yaw * 180) / Math.PI) * Math.PI) / 180,
+        pitch: (number('pitch', (LOUNGE_START.pitch * 180) / Math.PI) * Math.PI) / 180,
+      });
     } else {
       setView({
         yaw: (number('yaw', (dormHome.yaw * 180) / Math.PI) * Math.PI) / 180,
@@ -1151,6 +1380,7 @@ async function boot() {
     if (openList) {
       openList.split(',').forEach((id) => {
         if (state.active === 'dining') diningScene.setInteractive(id.trim(), true);
+        else if (state.active === 'lounge') loungeScene.setInteractive(id.trim(), true);
         else dormScene.setInteractive(id.trim(), true);
       });
     }
@@ -1165,6 +1395,8 @@ async function boot() {
   diningScene.scene.updateMatrixWorld(true);
   kitchenScene.scene.updateMatrixWorld(true);
   coldStoreScene.scene.updateMatrixWorld(true);
+  storageScene.scene.updateMatrixWorld(true);
+  loungeScene.scene.updateMatrixWorld(true);
   try {
     renderer.compile(activeScene().scene, camera);
   } catch (error) {
@@ -1189,8 +1421,12 @@ async function boot() {
     dining: diningScene,
     kitchen: kitchenScene,
     coldstore: coldStoreScene,
+    storage: storageScene,
+    lounge: loungeScene,
     kitchenControls,
     coldStoreControls,
+    storageControls,
+    loungeControls,
     getScene: () => state.active,
     setScene: (name) => setScene(name),
     setView,
@@ -1201,10 +1437,12 @@ async function boot() {
       if (state.active === 'dining') return diningScene.toggleInteractive(id);
       if (state.active === 'kitchen') return kitchenScene.toggleInteractive(id);
       if (state.active === 'coldstore') return coldStoreScene.toggleInteractive(id);
+      if (state.active === 'storage') return storageScene.toggleInteractive(id);
+      if (state.active === 'lounge') return loungeScene.toggleInteractive(id);
       return dormScene.toggleInteractive(id);
     },
     setFrozen: (value) => setFrozen(Boolean(value), true),
-    setClock: (h, m, s = 0) => diningScene.setClock(h, m, s),
+    setClock: (h, m, s = 0) => (state.active === 'lounge' ? loungeScene.setClock(h, m, s) : diningScene.setClock(h, m, s)),
     getInteractives,
     getStats,
   };
@@ -1213,6 +1451,8 @@ async function boot() {
   window.__DINING_READY__ = true;
   window.__KITCHEN_READY__ = true;
   window.__COLDSTORE_READY__ = true;
+  window.__STORAGE_READY__ = true;
+  window.__LOUNGE_READY__ = true;
   requestAnimationFrame(animate);
 }
 
@@ -1256,7 +1496,7 @@ function attachEvents() {
   });
   window.addEventListener('hashchange', () => {
     const requested = window.location.hash.replace('#', '');
-    if (requested === 'dining' || requested === 'dorm' || requested === 'kitchen' || requested === 'coldstore') {
+    if (requested === 'dining' || requested === 'dorm' || requested === 'kitchen' || requested === 'coldstore' || requested === 'storage' || requested === 'lounge') {
       setScene(requested);
     }
   });
