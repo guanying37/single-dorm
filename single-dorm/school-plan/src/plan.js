@@ -158,124 +158,190 @@ function footer(ctx, t, width, height) {
 /* ---------------- Life 1F ---------------- */
 function drawLife1F() {
   const { ctx, width, height, t } = shell(document.getElementById('life1f'), '生活区', '1F', 52, 20, '52 × 20 m');
-  fillRect(ctx, t, 1, 1, 18, 14, '#f7efe2'); strokeRect(ctx, t, 1, 1, 18, 14, WALL, 2);
-  label(ctx, t.X(2), t.Y(2.2), '后厨 18 × 14', { size: 9, weight: 700, color: DORM, bg: 'rgba(247,239,226,.9)' });
-  fillRect(ctx, t, 19.5, 1, 30.5, 14, '#fdf7ec'); strokeRect(ctx, t, 19.5, 1, 30.5, 14, WALL, 2);
-  label(ctx, t.X(21), t.Y(2.3), '餐厅进食区', { size: 10, weight: 700, color: DORM, bg: 'rgba(253,247,236,.9)' });
 
+  // A garbage yard + B cold store, north-west.
+  fillRect(ctx, t, 1, 1, 5.0, 3.0, '#e7e0d5'); hatch(ctx, t, 1, 1, 5.0, 3.0, '#b9ad9b', 7);
+  strokeRect(ctx, t, 1, 1, 5.0, 3.0, WALL, 1.4);
+  label(ctx, t.X(1.2), t.Y(1.5), 'A 垃圾场', { size: 6.2, weight: 700, color: MUTED });
+  fillRect(ctx, t, 6.3, 1, 4.6, 3.0, '#dfe9e7'); strokeRect(ctx, t, 6.3, 1, 4.6, 3.0, WALL, 1.4);
+  label(ctx, t.X(6.5), t.Y(1.5), 'B 冷藏库', { size: 6.0, weight: 700, color: '#4f6f69' });
+
+  // C back kitchen.
+  fillRect(ctx, t, 1, 4.3, 18, 10.7, '#f7efe2'); strokeRect(ctx, t, 1, 4.3, 18, 10.7, WALL, 1.8);
+  label(ctx, t.X(1.3), t.Y(6.4), 'C 后厨', { size: 8, weight: 700, color: DORM, bg: 'rgba(247,239,226,.9)' });
+  fillRect(ctx, t, 1.4, 4.7, 5.2, 2.2, '#eadcc6'); label(ctx, t.X(1.7), t.Y(5.1), '灶台/烟罩', { size: 5.2, weight: 600, color: MUTED });
+  fillRect(ctx, t, 13.6, 4.7, 4.6, 2.2, '#dfe9e7'); label(ctx, t.X(13.8), t.Y(5.1), '冷库', { size: 5.2, weight: 700, color: '#4f6f69' });
+  fillRect(ctx, t, 1.4, 11.4, 5.2, 2.8, '#dfe9e7'); label(ctx, t.X(1.7), t.Y(12.0), '清洗/洗碗', { size: 5.2, weight: 600, color: '#4f6f69' });
+  fillRect(ctx, t, 8.0, 8.0, 3.0, 1.2, '#c9b18a'); label(ctx, t.X(9.5), t.Y(9.5), '操作岛台', { size: 5.0, weight: 600, color: MUTED, align: 'center' });
+  fillRect(ctx, t, .3, 7.8, .7, 2.0, '#c2b6a4'); label(ctx, t.X(.9), t.Y(8.8), '货梯', { size: 5.0, weight: 600, color: MUTED, align: 'center' });
+
+  // D student dining.
+  fillRect(ctx, t, 19.5, 4.3, 24.5, 10.7, '#fdf7ec'); strokeRect(ctx, t, 19.5, 4.3, 24.5, 10.7, WALL, 1.8);
+  label(ctx, t.X(20.3), t.Y(5.3), 'D 学生餐厅', { size: 8, weight: 700, color: DORM, bg: 'rgba(253,247,236,.9)' });
   let n = 0;
-  for (const z of [4.6, 9.8]) for (const x of [23, 28, 33, 38]) {
+  for (const z of [7.2, 11.1]) for (const x of [21.5, 26.0, 30.5, 35.0]) {
     if (n >= 8) break;
-    fillRect(ctx, t, x, z, 2.0, 1.0, '#c9b18a'); strokeRect(ctx, t, x, z, 2.0, 1.0, '#8a704b', 1);
-    for (const [dx, dz] of [[.4, -.35], [1, -.35], [1.6, -.35], [.4, 1.35], [1, 1.35], [1.6, 1.35]]) chair(ctx, t, x + dx, z + dz, .15);
+    fillRect(ctx, t, x, z, 2.0, .95, '#c9b18a'); strokeRect(ctx, t, x, z, 2.0, .95, '#8a704b', 1);
+    for (const [dx, dz] of [[.35, -.32], [.95, -.32], [1.55, -.32], [.35, 1.28], [.95, 1.28], [1.55, 1.28]]) chair(ctx, t, x + dx, z + dz, .14);
     n++;
   }
+  fillRect(ctx, t, 18.95, 5.0, .2, 2.0, PAPER); arrow(ctx, t.X(19.1), t.Y(6), t.X(21.0), t.Y(6), ACCENT, 1.2);
+  label(ctx, t.X(19.2), t.Y(4.7), '传菜口', { size: 5.5, weight: 700, color: ACCENT, bg: PAPER });
 
-  fillRect(ctx, t, 1.4, 1.4, 6, 3, '#eadcc6'); label(ctx, t.X(1.7), t.Y(2.0), '灶台/烟罩', { size: 5.7, weight: 600, color: MUTED });
-  fillRect(ctx, t, 14.2, 1.4, 4.2, 3, '#dfe9e7'); label(ctx, t.X(14.4), t.Y(2.0), '冷库', { size: 5.7, weight: 700, color: '#4f6f69' });
-  fillRect(ctx, t, 1.4, 11.5, 6, 3, '#dfe9e7'); label(ctx, t.X(1.7), t.Y(12.1), '清洗/洗碗', { size: 5.7, weight: 600, color: '#4f6f69' });
-  fillRect(ctx, t, 8.4, 7, 3, 1.2, '#c9b18a'); label(ctx, t.X(9.9), t.Y(8.5), '操作岛台', { size: 5.4, weight: 600, color: MUTED, align: 'center' });
-  fillRect(ctx, t, .3, 8.2, .7, 2, '#c2b6a4'); label(ctx, t.X(.9), t.Y(9.2), '货梯', { size: 5.2, weight: 600, color: MUTED, align: 'center' });
+  // E infirmary, F reading room, north.
+  fillRect(ctx, t, 11.3, 1, 9.2, 3.0, '#f4ebde'); strokeRect(ctx, t, 11.3, 1, 9.2, 3.0, WALL, 1.3);
+  label(ctx, t.X(11.6), t.Y(1.5), 'E 医务室', { size: 6.2, weight: 700, color: MUTED });
+  fillRect(ctx, t, 12.0, 2.2, 2.4, .7, '#d9c9b3'); fillRect(ctx, t, 15.2, 2.2, 1.6, .7, '#d9c9b3');
+  fillRect(ctx, t, 21.0, 1, 9.4, 3.0, '#fdf7ec'); strokeRect(ctx, t, 21.0, 1, 9.4, 3.0, WALL, 1.3);
+  label(ctx, t.X(21.3), t.Y(1.5), 'F 阅览室', { size: 6.2, weight: 700, color: RESEARCH });
+  for (let i = 0; i < 3; i++) fillRect(ctx, t, 21.4, 2.1 + i * .55, 6.0, .25, '#b9a688');
 
-  fillRect(ctx, t, 18.95, 4.4, .2, 2, PAPER); arrow(ctx, t.X(19.1), t.Y(5.4), t.X(21.2), t.Y(5.4), ACCENT, 1.2);
-  label(ctx, t.X(19.3), t.Y(3.9), '传菜口', { size: 5.6, weight: 700, color: ACCENT, bg: PAPER });
+  // G store, H storage, right.
+  fillRect(ctx, t, 44.5, 1, 6.5, 5.0, '#eef2ef'); strokeRect(ctx, t, 44.5, 1, 6.5, 5.0, WALL, 1.4);
+  label(ctx, t.X(44.8), t.Y(1.6), 'G 超市', { size: 6.2, weight: 700, color: '#4f6f69' });
+  for (let i = 0; i < 3; i++) fillRect(ctx, t, 44.8, 2.5 + i * .9, 5.0, .3, '#b9a688');
+  fillRect(ctx, t, 44.5, 6.3, 6.5, 7.0, '#eee5d6'); strokeRect(ctx, t, 44.5, 6.3, 6.5, 7.0, WALL, 1.4);
+  label(ctx, t.X(44.8), t.Y(6.9), 'H 杂物间', { size: 6.2, weight: 700, color: MUTED });
+  for (let i = 0; i < 4; i++) fillRect(ctx, t, 44.8, 7.9 + i * .9, 5.0, .3, '#b9a688');
 
-  const z0 = 15.3, d0 = 3.8;
-  const services = [
-    { x: 1, w: 6, name: '配套厕所', color: '#eef2ef', wc: true },
-    { x: 7.4, w: 8, name: '医务室', color: '#f4ebde' },
-    { x: 15.8, w: 8, name: '洗衣房', color: '#eef2ef' },
-    { x: 24.2, w: 8, name: '杂物室 / 被铺', color: '#eee5d6' },
-  ];
-  for (const s of services) {
-    fillRect(ctx, t, s.x, z0, s.w, d0, s.color); strokeRect(ctx, t, s.x, z0, s.w, d0, WALL, 1.1);
-    label(ctx, t.X(s.x + .25), t.Y(z0 + .55), s.name, { size: 6, weight: 700, color: MUTED });
-    if (s.wc) wc(ctx, t, s.x + 3.1, z0 + .2, 2.5, 3.3);
-    if (s.name.includes('医务')) { fillRect(ctx, t, s.x + 1, z0 + 1.3, 2, .7, '#d9c9b3'); fillRect(ctx, t, s.x + 4.4, z0 + 1.3, 1.6, .7, '#d9c9b3'); }
-    if (s.name.includes('洗衣')) for (let i = 0; i < 3; i++) fillRect(ctx, t, s.x + .6 + i * 2, z0 + 1.4, 1.2, 1.2, '#c7d9d3');
-    if (s.name.includes('杂物')) for (let i = 0; i < 3; i++) fillRect(ctx, t, s.x + .4, z0 + 1.2 + i * .7, 6.8, .3, '#b9a688');
-  }
-  fillRect(ctx, t, 32.8, z0, 4.8, d0, '#e5d6bf'); strokeRect(ctx, t, 32.8, z0, 4.8, d0, WALL, 1.1);
-  stairs(ctx, t, 33, z0 + .2, 4.4, d0 - .4, 'up'); label(ctx, t.X(35.2), t.Y(z0 - .3), '楼梯间', { size: 5.6, weight: 700, color: MUTED, align: 'center' });
-  elevator(ctx, t, 38.2, z0, 4.2, d0, 'EL'); label(ctx, t.X(40.3), t.Y(z0 - .3), '电梯预留', { size: 5.4, weight: 700, color: ACCENT, align: 'center' });
+  // I stair, J elevator, bottom-right; support toilet at bottom.
+  fillRect(ctx, t, 37.8, 15.3, 6.2, 3.8, '#e5d6bf'); strokeRect(ctx, t, 37.8, 15.3, 6.2, 3.8, WALL, 1.2);
+  stairs(ctx, t, 38.0, 15.5, 5.8, 3.4, 'up');
+  label(ctx, t.X(40.9), t.Y(15.0), 'I 楼梯间（向二楼）', { size: 5.2, weight: 700, color: MUTED, align: 'center' });
+  elevator(ctx, t, 44.5, 14.3, 6.5, 4.8, 'J');
+  label(ctx, t.X(47.7), t.Y(19.4), 'J 电梯间', { size: 5.2, weight: 700, color: ACCENT, align: 'center' });
+  fillRect(ctx, t, 32.5, 15.3, 4.8, 3.8, '#eef2ef'); strokeRect(ctx, t, 32.5, 15.3, 4.8, 3.8, WALL, 1.2);
+  label(ctx, t.X(32.8), t.Y(15.9), '配套厕所', { size: 5.4, weight: 700, color: '#4f6f69' });
+  wc(ctx, t, 34.0, 16.4, 2.6, 2.4);
 
-  door(ctx, t, 51.9, 10, 1.6, 'v', -1); door(ctx, t, 4, z0, .9, 'h', 1); door(ctx, t, 9, z0, .9, 'h', 1); door(ctx, t, 17, z0, .9, 'h', 1); door(ctx, t, 26, z0, .9, 'h', 1);
-  windowMark(ctx, t, 21, 0, 7, true); windowMark(ctx, t, 31, 0, 7, true); windowMark(ctx, t, 41, 0, 7, true);
+  // Corridor / entry.
+  fillRect(ctx, t, 1, 15.3, 31.3, 3.8, CORRIDOR);
+  label(ctx, t.X(2), t.Y(17.3), '生活区 1F 走廊', { size: 5.4, weight: 600, color: MUTED, bg: 'rgba(233,222,203,.9)' });
+  door(ctx, t, 51.9, 13.5, 1.4, 'v', -1); door(ctx, t, 1, 16.8, 1.2, 'v', 1);
+  label(ctx, t.X(1.1), t.Y(19.0), '原通向外界，现铁栏杆封死', { size: 4.8, weight: 500, color: ACCENT, bg: 'rgba(251,244,231,.8)' });
+
+  windowMark(ctx, t, 12.0, 0, 7.0, true); windowMark(ctx, t, 22.0, 0, 7.0, true);
+  windowMark(ctx, t, 45.0, 0, 5.0, true);
   footer(ctx, t, width, height);
 }
 
 /* ---------------- Life 2F ---------------- */
 function drawLife2F() {
   const { ctx, width, height, t } = shell(document.getElementById('life2f'), '生活区', '2F', 52, 20, '52 × 20 m');
-  fillRect(ctx, t, .8, 7, 50.4, 2.4, CORRIDOR);
-  line(ctx, t, .8, 7, 51.2, 7, WALL, 1.5); line(ctx, t, .8, 9.4, 51.2, 9.4, WALL, 1.5);
 
-  for (let i = 0; i < 10; i++) {
+  // Top row: 10 boys' rooms A–J.
+  const boys = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J'];
+  boys.forEach((id, i) => {
     const x = 1 + i * 4.2;
-    fillRect(ctx, t, x, 1, 4, 6, '#fdf7ec'); strokeRect(ctx, t, x, 1, 4, 6, WALL, 1.1);
-    label(ctx, t.X(x + .15), t.Y(1.3), `B${String(i + 1).padStart(2, '0')}`, { size: 5.6, weight: 700, color: DORM, bg: 'rgba(253,247,236,.9)' });
+    fillRect(ctx, t, x, 1, 4, 4.4, '#fdf7ec'); strokeRect(ctx, t, x, 1, 4, 4.4, WALL, 1.1);
+    label(ctx, t.X(x + .15), t.Y(1.3), id, { size: 6.5, weight: 700, color: DORM, bg: 'rgba(253,247,236,.9)' });
     bed(ctx, t, x + .2, 2, .9, 1.7); desk(ctx, t, x + 3.1, 2, .6, .35);
-    door(ctx, t, x + 2, 7, .55, 'h', 1);
-  }
+    door(ctx, t, x + 2, 5.4, .55, 'h', 1);
+  });
 
-  fillRect(ctx, t, 43.2, 1, 4.2, 6, '#eef2ef'); strokeRect(ctx, t, 43.2, 1, 4.2, 6, WALL, 1.1);
-  label(ctx, t.X(43.4), t.Y(1.3), '男洗浴', { size: 5.8, weight: 700, color: '#4f6f69' });
-  fillRect(ctx, t, 47.7, 1, 3.8, 6, '#eef2ef'); strokeRect(ctx, t, 47.7, 1, 3.8, 6, WALL, 1.1);
-  label(ctx, t.X(47.9), t.Y(1.3), '女洗浴', { size: 5.8, weight: 700, color: '#4f6f69' });
-  wc(ctx, t, 43.6, 2.2, 3.4, 3.4); wc(ctx, t, 48, 2.2, 3.2, 3.4);
-  label(ctx, t.X(45.3), t.Y(6.4), '男生厕所由此进入', { size: 4.8, weight: 600, color: MUTED, align: 'center' });
+  // Corridor between boys' row and middle band.
+  fillRect(ctx, t, .8, 5.6, 50.4, 1.4, CORRIDOR);
+  line(ctx, t, .8, 5.6, 51.2, 5.6, WALL, 1.4); line(ctx, t, .8, 7.0, 51.2, 7.0, WALL, 1.4);
+  label(ctx, t.X(2), t.Y(6.3), '2F 走廊', { size: 5, weight: 600, color: MUTED, bg: 'rgba(233,222,203,.9)' });
 
-  for (let i = 0; i < 8; i++) {
+  // K/L baths, M dorm hall, Y/Z toilets, N storage.
+  fillRect(ctx, t, 1, 7.4, 4.2, 5.2, '#eef2ef'); strokeRect(ctx, t, 1, 7.4, 4.2, 5.2, WALL, 1.2);
+  label(ctx, t.X(1.2), t.Y(7.8), 'K 男浴室', { size: 5.4, weight: 700, color: '#4f6f69' });
+  wc(ctx, t, 1.8, 8.8, 2.6, 3.0);
+  fillRect(ctx, t, 5.5, 7.4, 4.2, 5.2, '#eef2ef'); strokeRect(ctx, t, 5.5, 7.4, 4.2, 5.2, WALL, 1.2);
+  label(ctx, t.X(5.7), t.Y(7.8), 'L 女浴室', { size: 5.4, weight: 700, color: '#4f6f69' });
+  wc(ctx, t, 6.3, 8.8, 2.6, 3.0);
+  fillRect(ctx, t, 10.0, 7.4, 28.8, 5.2, '#f4ebde'); strokeRect(ctx, t, 10.0, 7.4, 28.8, 5.2, WALL, 1.2);
+  label(ctx, t.X(24.4), t.Y(9.4), 'M 宿舍大厅', { size: 7, weight: 700, color: MUTED, align: 'center' });
+  fillRect(ctx, t, 12, 10.0, 5.0, 1.4, '#d9c5a5'); fillRect(ctx, t, 20, 10.0, 5.0, 1.4, '#d9c5a5');
+  fillRect(ctx, t, 39.2, 7.4, 3.8, 2.4, '#eef2ef'); strokeRect(ctx, t, 39.2, 7.4, 3.8, 2.4, WALL, 1.1);
+  label(ctx, t.X(39.4), t.Y(7.8), 'Y 男厕', { size: 5.0, weight: 700, color: '#4f6f69' });
+  fillRect(ctx, t, 39.2, 10.2, 3.8, 2.4, '#eef2ef'); strokeRect(ctx, t, 39.2, 10.2, 3.8, 2.4, WALL, 1.1);
+  label(ctx, t.X(39.4), t.Y(10.6), 'Z 女厕', { size: 5.0, weight: 700, color: '#4f6f69' });
+  label(ctx, t.X(41.1), t.Y(12.9), '无窗', { size: 4.8, weight: 700, color: ACCENT, align: 'center' });
+  fillRect(ctx, t, 43.5, 7.4, 7.5, 5.2, '#eee5d6'); strokeRect(ctx, t, 43.5, 7.4, 7.5, 5.2, WALL, 1.2);
+  label(ctx, t.X(43.8), t.Y(7.8), 'N 杂物间', { size: 5.4, weight: 700, color: MUTED });
+  for (let i = 0; i < 3; i++) fillRect(ctx, t, 43.8, 8.8 + i * .8, 6.0, .25, '#b9a688');
+
+  // Corridor before girls' row.
+  fillRect(ctx, t, .8, 13.0, 50.4, 1.4, CORRIDOR);
+  line(ctx, t, .8, 13.0, 51.2, 13.0, WALL, 1.4); line(ctx, t, .8, 14.4, 51.2, 14.4, WALL, 1.4);
+  label(ctx, t.X(2), t.Y(13.7), '2F 走廊', { size: 5, weight: 600, color: MUTED, bg: 'rgba(233,222,203,.9)' });
+
+  // Bottom row: 8 girls' rooms O–V.
+  const girls = ['O', 'P', 'Q', 'R', 'S', 'T', 'U', 'V'];
+  girls.forEach((id, i) => {
     const x = 1 + i * 4.2;
-    fillRect(ctx, t, x, 9.8, 4, 9.0, '#fdf7ec'); strokeRect(ctx, t, x, 9.8, 4, 9.0, WALL, 1.1);
-    label(ctx, t.X(x + .15), t.Y(10.1), `G${String(i + 1).padStart(2, '0')}`, { size: 5.6, weight: 700, color: REST, bg: 'rgba(253,247,236,.9)' });
-    bed(ctx, t, x + .2, 10.8, .9, 1.7); desk(ctx, t, x + 3.1, 10.8, .6, .35);
-    fillRect(ctx, t, x + 3.0, 16.6, .6, .6, '#9b7a50');
-    door(ctx, t, x + 2, 9.4, .55, 'h', -1);
-  }
+    fillRect(ctx, t, x, 14.8, 4, 4.2, '#fdf7ec'); strokeRect(ctx, t, x, 14.8, 4, 4.2, WALL, 1.1);
+    label(ctx, t.X(x + .15), t.Y(15.1), id, { size: 6.5, weight: 700, color: REST, bg: 'rgba(253,247,236,.9)' });
+    bed(ctx, t, x + .2, 15.6, .9, 1.7); desk(ctx, t, x + 3.1, 15.6, .6, .35);
+    door(ctx, t, x + 2, 14.4, .55, 'h', -1);
+  });
 
-  wc(ctx, t, 35.2, 9.8, 3.6, 4); label(ctx, t.X(37), t.Y(14.5), '女生独立厕所', { size: 5.2, weight: 700, color: '#4f6f69', align: 'center' });
-  label(ctx, t.X(37), t.Y(15.1), '无窗', { size: 5.5, weight: 700, color: ACCENT, align: 'center' });
-  fillRect(ctx, t, 35.2, 14.2, 3.6, 4.6, '#eee5d6'); strokeRect(ctx, t, 35.2, 14.2, 3.6, 4.6, WALL, 1);
-  label(ctx, t.X(37), t.Y(16.3), '女生储藏', { size: 5, weight: 600, color: MUTED, align: 'center' });
-  stairs(ctx, t, 39.6, 9.8, 4.2, 4, 'down'); label(ctx, t.X(41.7), t.Y(14.4), '楼梯', { size: 5, weight: 600, color: MUTED, align: 'center' });
-  elevator(ctx, t, 44.4, 9.8, 4, 4, 'EL');
-  fillRect(ctx, t, 48.8, 9.8, 2.4, 4, '#eee5d6'); label(ctx, t.X(50), t.Y(11.8), '储藏', { size: 5, weight: 600, color: MUTED, align: 'center' });
-  fillRect(ctx, t, 39.6, 14.2, 4.2, 4.6, '#eef2ef'); strokeRect(ctx, t, 39.6, 14.2, 4.2, 4.6, WALL, 1);
-  label(ctx, t.X(41.7), t.Y(16.4), '女生洗衣', { size: 5, weight: 600, color: MUTED, align: 'center' });
-  for (let i = 0; i < 2; i++) fillRect(ctx, t, 40.2 + i * 1.8, 17.0, 1.2, 1.2, '#c7d9d3');
+  // W stair, X elevator, storage.
+  fillRect(ctx, t, 34.5, 14.8, 4.6, 4.2, '#e5d6bf'); strokeRect(ctx, t, 34.5, 14.8, 4.6, 4.2, WALL, 1.1);
+  stairs(ctx, t, 34.7, 15.0, 4.2, 3.8, 'down');
+  label(ctx, t.X(36.8), t.Y(19.4), 'W 楼梯间', { size: 5, weight: 700, color: MUTED, align: 'center' });
+  elevator(ctx, t, 39.6, 14.8, 4.4, 4.2, 'X');
+  label(ctx, t.X(41.8), t.Y(19.4), 'X 电梯间', { size: 5, weight: 700, color: ACCENT, align: 'center' });
+  fillRect(ctx, t, 44.5, 14.8, 6.5, 4.2, '#eee5d6'); strokeRect(ctx, t, 44.5, 14.8, 6.5, 4.2, WALL, 1.1);
+  label(ctx, t.X(47.7), t.Y(16.9), '女生储物', { size: 5, weight: 600, color: MUTED, align: 'center' });
 
+  // Boys' rooms have north windows; girls' rooms intentionally have no south windows.
   for (let i = 0; i < 10; i++) windowMark(ctx, t, 1.4 + i * 4.2, 0, 2, true);
-  windowMark(ctx, t, 43.6, 0, 6.8, true);
-  label(ctx, t.X(18), t.Y(19.3), '女生宿舍区：无窗', { size: 6, weight: 700, color: ACCENT, align: 'center', bg: 'rgba(251,244,231,.85)' });
+  label(ctx, t.X(26), t.Y(19.4), 'O–V 女生宿舍：无窗', { size: 5.8, weight: 700, color: ACCENT, align: 'center', bg: 'rgba(251,244,231,.85)' });
   footer(ctx, t, width, height);
 }
 
 /* ---------------- Recreation ---------------- */
 function drawRec1F() {
   const { ctx, width, height, t } = shell(document.getElementById('rec1f'), '休憩区', '1F', 52, 18, '52 × 18 m');
-  fillRect(ctx, t, 1, 1, 26, 11, '#e6eadf'); strokeRect(ctx, t, 1, 1, 26, 11, '#7f9277', 1.3);
-  label(ctx, t.X(1.4), t.Y(1.6), '综合运动区', { size: 9, weight: 700, color: REST });
-  fillRect(ctx, t, 2, 3, 10, 7, '#d2dcc8'); fillRect(ctx, t, 14, 3, 10, 7, '#d2dcc8');
-  label(ctx, t.X(8), t.Y(6.5), '垫上 / 体能', { size: 6, weight: 500, color: MUTED, align: 'center' });
+  const courtLine = (x, z, w, d) => { strokeRect(ctx, t, x, z, w, d, '#5f7f6d', 1.1); line(ctx, t, x + w / 2, z, x + w / 2, z + d, '#5f7f6d', .8); };
 
-  fillRect(ctx, t, 28, 1, 12, 8, '#eee5d6'); strokeRect(ctx, t, 28, 1, 12, 8, WALL, 1.1);
-  label(ctx, t.X(28.4), t.Y(1.6), '器材室', { size: 6.5, weight: 700, color: MUTED });
-  for (let i = 0; i < 4; i++) fillRect(ctx, t, 28.5, 2.8 + i * 1.1, 8, .3, '#b9a688');
+  // North row: A basketball, B volleyball/tennis, C badminton/table tennis.
+  fillRect(ctx, t, 1, 1, 16, 7.0, '#e6eadf'); strokeRect(ctx, t, 1, 1, 16, 7.0, '#7f9277', 1.2);
+  label(ctx, t.X(1.3), t.Y(1.5), 'A 篮球馆', { size: 6.4, weight: 700, color: REST });
+  courtLine(2.0, 2.2, 11.0, 4.0); fillRect(ctx, t, 2.0, 3.6, 1.2, 1.2, '#d2dcc8'); fillRect(ctx, t, 11.8, 3.6, 1.2, 1.2, '#d2dcc8');
 
-  fillRect(ctx, t, 41, 1, 10, 8, '#eef0e8'); strokeRect(ctx, t, 41, 1, 10, 8, '#7f9277', 1.1);
-  label(ctx, t.X(41.4), t.Y(1.6), '乒乓球', { size: 6.5, weight: 700, color: REST });
-  fillRect(ctx, t, 42, 3.2, 2.5, 1.4, '#d8c7a5'); strokeRect(ctx, t, 42, 3.2, 2.5, 1.4, '#725c3e', 1.2);
-  fillRect(ctx, t, 46.5, 3.2, 2.5, 1.4, '#d8c7a5'); strokeRect(ctx, t, 46.5, 3.2, 2.5, 1.4, '#725c3e', 1.2);
+  fillRect(ctx, t, 17.5, 1, 15, 7.0, '#e6eadf'); strokeRect(ctx, t, 17.5, 1, 15, 7.0, '#7f9277', 1.2);
+  label(ctx, t.X(17.8), t.Y(1.5), 'B 排球 / 网球馆', { size: 6.4, weight: 700, color: REST });
+  courtLine(18.5, 2.2, 10.0, 4.0);
 
-  fillRect(ctx, t, 28, 10, 10, 7, '#eef2ef'); strokeRect(ctx, t, 28, 10, 10, 7, '#7c9893', 1.1);
-  label(ctx, t.X(28.4), t.Y(10.6), '更衣 / 卫生间', { size: 5.8, weight: 700, color: '#4f6f69' });
-  wc(ctx, t, 34, 10.4, 3.2, 4.4);
+  fillRect(ctx, t, 33, 1, 11, 7.0, '#e6eadf'); strokeRect(ctx, t, 33, 1, 11, 7.0, '#7f9277', 1.2);
+  label(ctx, t.X(33.3), t.Y(1.5), 'C 羽毛球 / 乒乓球', { size: 6.0, weight: 700, color: REST });
+  fillRect(ctx, t, 34, 3.0, 3.8, 2.2, '#d8c7a5'); strokeRect(ctx, t, 34, 3.0, 3.8, 2.2, '#725c3e', 1);
+  fillRect(ctx, t, 38.8, 3.0, 3.8, 2.2, '#d8c7a5'); strokeRect(ctx, t, 38.8, 3.0, 3.8, 2.2, '#725c3e', 1);
 
-  fillRect(ctx, t, 39, 10, 12, 7, '#f4ebde'); strokeRect(ctx, t, 39, 10, 12, 7, WALL, 1.1);
-  label(ctx, t.X(39.4), t.Y(10.6), '休息 / 饮水', { size: 6, weight: 600, color: MUTED });
-  fillRect(ctx, t, 40, 12, 4, 1.4, '#d9c5a5');
-  door(ctx, t, 51.9, 9, 1.4, 'v', -1);
+  // G stair, H elevator, north-east.
+  fillRect(ctx, t, 44.5, 1, 3.8, 5.0, '#e5d6bf'); strokeRect(ctx, t, 44.5, 1, 3.8, 5.0, WALL, 1.1);
+  stairs(ctx, t, 44.7, 1.2, 3.4, 4.6, 'up'); label(ctx, t.X(46.4), t.Y(6.4), 'G 楼梯', { size: 5.2, weight: 700, color: MUTED, align: 'center' });
+  elevator(ctx, t, 48.7, 1, 2.8, 5.0, 'H'); label(ctx, t.X(50.1), t.Y(6.4), 'H 电梯', { size: 5.2, weight: 700, color: ACCENT, align: 'center' });
+
+  // Central corridor.
+  fillRect(ctx, t, 1, 8.4, 50.4, 1.6, CORRIDOR);
+  label(ctx, t.X(2), t.Y(9.2), '休憩区 1F 走廊', { size: 5.4, weight: 600, color: MUTED, bg: 'rgba(233,222,203,.9)' });
+
+  // South row: D football, E pool, F gym, I equipment.
+  fillRect(ctx, t, 1, 10.4, 11, 6.8, '#e6eadf'); strokeRect(ctx, t, 1, 10.4, 11, 6.8, '#7f9277', 1.2);
+  label(ctx, t.X(1.3), t.Y(10.9), 'D 小足球场', { size: 6.2, weight: 700, color: REST });
+  fillRect(ctx, t, 2, 12.0, 8.8, 4.0, '#d7e2cf'); strokeRect(ctx, t, 2, 12.0, 8.8, 4.0, '#5f7f6d', 1);
+  line(ctx, t, 6.4, 12.0, 6.4, 16.0, '#5f7f6d', .7);
+
+  fillRect(ctx, t, 12.5, 10.4, 14, 6.8, '#dcebf0'); strokeRect(ctx, t, 12.5, 10.4, 14, 6.8, '#6f929e', 1.2);
+  label(ctx, t.X(12.8), t.Y(10.9), 'E 游泳馆', { size: 6.2, weight: 700, color: '#4f6f78' });
+  fillRect(ctx, t, 13.5, 12.0, 12.0, 4.0, '#bcd8e2'); strokeRect(ctx, t, 13.5, 12.0, 12.0, 4.0, '#6f929e', 1);
+
+  fillRect(ctx, t, 27, 10.4, 11.5, 6.8, '#e6eadf'); strokeRect(ctx, t, 27, 10.4, 11.5, 6.8, '#7f9277', 1.2);
+  label(ctx, t.X(27.3), t.Y(10.9), 'F 健身房', { size: 6.2, weight: 700, color: REST });
+  for (let i = 0; i < 3; i++) { fillRect(ctx, t, 28.0 + i * 2.2, 12.6, 1.5, .7, '#b8c4ab'); fillRect(ctx, t, 28.0 + i * 2.2, 14.2, 1.5, .7, '#b8c4ab'); }
+
+  fillRect(ctx, t, 39, 10.4, 12, 6.8, '#eee5d6'); strokeRect(ctx, t, 39, 10.4, 12, 6.8, WALL, 1.2);
+  label(ctx, t.X(39.3), t.Y(10.9), 'I 器材室', { size: 6.2, weight: 700, color: MUTED });
+  for (let i = 0; i < 3; i++) fillRect(ctx, t, 39.4, 12.2 + i * 1.0, 8.0, .3, '#b9a688');
+  fillRect(ctx, t, 47.5, 14.0, 3.0, 2.4, '#eef2ef'); label(ctx, t.X(49), t.Y(14.4), '更衣/厕所', { size: 4.6, weight: 600, color: '#4f6f69', align: 'center' });
+  wc(ctx, t, 48.0, 14.7, 2.2, 1.5);
+
+  door(ctx, t, 51.9, 9.2, 1.4, 'v', -1);
   footer(ctx, t, width, height);
 }
 
@@ -355,6 +421,9 @@ function drawHall3F() {
 
   fillRect(ctx, t, 4.5, 4.5, 27, 4, 'rgba(164,50,63,.18)'); strokeRect(ctx, t, 4.5, 4.5, 27, 4, HALL, 1.4);
   label(ctx, t.X(18), t.Y(6.5), '舞台', { size: 12, weight: 700, color: HALL, align: 'center' });
+  label(ctx, t.X(6), t.Y(3.2), 'A 电力调控房', { size: 5.2, weight: 700, color: MUTED, bg: 'rgba(239,229,212,.85)' });
+  label(ctx, t.X(12), t.Y(3.2), 'B/C 准备室', { size: 5.2, weight: 700, color: MUTED, bg: 'rgba(239,229,212,.85)' });
+  label(ctx, t.X(28), t.Y(3.2), 'D 舞台总控室', { size: 5.2, weight: 700, color: MUTED, bg: 'rgba(239,229,212,.85)' });
   for (let row = 0; row < 6; row++) for (let col = 0; col < 8; col++) {
     if (col === 3 || col === 4) continue;
     fillRect(ctx, t, 6.2 + col * 3, 9.4 + row * 1.6, 1.6, .55, row % 2 ? '#d8c4b0' : '#cdb69f');
@@ -363,12 +432,15 @@ function drawHall3F() {
   wc(ctx, t, 27.8, 18.2, 3.2, 2.8);
   label(ctx, t.X(29.4), t.Y(21.3), '卫生间', { size: 5.2, weight: 700, color: '#4f6f69', align: 'center', bg: 'rgba(253,247,236,.85)' });
 
-  const cs = [{ id: 'EL-1', x: .6, z: .6 }, { id: 'EL-2', x: 31.4, z: .6 }, { id: 'EL-3', x: .6, z: 21.4 }, { id: 'EL-4', x: 31.4, z: 21.4 }];
-  for (const c of cs) {
-    elevator(ctx, t, c.x, c.z, 4, 4, c.id);
-    label(ctx, t.X(c.x + 2), t.Y(c.z + 4.5), `${c.id} 出口`, { size: 5, weight: 700, color: ACCENT, align: 'center', bg: 'rgba(239,229,212,.9)' });
+  const cs = [{ id: 'K', x: .6, z: .6 }, { id: 'L', x: 31.4, z: .6 }, { id: 'M', x: .6, z: 21.4 }, { id: 'N', x: 31.4, z: 21.4 }];
+  const stairIds = ['G', 'H', 'I', 'J'];
+  for (let ci = 0; ci < cs.length; ci++) {
+    const c = cs[ci];
+    elevator(ctx, t, c.x, c.z, 4, 4, `${c.id} 电梯`);
+    label(ctx, t.X(c.x + 2), t.Y(c.z + 4.5), `${c.id} 电梯出口`, { size: 5, weight: 700, color: ACCENT, align: 'center', bg: 'rgba(239,229,212,.9)' });
     const sx = c.x < 18 ? c.x + 4.2 : c.x - 3;
     stairs(ctx, t, sx, c.z, 2.8, 4, c.z < 13 ? 'down' : 'up');
+    label(ctx, t.X(sx + 1.4), t.Y(c.z + 4.5), `${stairIds[ci]} 楼梯（向下）`, { size: 4.6, weight: 600, color: MUTED, align: 'center', bg: 'rgba(239,229,212,.85)' });
   }
   door(ctx, t, 18, 4, 2.4, 'h', 1); door(ctx, t, 18, 22, 2.4, 'h', -1);
   door(ctx, t, 4, 13, 2, 'v', -1); door(ctx, t, 32, 13, 2, 'v', 1);
@@ -401,7 +473,7 @@ function drawOverall() {
   strokeRect(ctx, t, 24, 12, 28, 18, HALL, 1.1, [6, 5]);
   label(ctx, t.X(38), t.Y(7.1), '3F 礼堂 + 环形走廊', { size: 7, weight: 700, color: HALL, align: 'center', bg: PAPER });
 
-  const cs = [{ id: 'EL-1', x: 20.4, z: 8.4 }, { id: 'EL-2', x: 51.6, z: 8.4 }, { id: 'EL-3', x: 20.4, z: 29.6 }, { id: 'EL-4', x: 51.6, z: 29.6 }];
+  const cs = [{ id: 'K', x: 20.4, z: 8.4 }, { id: 'L', x: 51.6, z: 8.4 }, { id: 'M', x: 20.4, z: 29.6 }, { id: 'N', x: 51.6, z: 29.6 }];
   for (const c of cs) {
     elevator(ctx, t, c.x, c.z, 4, 4, c.id);
     label(ctx, t.X(c.x + 2), t.Y(c.z + 4.5), c.id, { size: 5, weight: 700, color: ACCENT, align: 'center', bg: PAPER });
@@ -454,6 +526,14 @@ function drawSection() {
   ctx.fillStyle = 'rgba(247,240,228,.8)'; ctx.fillRect(420, l3 + 8, 370, 36);
   label(ctx, 600, l3 + 20, '3F 中央礼堂', { size: 14, weight: 700, color: HALL, align: 'center' });
   label(ctx, 600, l3 + 37, '四周环形走廊 · 四角 4 部客梯', { size: 7, weight: 500, color: MUTED, align: 'center' });
+
+  // Support columns under the hall, as in the side-view sketch.
+  for (const x of [430, 520, 680, 770]) {
+    ctx.save(); ctx.fillStyle = '#d8c9b4'; ctx.strokeStyle = WALL; ctx.lineWidth = 1;
+    ctx.fillRect(x - 8, l2 - 2, 16, (l3 + 52) - (l2 - 2)); ctx.strokeRect(x - 8, l2 - 2, 16, (l3 + 52) - (l2 - 2)); ctx.restore();
+  }
+  label(ctx, 430, l2 - 10, '支撑柱', { size: 5.8, weight: 700, color: MUTED, bg: PAPER });
+  label(ctx, 770, l2 - 10, '支撑柱', { size: 5.8, weight: 700, color: MUTED, bg: PAPER });
 
   const sx = 470;
   ctx.save(); ctx.strokeStyle = ACCENT; ctx.lineWidth = 2;

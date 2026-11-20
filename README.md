@@ -224,7 +224,7 @@ python -m http.server 8123 --bind 127.0.0.1
 - 说明：[school-plan/README.md](single-dorm/school-plan/README.md)
 - 本地地址：http://127.0.0.1:8123/school-plan/
 
-内容：1F/2F 四翼贴主走廊；生活区 1F 餐厅/后厨/医务/洗衣/杂物/楼梯/电梯，2F 10 间男生宿舍 + 8 间女生宿舍（女生独立无窗厕所，男生用洗浴室）；休憩区 1F 运动/器材、2F 画室；研究教室 10 间；3F 礼堂环形走廊 + 四角 4 部客梯与楼梯间。
+内容：1F/2F 四翼贴主走廊；生活区 1F A–J（垃圾场/冷藏/后厨/餐厅/医务/阅览/超市/杂物/楼梯/电梯），2F A–J 10 间男生宿舍 + O–V 8 间女生宿舍（K/L 洗浴、Y/Z 厕所、女生无窗）；休憩区 1F A–I 运动馆/器材，2F 画室；研究教室 10 间；3F 礼堂环形走廊 + 四角 K/L/M/N 四部客梯与 G/H/I/J 楼梯间。
 
 ![校区整体骨架](single-dorm/school-plan/preview/overview.png)
 
