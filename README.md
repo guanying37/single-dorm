@@ -1,6 +1,6 @@
 # 弹丸论破同人 · 3D 场景集
 
-六个纯静态、可离线运行的 Three.js 场景，**在同一个页面里顶部切换**：
+多个纯静态、可离线运行的 Three.js 场景，**在同一个页面里顶部切换**：
 
 | 场景 | 预览地址 | 内容 |
 | --- | --- | --- |
@@ -8,12 +8,15 @@
 | **学生餐厅后厨** | **https://guanying37.github.io/single-dorm/#kitchen** | 12 × 22 m 商用厨房，中央岛台、烹饪线、三联水槽、冷库门、货梯、回餐厅门与两台老式 CRT |
 | **后厨冷库储藏室** | **https://guanying37.github.io/single-dorm/#coldstore** | 2.7 × 5.6 m、15 ㎡ 步入式冷库：两侧 4 层重型不锈钢货架、1.26 m 单通道、蒸发器冷风机、防寒服、门边 CRT + 指针温湿度计、冷雾粒子 |
 | **杂物间** | **https://guanying37.github.io/single-dorm/#storage** | 2.4 × 4.8 m、11.52 ㎡ 旧储物间：五层角钢货架、清洁/麻袋/绳索/衣物/可开盖工具箱、门上百叶单向窥视、监控红点、关灯变体 |
+| **垃圾处理场** | **https://guanying37.github.io/single-dorm/#garbage** | 4.32 × 5.40 m（4 : 5）、23.33 ㎡ 垃圾房：两台 660 L 带轮工业桶（一盖半开）、监控死角里的四层锈货架、黑棕木门 + 泛黄撕边禁烟牌、墙根暗色液体、6 个黑垃圾袋 + 5 个纸箱、扫把/铁皮簸箕、故障灯管与铁丝网 |
+| **阅览室** | **https://guanying37.github.io/single-dorm/#readingroom** | 6.25 × 10 m（5 : 8）、62.5 ㎡ 阅览室：六组深棕实木书架 / 1 188 本书、三张长桌 + 十把靠背椅 + 六盏绿玻璃罩阅读灯、三盏木锥罩吊灯、三扇木板封死的北窗 + 软垫长凳、落地地球仪（宽底盘/立柱/铜托碗）、人字梯、衣帽架、角落 CRT + 西北/门上方两台监控 |
 | **生活区二层休息厅** | **https://guanying37.github.io/single-dorm/#lounge** | 31.7 × 10 m 长厅（19 : 6）：Ø5 m 圆桌 + 14 把高背椅、19 组灰沙发、水晶吊灯 ×5、黄光吊扇 + 监控 ×2、三扇门与宿管刷卡检测机、Ø1.1 m 圆形挂钟 |
+| **医务室** | **https://guanying37.github.io/single-dorm/#infirmary** | 5 × 8 m（5 : 8）白色诊疗室：五张可移动病床 + 五道淡蓝隔帘、2 m 药柜、单槽洗手池 + 无边框镜、手术台 + 无影灯 + 器械托盘、医疗废弃物桶、医生圆凳、墙角绿萝 |
 | **单人宿舍** | **https://guanying37.github.io/single-dorm/** | 黄色墙纸、封死的窗、可开启的衣橱与抽屉 |
 
-> `/dining/`、`/kitchen/`、`/coldstore/`、`/storage/`、`/lounge/` 会分别跳转到对应 hash。页面使用 ES Modules，必须通过 HTTP(S) 访问；直接双击 `index.html`（`file://`）不会加载 Three.js 模块。
+> `/dining/`、`/kitchen/`、`/coldstore/`、`/storage/`、`/garbage/`、`/readingroom/`、`/lounge/`、`/infirmary/` 会分别跳转到对应 hash。页面使用 ES Modules，必须通过 HTTP(S) 访问；直接双击 `index.html`（`file://`）不会加载 Three.js 模块。
 
-![同一页面顶部切换六个场景](single-dorm/lounge/preview/hero-ui.jpg)
+![同一页面顶部切换多个场景](single-dorm/lounge/preview/hero-ui.jpg)
 
 ![学生餐厅](single-dorm/dining/preview/hero.jpg)
 
@@ -131,6 +134,67 @@
 
 更多：[杂物间说明](single-dorm/storage/README.md) · [场景简报](single-dorm/storage/BRIEF.md) · [场景规格](single-dorm/storage/scene-spec.yaml) · [资产清单](single-dorm/storage/asset-list.md) · [验收记录](single-dorm/storage/VALIDATION.md)
 
+## 垃圾处理场
+
+生活区 1F 的垃圾处理场：**4.32 × 5.40 m、净高 2.90 m、23.33 ㎡，比例严格 4 : 5**，落在设计图集 A 区“垃圾场”的 5.4 × 5.4 m 结构开间内。脏白涂料墙与水泥地、两盏偏暗白炽灯、一根接触不良的冷白灯管和一根损坏灯管；两台 660 L 级带轮工业垃圾桶沿东墙排开（深绿桶盖半开、近黑桶盖可开合），货架与监控显示屏同处西北角，而货架正好落在镜头死角。**无人物、无文字/字体贴图、无自绘二维画作、无音频、无 CDN、无网络请求**。
+
+![垃圾处理场](single-dorm/garbage/preview/hero.jpg)
+
+- **空间**：4.32 × 5.40 m，净高 2.90 m；0.24 m 墙厚；主通道约 2.3 m；门在正南，门外是尚未接入的走廊（`sceneId: corridor`，锁定）。
+- **两台桶**：深绿 + 近黑 660 L 级四轮工业桶，桶身 1.14 × 0.88 × 1.02 m，四只万向脚轮；桶体是通向下方焚烧炉的投放口，**无内桶/垃圾袋**，底部以 0.56 m 高螺栓钢封盖 + 提环 + 热缝密封；深绿桶盖半开，近黑桶盖可开合（-1.65 rad，向墙倾靠）；黄色三角警示贴、锈铭牌、U 形拉手。
+- **监控死角**：西北角枪机 + CRT 四分屏 + 小监视屏 + 录像机；CRT 抬到货架上方 2.24 m，避开货架前梁遮挡；镜头轴—货架夹角 **52.6°**，半角 34°，货架在死角内。
+- **陈设**：四层生锈角钢货架（油漆罐、玻璃罐、喷壶、旧瓶、开盖纸箱、手电钻、锤子、扳手、锯片、螺丝刀、折叠防水布、绳圈、倒扣铁桶、抹布、拖把头）；黑棕六凹板木门 + 黄铜五金；0.42 × 0.50 m 泛黄撕边“禁止吸烟”图形牌；墙根 1.45 × 1.02 m 暗色液体；6 个黑色大号垃圾袋 + 5 个废纸箱；木柄扫把与凹痕铁皮簸箕斜靠东墙。
+- **天花/安防**：绿搪瓷罩白炽吊灯 + 门边笼式裸灯；故障灯管三频闪烁；3 片锈铁丝网、6 处蛛网、锈水管 + 红色阀门、明装线管、喷淋；门缝冷光带。
+- **交互**：门锁定（预留 `corridor`）；顶灯开关（关灯后仍有故障灯管、监控绿光、门缝冷光与红点）；近黑桶盖开合。
+- **性能**：静态合批 49 批 / 31,872 三角面；hero 视角 **73 draw calls / 34,516 三角面**，全场景最高 88 calls / 37,664 tris；21 个纹理对象；**1600 × 900 · GTX 1060 · 空载 60 FPS**（同机并行构建其他场景时 50–56 FPS）；11 个碰撞体、0.30 m 玩家半径、0.06 m 子步进，巡场 + 四次冲撞 0 穿透。
+
+<table>
+  <tr>
+    <td><img src="single-dorm/garbage/preview/bins.jpg" width="400" alt="两台带轮工业垃圾桶" /></td>
+    <td><img src="single-dorm/garbage/preview/rack.jpg" width="400" alt="监控死角里的四层锈货架" /></td>
+  </tr>
+  <tr>
+    <td><img src="single-dorm/garbage/preview/door.jpg" width="400" alt="黑棕木门、禁烟牌与扫把簸箕" /></td>
+    <td><img src="single-dorm/garbage/preview/bags.jpg" width="400" alt="黑色垃圾袋与废纸箱" /></td>
+  </tr>
+</table>
+
+更多：[垃圾处理场说明](single-dorm/garbage/README.md) · [场景简报](single-dorm/garbage/BRIEF.md) · [场景规格](single-dorm/garbage/scene-spec.yaml) · [资产清单](single-dorm/garbage/asset-list.md) · [验收记录](single-dorm/garbage/VALIDATION.md)
+
+## 阅览室
+
+生活区 1F 北侧 F 位的阅览室：**6.25 × 10.00 m，比例严格 5 : 8，62.5 ㎡，净高 3.30 m**。棕色木板天花与同色木地板、红砖墙、六组深棕实木书架（约 1 188 本书）、三张长条阅读桌与十把木靠背椅、六盏绿玻璃罩阅读灯、三盏木质锥罩工业吊灯；北墙三扇窗**已用木板完全封死**（每扇 6 块生木板 + 竖压条 + 斜撑 + 黑铁钉 + 近黑深腔，参考单人宿舍封窗），室内没有窗光；窗下软垫长凳、东北角落地地球仪（宽底盘 + 车木立柱 + 铜托碗，已修复悬空）、门后衣帽架、收在书架缺口里的木制人字梯，以及东南角 CRT 监控显示屏 + **西北吊顶角与门上方新增的两台监控摄像**。**无人物、无文字、无自绘二维画作、无音频、无 CDN、无网络请求**。
+
+![阅览室](single-dorm/readingroom/preview/hero.jpg)
+
+- **空间**：东西两侧各 5 跨书架（0.34 m 深 × 2.36 m 高），中央三张 2.4 / 2.4 / 1.8 m 长桌；东西走道净宽约 1.71 m，人字梯处最窄约 1.15 m。北墙三扇 1.42 × 1.62 m 窗洞全部用生木板钉死（6 板/扇 + 竖压条 + 斜撑 + 黑铁钉 + 近黑深腔，没有玻璃/没有窗外景色/没有亮缝）；南墙 1.0 × 2.2 m 实木门（锁定，预留 `corridor`）。
+- **陈设**：约 1 188 本书（9 色书脊布、书口纸页、烫金条、平叠与倾斜书、黄铜书立）；三张长桌上的绿罩阅读灯、摊开的书、书摞、纸与铅笔；窗下 2.45 m 软垫长凳 + 三只抱枕；Ø0.58 m 落地地球仪（顶点色大陆/极地/经纬线 + 黄铜子午圈 + 宽底盘/车木立柱/铜托碗，缓慢自转）；可开合人字梯；衣帽架；5 幅 3D 浅浮雕（3 复古地图 + 2 风景）。
+- **监控**：东南角 CRT（凸弧屏、扫描带、云台、红色录像灯）+ 西北吊顶角枪机 + 门上方枪机；三处红色录像灯同步呼吸。
+- **交互**：吊灯开关、六盏阅读灯总开关、人字梯开合；门锁定提示。关灯后保留桌灯、书架补光、监控与红灯，不出现死黑。
+- **灯光**：唯一投影主光垂直向下（2048² 静态阴影）；北窗封死后**没有窗光/没有日光方向光**，11 盏点光（3 吊灯 + 3 桌灯 + 4 书架补光 + 1 门口补光）全部不投影；无 Bloom / SSAO；曝光 1.16。
+- **性能**：静态 52 批 / 120,626 三角面；hero **80 draw calls / 140,180 三角面**；1600 × 900 · GTX 1060 · 干净环境 **60 FPS**（共享 GPU 并行截图时会掉到 30–50，同环境杂物间对照也 33–47）；28 个碰撞体、0.30 m 半径、0 穿透。
+
+<table>
+  <tr>
+    <td><img src="single-dorm/readingroom/preview/tables.jpg" width="400" alt="阅读桌、绿罩灯与椅子" /></td>
+    <td><img src="single-dorm/readingroom/preview/window.jpg" width="400" alt="木板完全封死的北窗与窗下长凳" /></td>
+  </tr>
+  <tr>
+    <td><img src="single-dorm/readingroom/preview/shelf-west.jpg" width="400" alt="深棕实木书架与书" /></td>
+    <td><img src="single-dorm/readingroom/preview/ladder-open.jpg" width="400" alt="打开的木制人字梯" /></td>
+  </tr>
+  <tr>
+    <td><img src="single-dorm/readingroom/preview/monitor.jpg" width="400" alt="角落 CRT 监控与风景浮雕" /></td>
+    <td><img src="single-dorm/readingroom/preview/camera.jpg" width="400" alt="门上方新增监控摄像与红色录像灯" /></td>
+  </tr>
+  <tr>
+    <td><img src="single-dorm/readingroom/preview/globe.jpg" width="400" alt="落地地球仪、宽底盘与铜托碗" /></td>
+    <td><img src="single-dorm/readingroom/preview/door.jpg" width="400" alt="门、开关、地图框与衣帽架" /></td>
+  </tr>
+</table>
+
+更多：[阅览室说明](single-dorm/readingroom/README.md) · [场景简报](single-dorm/readingroom/BRIEF.md) · [场景规格](single-dorm/readingroom/scene-spec.yaml) · [资产清单](single-dorm/readingroom/asset-list.md) · [验收记录](single-dorm/readingroom/VALIDATION.md)
+
 ## 生活区二层休息厅
 
 生活区二层的公共休息厅：**31.7 × 10.0 m，净高 3.6 m，317 ㎡，长轴 : 短轴 = 19 : 6**。白色灰泥墙 + 1 m 橡木墙裙、紫红满铺地毯与暖黄条纹、五盏水晶吊灯与两台老式黄光吊扇；中央 Ø5 m 圆桌上摆着国际象棋、跳棋、围棋、纸牌与木雕，四周 14 把高背沙发椅；19 组灰沙发与 16 个木雕条案沿墙展开。
@@ -155,6 +219,33 @@
 </table>
 
 更多：[休息厅说明](single-dorm/lounge/README.md) · [场景简报](single-dorm/lounge/BRIEF.md) · [场景规格](single-dorm/lounge/scene-spec.yaml) · [资产清单](single-dorm/lounge/asset-list.md) · [验收记录](single-dorm/lounge/VALIDATION.md)
+
+## 医务室
+
+生活区 1F 的白色诊疗室：**5.0 × 8.0 m，40.0 ㎡，比例严格 5 : 8，净高 3.0 m**。白色墙/地/顶、极简双层石膏线；五张可移动病床沿西墙排开，五道淡蓝隔帘；东墙是 2.0 × 1.5 m 药柜、单槽洗手池 + 钢柜 + 无边框镜 + 感应皂液器；中央手术台上方吊着无影灯，旁边是不锈钢器械托盘架；黄红医疗废弃物桶、医生圆凳与墙角绿萝补齐日常感。**无人物、无文字、无自绘二维画作、无音频、无 CDN、无网络请求**。
+
+![医务室](single-dorm/infirmary/preview/hero.jpg)
+
+- **空间与病床**：五张 1.95 × 0.92 m 病床，床头靠西墙，床心 z=-3.15 / -1.60 / -0.05 / +1.50 / +3.05；白色被铺、浅蓝折叠毯、两侧护栏、四只带刹脚轮；五道双片隔帘可开合，打开时收拢到床尾过道。
+- **药柜**：2.0 m 高 × 1.5 m 宽：上层三层玻璃搁板 + 横拉双片玻璃门（西片可滑 0.735 m），放 21 个白瓶 + 3 个玻璃罐；下层三层可拉浅橡木抽屉（行程 0.30 m），放 12 件长方体包装。
+- **洗手池**：0.56 × 0.88 m 不锈钢台面、单个 0.42 × 0.34 × 0.18 m 凹槽、鹅颈龙头、洗手液、钢制底柜；无边框 0.78 × 0.70 m 方镜（一次性 cube map 反射）；镜上方感应皂液器。
+- **手术区**：1.85 × 0.64 m 手术台，三段软垫 + 护栏 + 五爪底座 + 脚轮；天花无影灯（双关节臂、Ø0.8 m 灯盘、6 透镜、淡金光晕）；不锈钢器械托盘架 + 12 件器械。
+- **其他**：1 m 高浅蓝防撞扶手、五块医用气体面板、黄身红盖医疗废弃物桶、深青绿医生圆凳、西南角绿萝、北墙高处空调 + 监控 + 显示屏组合、6 盏 5000–6000K LED 平板灯、四周边框极简石膏线；白色木门 0.95 × 2.18 m（锁定，预留 corridor）。
+- **交互**：隔帘开合 ×5、玻璃柜门横拉、三层药柜抽屉、医疗废弃物桶开盖；门锁定提示。
+- **性能**：静态 36 批 / 106,342 三角面；hero 70 draw calls / 11.6 万三角面；单场景 1600 × 900 headless 60 FPS；22 个碰撞体、0.30 m 半径、0 穿透。
+
+<table>
+  <tr>
+    <td><img src="single-dorm/infirmary/preview/beds.jpg" width="400" alt="五张病床与淡蓝隔帘" /></td>
+    <td><img src="single-dorm/infirmary/preview/cabinet-open.jpg" width="400" alt="药柜横拉玻璃门与抽屉" /></td>
+  </tr>
+  <tr>
+    <td><img src="single-dorm/infirmary/preview/op.jpg" width="400" alt="手术台、无影灯与器械托盘" /></td>
+    <td><img src="single-dorm/infirmary/preview/sink.jpg" width="400" alt="洗手池、无边框镜与感应皂液器" /></td>
+  </tr>
+</table>
+
+更多：[医务室说明](single-dorm/infirmary/README.md) · [场景简报](single-dorm/infirmary/BRIEF.md) · [场景规格](single-dorm/infirmary/scene-spec.yaml) · [资产清单](single-dorm/infirmary/asset-list.md) · [验收记录](single-dorm/infirmary/VALIDATION.md)
 
 ## 单人宿舍
 
@@ -181,11 +272,11 @@
 single-dorm/
 ├─ index.html                # 同一页面：单人宿舍 / 学生餐厅 / 餐厅后厨 / 冷库储藏室 / 杂物间 / 二层休息厅
 ├─ dorm.html                 # 单人宿舍独立页（备用）
-├─ styles.css                # 六个场景共用的预览 UI
+├─ styles.css                # 九个场景共用的预览 UI
 ├─ serve.py                  # 本地预览服务器（自动开浏览器）
 ├─ start-preview.cmd         # Windows 一键启动
 ├─ src/
-│  ├─ hub.js                 # 六场景外壳、切换、输入、全屏、FPS、双向传送
+│  ├─ hub.js                 # 九场景外壳、切换、输入、全屏、FPS、双向传送
 │  ├─ main.js                # 独立宿舍页的入口（dorm.html 使用）
 │  └─ ...                    # 宿舍场景模块
 ├─ dining/                   # 学生餐厅
@@ -245,6 +336,36 @@ single-dorm/
 │     ├─ player.js           # 第一人称移动、碰撞、轻步伐
 │     ├─ textures.js / materials.js / geometry.js
 │     └─ config.js
+├─ garbage/                  # 垃圾处理场（4.32 × 5.40 m，4 : 5）
+│  ├─ index.html             # 自动跳转 /#garbage
+│  ├─ standalone.html        # 独立预览页
+│  ├─ README.md / BRIEF.md / scene-spec.yaml / asset-list.md / VALIDATION.md
+│  ├─ preview/               # 13 张最终预览 JPG + check-report.json / fps.json
+│  ├─ tools/                 # 加载/交互/碰撞/盲区、截图、FPS/帧时间
+│  └─ src/
+│     ├─ scene.js            # 装配、灯光、碰撞、交互、故障灯管、统计
+│     ├─ room.js             # 脏白墙地顶、木门、禁烟牌、监控角、灯、铁丝网、蛛网、管线
+│     ├─ bins.js             # 两台 660 L 四轮工业垃圾桶（可开盖）
+│     ├─ rack.js             # 四层角钢货架
+│     ├─ clutter.js          # 货架杂物、垃圾袋、纸箱、扫把/簸箕、清扫碎屑
+│     ├─ props.js            # 尘埃、光晕、门缝冷光池
+│     ├─ player.js / standalone.js
+│     ├─ textures.js / materials.js / geometry.js
+│     └─ config.js
+├─ readingroom/              # 阅览室（6.25 × 10 m，5 : 8）
+│  ├─ index.html             # 自动跳转 /#readingroom
+│  ├─ README.md / BRIEF.md / scene-spec.yaml / asset-list.md / VALIDATION.md
+│  ├─ preview/               # 19 张最终预览 JPG + check-report.json / motion-report.json / fps.json
+│  ├─ tools/                 # 加载/交互/切换、移动/碰撞、截图、GPU FPS
+│  └─ src/
+│     ├─ scene.js            # 装配、灯光、碰撞、交互、CRT/地球仪/尘埃更新
+│     ├─ room.js             # 砖墙、木板封死的北窗、门、木板天花、吊灯、三处监控、开关、墙面浮雕
+│     ├─ shelves.js          # 六组书架、约 1 188 本书、木制人字梯
+│     ├─ furniture.js        # 阅读桌、椅、绿罩灯、窗下长凳、地球仪（落地立柱/托碗）、衣帽架、桌面道具
+│     ├─ props.js            # 尘埃、灯罩光晕
+│     ├─ player.js           # 第一人称移动、碰撞
+│     ├─ textures.js / materials.js / geometry.js
+│     └─ config.js
 ├─ lounge/                   # 生活区二层休息厅
 │  ├─ index.html             # 自动跳转 /#lounge
 │  ├─ standalone.html        # 独立预览页
@@ -260,6 +381,20 @@ single-dorm/
 │     ├─ textures.js / materials.js / utils.js
 │     ├─ player.js / collision.js
 │     └─ config.js
+├─ infirmary/                # 医务室（5 × 8 m）
+│  ├─ index.html             # 自动跳转 /#infirmary
+│  ├─ standalone.html        # 独立预览页
+│  ├─ README.md / BRIEF.md / scene-spec.yaml / asset-list.md / VALIDATION.md
+│  ├─ preview/               # 19 张最终预览 JPG + motion-report.json
+│  ├─ tools/                 # 加载、合并页注册、移动/碰撞/交互、截图
+│  └─ src/
+│     ├─ scene.js            # 装配、灯光、镜面 cube map、碰撞、交互、统计
+│     ├─ room.js             # 墙地顶、门、石膏线、扶手、空调/监控/显示屏、洗手池/镜
+│     ├─ furniture.js        # 病床、推车、药柜、钢柜、手术台、无影灯、托盘、桶、圆凳、绿萝
+│     ├─ curtains.js         # 五道双片隔帘
+│     ├─ textures.js / materials.js
+│     ├─ player.js / standalone.js
+│     └─ config.js / geometry.js
 ├─ assets/art/               # 宿舍参考画
 ├─ preview/                  # 宿舍预览截图
 └─ vendor/                   # Three.js（本地副本，MIT）
@@ -279,44 +414,38 @@ python serve.py
 # 直接进入后厨:         http://127.0.0.1:8123/#kitchen
 # 直接进入冷库:         http://127.0.0.1:8123/#coldstore
 # 直接进入杂物间:       http://127.0.0.1:8123/#storage
+# 直接进入垃圾处理场:   http://127.0.0.1:8123/#garbage
+# 直接进入阅览室:       http://127.0.0.1:8123/#readingroom
 # 直接进入休息厅:       http://127.0.0.1:8123/#lounge
-# 旧地址 /dining/、/kitchen/、/coldstore/、/storage/、/lounge/ 会自动跳转
+# 直接进入医务室:       http://127.0.0.1:8123/#infirmary
+# 旧地址 /dining/、/kitchen/、/coldstore/、/storage/、/garbage/、/readingroom/、/lounge/、/infirmary/ 会自动跳转
 ```
 
-也可以自己起任意线程化静态服务器，例如 `python -m http.server 8123 --bind 127.0.0.1`（单线程服务器在六场景并行加载模块时可能偶发阻塞，推荐 `serve.py`）。
+也可以自己起任意线程化静态服务器，例如 `python -m http.server 8123 --bind 127.0.0.1`（单线程服务器在九场景并行加载模块时可能偶发阻塞，推荐 `serve.py`）。
 
-> **不要直接双击 `index.html`**。页面使用 ES Modules，`file://` 协议会被浏览器 CORS 拦截，场景不会加载；现在六个场景页都会显示「需要通过本地服务器打开」的提示。若提示端口被占用，说明服务器已在运行，直接打开上面的地址即可。
+> **不要直接双击 `index.html`**。页面使用 ES Modules，`file://` 协议会被浏览器 CORS 拦截，场景不会加载；现在九个场景页都会显示「需要通过本地服务器打开」的提示。若提示端口被占用，说明服务器已在运行，直接打开上面的地址即可。
 
 ## 发布
 
-`main` 分支保存工程源码；`gh-pages` 分支保存站点根目录（内容即 `single-dorm/`），由 GitHub Pages 托管。六个场景在同一页面：
+`main` 分支保存工程源码；`gh-pages` 分支保存站点根目录（内容即 `single-dorm/`），由 GitHub Pages 托管。九个场景在同一页面：
 
-- `/` → 六场景预览（默认单人宿舍，顶部切换学生餐厅 / 餐厅后厨 / 冷库储藏室 / 杂物间 / 二层休息厅）
+- `/` → 九场景预览（默认单人宿舍，顶部切换学生餐厅 / 餐厅后厨 / 冷库储藏室 / 杂物间 / 垃圾处理场 / 阅览室 / 二层休息厅 / 医务室）
 - `/#dining` → 直接进入学生餐厅
 - `/#kitchen` → 直接进入餐厅后厨
 - `/#coldstore` → 直接进入后厨冷库储藏室
 - `/#storage` → 直接进入杂物间
+- `/#garbage` → 直接进入垃圾处理场
+- `/#readingroom` → 直接进入阅览室
 - `/#lounge` → 直接进入生活区二层休息厅
-- `/dining/`、`/kitchen/`、`/coldstore/`、`/storage/`、`/lounge/` → 自动跳转到对应 hash
+- `/#infirmary` → 直接进入医务室
+- `/dining/`、`/kitchen/`、`/coldstore/`、`/storage/`、`/garbage/`、`/readingroom/`、`/lounge/`、`/infirmary/` → 自动跳转到对应 hash
 - `/vendor/` → 本地 Three.js
 
 更新站点：把 `single-dorm/` 的内容同步到 `gh-pages` 分支根目录后推送。
 
-## 校区概念平面
+## 校区概念平面 / 建筑设计图集
 
-根据手绘草图整理的概念户型图（Canvas，非施工图）：
-
-- 页面：[single-dorm/school-plan/](single-dorm/school-plan/)
-- 说明：[school-plan/README.md](single-dorm/school-plan/README.md)
-- 本地地址：http://127.0.0.1:8123/school-plan/
-
-内容：1F/2F 四翼贴主走廊；生活区 1F A–J（垃圾场/冷藏/后厨/餐厅/医务/阅览/超市/杂物/楼梯/电梯），2F A–J 10 间男生宿舍 + O–V 8 间女生宿舍（K/L 洗浴、Y/Z 厕所、女生无窗）；休憩区 1F A–I 运动馆/器材，2F 画室；研究教室 10 间；3F 礼堂环形走廊 + 四角 K/L/M/N 四部客梯与 G/H/I/J 楼梯间。
-
-![校区整体骨架](single-dorm/school-plan/preview/overview.png)
-
-## 建筑设计图集（Canvas）
-
-依据 6 张手绘草图与已建 3D 模型重绘的方案设计图集，平面统一 1:150、剖面 1:200，带尺寸链、面积、比例尺与自检记录。
+依据 6 张手绘草图与已建 3D 模型重绘的方案设计图集，平面与南面视图统一 1:150，带尺寸链、面积、比例尺与自检记录。
 
 - 页面：[single-dorm/design-atlas/](single-dorm/design-atlas/)
 - 说明：[design-atlas/README.md](single-dorm/design-atlas/README.md)
@@ -325,7 +454,7 @@ python serve.py
 
 ![建筑设计图集](single-dorm/design-atlas/preview/overview.jpg)
 
-六张图：生活区 1F、住宿区 2F、休憩区 1F / 2F、礼堂 3F、礼堂侧视剖面 A–A。餐厅 36×22、后厨 12×22、冷库 2.7×5.6、宿舍 4.8×5.6 均按已建模型实际尺寸嵌入；1F 与 2F 的楼梯电梯、休憩区 1F 与 2F 的核心筒均上下同轴。
+六张图：生活区 1F、住宿区 2F、休憩区 1F / 2F、礼堂 3F、礼堂南面视图。餐厅 36×22、后厨 12×22、冷库 2.7×5.6、宿舍 4.8×5.6 均按已建模型实际尺寸嵌入；1F 与 2F 的楼梯电梯、休憩区 1F 与 2F 的核心筒均上下同轴。
 
 ## 制作 Skill
 
@@ -337,6 +466,16 @@ python serve.py
 
 已安装到本机用户级 skill 目录：`~/.dsh/skills/danganronpa-adv-3d`，下次会话可直接加载。
 
+另有 **手绘草图 → Canvas 设计图集** skill：
+
+- 源文件：[skills/danganronpa-plan-drawing/README.md](skills/danganronpa-plan-drawing/README.md)
+- 主入口：[skills/danganronpa-plan-drawing/SKILL.md](skills/danganronpa-plan-drawing/SKILL.md)
+- 内容：米制平面/南面视图、1:150 比例、墙体/门窗/尺寸链、A-06 五根支撑柱与隐藏电梯、两侧楼梯电梯、封闭环廊、A2 打印、4× 高清放大、自检清单、图纸规格/立面简报模板。
+- 案例：[single-dorm/design-atlas/](single-dorm/design-atlas/)
+
+安装位置：`~/.dsh/skills/danganronpa-plan-drawing`。
+
 ## 许可
 
 场景代码可自由用于学习与非商业同人创作。`vendor/` 下的 Three.js 遵循 MIT 协议（见 `single-dorm/vendor/THREE-LICENSE.txt`）。《弹丸论破》相关角色与设定版权归 Spike Chunsoft 所有。
+
