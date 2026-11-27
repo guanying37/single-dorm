@@ -47,7 +47,7 @@
 
 ## 截图
 
-`preview/final/` 22 张：hero、north-corridor、b10-door / b10-model、storage-door / storage-model、gate-boys / gate-boys-open、gate-girls / gate-girls-locked、lounge-boys / lounge-girls / main-lounge、male-facilities / male-shower / male-wc、female-facilities、stair、lift、east-corridor、south-corridor、hub。
+`preview/final/` 23 张主预览（另有 6 张旧链接兼容别名）：hero、north-corridor、b10-door / b10-model、storage-door / storage-model、gate-boys / gate-boys-open、gate-girls / gate-girls-locked、lounge-boys / lounge-girls / main-lounge、male-facilities / male-shower / male-wc、female-facilities、stair、lift、east-corridor、south-corridor、lounge-arrival、hub。
 
 ## 已知边界
 

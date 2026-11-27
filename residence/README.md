@@ -98,7 +98,8 @@
 | ![男淋浴门](preview/final/male-shower-door.png) | ![男厕所门](preview/final/male-wc-door.png) |
 | ![女区两扇门](preview/final/female-facilities.png) | ![楼梯间](preview/final/stair.png) |
 | ![电梯门](preview/final/lift.png) | ![东走廊](preview/final/east-corridor.png) |
-| ![南走廊](preview/final/south-corridor.png) | ![同页 HUD](preview/final/hub.png) |
+| ![南走廊](preview/final/south-corridor.png) | ![到达休息室大门内侧](preview/final/lounge-arrival.png) |
+| ![同页 HUD](preview/final/hub.png) | |
 
 ## 文件与工具
 
