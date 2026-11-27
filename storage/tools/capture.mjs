@@ -51,7 +51,7 @@ await call('Emulation.setFocusEmulationEnabled', { enabled: true });
 await call('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
 await call('Page.bringToFront');
 errors.length = 0;
-await call('Page.navigate', { url: `http://127.0.0.1:8123/?capture=1&scene=storage&hud=0&v=${Date.now()}` });
+await call('Page.navigate', { url: `http://127.0.0.1:8123/?capture=1&hud=0&v=${Date.now()}#storage` });
 
 let ready = false;
 for (let attempt = 0; attempt < 60; attempt += 1) {

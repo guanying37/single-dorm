@@ -246,8 +246,8 @@ export class StorageScene {
       id: DOOR.id,
       label: DOOR.label,
       sceneId: DOOR.sceneId,
-      locked: true,
-      portal: false,
+      locked: false,
+      portal: true,
       open: false,
       target: 0,
       hitRoots: [this.room.doorGroup],
@@ -328,6 +328,9 @@ export class StorageScene {
   toggleInteractive(id) {
     const item = this.interactiveById.get(id);
     if (!item) return null;
+    if (id === DOOR.id) {
+      return { sceneId: 'residence', label: item.label, portal: true };
+    }
     if (item.locked) return item;
     item.open = !item.open;
     item.target = item.open ? 1 : 0;

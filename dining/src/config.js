@@ -45,28 +45,30 @@ export const INTERACTION = Object.freeze({
   range: 3.4,
 });
 
-/* Table plan: two rows of five, 7 m pitch, 6.8 m between rows.
- * Clear gap between clusters is ~3.8 m, well above the 1.5 m brief. */
+/* Table plan: two rows of six, 6.2 m pitch, 6.8 m between rows.
+ * Larger tables plus eight chairs per table keep the hall from reading empty. */
 export const TABLES = Object.freeze([
-  { id: 'N1', x: -14, z: -3.4, variant: 0 },
-  { id: 'N2', x: -7, z: -3.4, variant: 1 },
-  { id: 'N3', x: 0, z: -3.4, variant: 2 },
-  { id: 'N4', x: 7, z: -3.4, variant: 0 },
-  { id: 'N5', x: 14, z: -3.4, variant: 1 },
-  { id: 'S1', x: -14, z: 3.4, variant: 2 },
-  { id: 'S2', x: -7, z: 3.4, variant: 0 },
-  { id: 'S3', x: 0, z: 3.4, variant: 1 },
-  { id: 'S4', x: 7, z: 3.4, variant: 2 },
-  { id: 'S5', x: 14, z: 3.4, variant: 0 },
+  { id: 'N1', x: -15.5, z: -3.4, variant: 0 },
+  { id: 'N2', x: -9.3, z: -3.4, variant: 1 },
+  { id: 'N3', x: -3.1, z: -3.4, variant: 2 },
+  { id: 'N4', x: 3.1, z: -3.4, variant: 0 },
+  { id: 'N5', x: 9.3, z: -3.4, variant: 1 },
+  { id: 'N6', x: 15.5, z: -3.4, variant: 2 },
+  { id: 'S1', x: -15.5, z: 3.4, variant: 2 },
+  { id: 'S2', x: -9.3, z: 3.4, variant: 0 },
+  { id: 'S3', x: -3.1, z: 3.4, variant: 1 },
+  { id: 'S4', x: 3.1, z: 3.4, variant: 2 },
+  { id: 'S5', x: 9.3, z: 3.4, variant: 0 },
+  { id: 'S6', x: 15.5, z: 3.4, variant: 1 },
 ]);
 
 export const TABLE = Object.freeze({
-  width: 1.8,
-  depth: 1.0,
+  width: 2.4,
+  depth: 1.25,
   height: 0.75,
   clothDrop: 0.32,
   clothTop: 0.762,
-  seatRadius: 0.225,
+  seatRadius: 0.24,
   seatHeight: 0.45,
 });
 
@@ -92,15 +94,6 @@ export const DOORS = Object.freeze({
     position: { x: 18, z: 6.3 },
     wall: 'east',
     sceneId: 'kitchen',
-  },
-  restroom: {
-    id: 'door.restroom',
-    label: '卫生间门',
-    width: 1.0,
-    height: 2.2,
-    position: { x: -18, z: 7 },
-    wall: 'west',
-    sceneId: 'restroom',
   },
 });
 
@@ -134,7 +127,6 @@ export const SIDEBOARD = Object.freeze({
 
 export const CLOCKS = Object.freeze({
   pendulum: { x: 0, y: 1.7, z: -10.985, height: 1.15, width: 0.55 },
-  swan: { x: 17.985, y: 2.08, z: -2.2, width: 1.0, height: 1.36 },
 });
 
 export const CEILING = Object.freeze({

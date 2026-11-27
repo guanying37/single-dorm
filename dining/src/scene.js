@@ -34,7 +34,6 @@ export class DiningHallScene {
       this.room.doorGroups.left,
       this.room.doorGroups.right,
       this.room.doorGroups.kitchen,
-      this.room.doorGroups.restroom,
     );
 
     this.decor = buildDecor(this.builder, this.materials, this.root);

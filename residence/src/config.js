@@ -34,6 +34,8 @@ export const X = Object.freeze({
   eastCorridorEast: 51.9,
   boysEnd: 49.5,
   girlsEnd: 39.66,
+  boysGate: 49.5,
+  girlsGate: 39.66,
   gateWest: 49.5,
   gateEast: 51.9,
   liftWest: 51.9,
@@ -57,7 +59,8 @@ export const Z = Object.freeze({
   gate: 15.5,
   liftNorth: 16.0,
   liftSouth: 21.3,
-  stairNorth: 24.5,
+  stairNorth: 10.7,
+  stairSouth: 16.0,
   storageSouth: 5.9,
 });
 
@@ -112,18 +115,24 @@ export const GIRLS = Object.freeze(
 );
 
 export const DORM_DOORS = Object.freeze([
-  ...BOYS.map((room) => Object.freeze({
-    id: `door.${room.id}`,
-    label: `男生宿舍 ${String(room.index + 1).padStart(2, '0')}`,
-    x: room.doorX,
-    z: room.doorZ,
-    width: ROOM.doorWidth,
-    height: ROOM.doorHeight,
-    wall: 'boys',
-    rotY: 0,
-    locked: true,
-    message: `男生宿舍 ${String(room.index + 1).padStart(2, '0')} · 暂未开放`,
-  })),
+  ...BOYS.map((room) => {
+    const open = room.index === BOYS.length - 1;
+    return Object.freeze({
+      id: `door.${room.id}`,
+      label: `男生宿舍 ${String(room.index + 1).padStart(2, '0')}`,
+      x: room.doorX,
+      z: room.doorZ,
+      width: ROOM.doorWidth,
+      height: ROOM.doorHeight,
+      wall: 'boys',
+      rotY: 0,
+      locked: !open,
+      open: false,
+      portal: open,
+      sceneId: open ? 'dorm' : null,
+      message: open ? '男生宿舍 10 · 已开放' : `男生宿舍 ${String(room.index + 1).padStart(2, '0')} · 暂未开放`,
+    });
+  }),
   ...GIRLS.map((room) => Object.freeze({
     id: `door.${room.id}`,
     label: `女生宿舍 ${String(room.index + 1).padStart(2, '0')}`,
@@ -134,9 +143,14 @@ export const DORM_DOORS = Object.freeze([
     wall: 'girls',
     rotY: Math.PI,
     locked: true,
+    open: false,
+    portal: false,
+    sceneId: null,
     message: `女生宿舍 ${String(room.index + 1).padStart(2, '0')} · 暂未开放`,
   })),
 ]);
+
+export const OPEN_DORM = Object.freeze(BOYS[BOYS.length - 1]);
 
 /* --- 西侧湿区：男/女各一套，主门分别朝北/南走廊 -------------------- */
 
@@ -190,20 +204,23 @@ export const SUITES = Object.freeze({
 });
 /* --- 右下核心筒：楼梯在下，电梯在上 -------------------------------- */
 
+/* --- 核心筒：大理石楼梯在电梯北侧，室内不可进入 --------------------- */
+
 export const STAIR = Object.freeze({
-  x0: X.stairWest,
-  x1: X.stairEast,
-  z0: Z.stairNorth,       // 24.5
-  z1: Z.south,            // 30.1
-  doorX: 54.0,
-  doorZ: Z.stairNorth,
-  doorWidth: 1.4,
-  doorHeight: 2.2,
-  landingDepth: 1.4,
-  steps: 8,
-  rise: 0.165,
-  run: 0.28,
-  lowerY: -1.32,
+  x0: X.stairWest,        // 51.9
+  x1: X.stairEast,        // 56.1
+  z0: Z.stairNorth,       // 10.7
+  z1: Z.stairSouth,       // 16.0
+  glassZ0: 11.2,
+  glassZ1: 15.4,
+  glassHeight: 3.0,
+  blackZ: 13.3,
+  blackY: 2.62,
+  landingDepth: 1.15,
+  steps: 9,
+  rise: 0.16,
+  run: 0.27,
+  lowerY: -1.44,
   openAngle: 100 * DEG,
 });
 
@@ -233,47 +250,102 @@ export const STORAGE = Object.freeze({
   doorZ: Z.storageSouth,
   width: 1.0,
   height: 2.2,
-  locked: true,
-  message: 'N 杂物间 · 需管理员钥匙',
+  locked: false,
+  portal: 'storage',
+  sceneId: 'storage',
+  message: 'N 杂物间',
 });
 
-/* --- 铁栅栏与平板门 ------------------------------------------------ */
+/* --- 两扇全宽铁门 + 平板 ------------------------------------------ */
 
-export const GATE = Object.freeze({
-  id: 'gate.iron',
-  label: '男 / 女生区铁栅栏门',
-  x0: X.gateWest,
-  x1: X.gateEast,
-  z: Z.gate,
-  width: 2.4,
-  height: 2.55,
-  gateWidth: 1.0,
-  gateHeight: 2.2,
-  hingeX: X.gateWest + 0.7,
-  openAngle: 92 * DEG,
-  requiresTablet: true,
-  message: '铁栅栏门 · 需刷学生平板',
-  reader: Object.freeze({
-    id: 'reader.gate',
-    x: X.eastCorridorWest + 0.04,
-    y: 1.38,
-    z: Z.gate - 0.55,
-    rotY: Math.PI / 2,
+export const GATES = Object.freeze([
+  Object.freeze({
+    id: 'gate.boys',
+    label: '男生区 / N 杂物间铁门',
+    x: X.boysGate,          // 49.5
+    z0: Z.corridorNorth,    // 5.9
+    z1: Z.corridorSouth,    // 8.3
+    width: 2.4,
+    height: 2.55,
+    leafWidth: 1.2,
+    openAngle: 95 * DEG,
+    requiresTablet: true,
+    message: '铁门 · 需刷学生平板',
+    reader: Object.freeze({
+      x: X.boysGate - 0.55,
+      y: 1.38,
+      z: Z.corridorSouth - 0.06,
+      rotY: Math.PI,
+    }),
   }),
+  Object.freeze({
+    id: 'gate.girls',
+    label: '女生区 / 楼梯间铁门',
+    x: X.girlsGate,         // 39.66
+    z0: Z.southCorridor,    // 22.1
+    z1: Z.girlsNorth,       // 24.5
+    width: 2.4,
+    height: 2.55,
+    leafWidth: 1.2,
+    openAngle: 95 * DEG,
+    requiresTablet: true,
+    message: '铁门 · 需刷学生平板',
+    reader: Object.freeze({
+      x: X.girlsGate - 0.55,
+      y: 1.38,
+      z: Z.southCorridor + 0.06,
+      rotY: 0,
+    }),
+  }),
+]);
+
+// Legacy single-gate alias used by the corridor/hub scene code.
+export const GATE = Object.freeze({
+  ...GATES[0],
+  x0: GATES[0].x - GATES[0].width / 2,
+  gateWidth: GATES[0].leafWidth,
+  z: (GATES[0].z0 + GATES[0].z1) / 2,
 });
 
-/* --- 休息室入口（M 大厅 = 现有休息室） ----------------------------- */
+/* --- 休息室入口：主门移到铁门旁的非电梯墙；两区各一扇加密门 --------- */
+/* entrance 用于宿主记录来源，从休息室大门返回对应门前。 */
 
 export const LOUNGE_PORTALS = Object.freeze([
   Object.freeze({
-    id: 'portal.lounge',
+    id: 'portal.lounge.main',
+    entrance: 'main',
     label: '休息室',
-    x: 10.2,
-    z: Z.innerNorth,
-    rotY: 0,
+    x: X.innerEast,         // 49.44
+    z: Z.gate,              // 15.5
+    wall: 'east',
     width: 2.8,
     height: 2.6,
+    rotY: Math.PI / 2,
+    normal: Object.freeze({ x: 1, z: 0 }),
+  }),
+  Object.freeze({
+    id: 'portal.lounge.boys',
+    entrance: 'boys',
+    label: '休息室 · 男生区',
+    x: 28.0,
+    z: Z.innerNorth,        // 8.3
     wall: 'north',
+    width: 2.8,
+    height: 2.6,
+    rotY: Math.PI,
+    normal: Object.freeze({ x: 0, z: -1 }),
+  }),
+  Object.freeze({
+    id: 'portal.lounge.girls',
+    entrance: 'girls',
+    label: '休息室 · 女生区',
+    x: 28.0,
+    z: Z.innerSouth,        // 22.1
+    wall: 'south',
+    width: 2.8,
+    height: 2.6,
+    rotY: 0,
+    normal: Object.freeze({ x: 0, z: 1 }),
   }),
 ]);
 export const TABLET = Object.freeze({
@@ -340,7 +412,7 @@ export const FIXTURES = Object.freeze([
   { id: 'light.e2', x: 50.7, z: 19.6, kind: 'warm' },
   // 核心筒
   { id: 'light.lift', x: 50.7, z: 18.65, kind: 'warm' },
-  { id: 'light.stair', x: 54.0, z: 26.2, kind: 'warm' },
+  { id: 'light.stair', x: 54.0, z: 13.5, kind: 'warm' },
 ]);
 
 export const EXPOSURE = LIGHTING.exposure;

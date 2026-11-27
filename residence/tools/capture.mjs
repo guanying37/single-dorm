@@ -87,17 +87,21 @@ await sleep(1600);
 const views = [
   { name: 'hero', x: 5.6, z: 7.1, yaw: -90, pitch: -1.2 },
   { name: 'north-corridor', x: 12.0, z: 7.1, yaw: -90, pitch: -1.2 },
-  { name: 'lounge-portal', x: 10.2, z: 6.06, yaw: 180, pitch: -3 },
+  { name: 'lounge-boys', x: 28.0, z: 6.06, yaw: 180, pitch: -3 },
+  { name: 'lounge-girls', x: 28.0, z: 23.9, yaw: 0, pitch: -3 },
   { name: 'male-facilities', x: 10.8, z: 7.1, yaw: 90, pitch: -3 },
   { name: 'male-shower-door', x: 2.5, z: 6.9, yaw: 180, pitch: -4 },
   { name: 'male-wc-door', x: 7.14, z: 6.9, yaw: 180, pitch: -4 },
   { name: 'female-facilities', x: 10.8, z: 23.3, yaw: 90, pitch: -3 },
-  { name: 'gate', x: 50.7, z: 12.2, yaw: 180, pitch: -3 },
+  { name: 'gate-boys', x: 46.4, z: 7.1, yaw: -90, pitch: -2 },
+  { name: 'gate-girls', x: 36.4, z: 23.3, yaw: -90, pitch: -2 },
+  { name: 'b10-door', x: 46.98, z: 7.1, yaw: 0, pitch: -2 },
+  { name: 'storage-door', x: 54.0, z: 7.1, yaw: 0, pitch: -2 },
   { name: 'east-corridor', x: 50.7, z: 9.6, yaw: 180, pitch: -1.5 },
+  { name: 'main-lounge', x: 50.7, z: 15.5, yaw: 90, pitch: -2 },
+  { name: 'stair', x: 50.7, z: 13.3, yaw: -90, pitch: -3 },
   { name: 'lift', x: 50.7, z: 18.65, yaw: -90, pitch: -2 },
   { name: 'south-corridor', x: 30.0, z: 23.3, yaw: 90, pitch: -1.2 },
-  { name: 'stair', x: 54.0, z: 25.35, yaw: 180, pitch: -40 },
-  { name: 'storage', x: 54.0, z: 7.4, yaw: 0, pitch: -2 },
 ];
 const outDir = new URL(mode === 'final' ? '../preview/final/' : '../preview/inspect/', import.meta.url);
 await fs.mkdir(outDir, { recursive: true });
@@ -120,19 +124,18 @@ for (const view of (onlyViews ? views.filter((entry) => onlyViews.includes(entry
 
 const extras = [
   {
-    name: 'gate-open-detail',
-    before: "(() => { window.__RESIDENCE__.tablet.unlock(); window.__RESIDENCE__.residence.setInteractive('gate.iron', true); return true; })()",
-    view: { x: 50.7, z: 14.2, yaw: 180, pitch: -4 },
-    after: "(() => { window.__RESIDENCE__.residence.setInteractive('gate.iron', false); return true; })()",
+    name: 'gate-boys-open',
+    before: "(() => { window.__RESIDENCE__.tablet.unlock(); window.__RESIDENCE__.residence.setInteractive('gate.boys', true); return true; })()",
+    view: { x: 47.2, z: 7.1, yaw: -90, pitch: -3 },
+    after: "(() => { window.__RESIDENCE__.residence.setInteractive('gate.boys', false); return true; })()",
   },
   {
-    name: 'gate-locked',
+    name: 'gate-girls-locked',
     before: "(() => { window.__RESIDENCE__.tablet.lock(); return true; })()",
-    view: { x: 50.7, z: 13.3, yaw: 180, pitch: -4 },
+    view: { x: 37.2, z: 23.3, yaw: -90, pitch: -3 },
     after: "(() => { window.__RESIDENCE__.tablet.unlock(); return true; })()",
   },
 ];
-
 for (const extra of extras) {
   if (extra.before) await evaluate(extra.before);
   if (onlyViews && !onlyViews.includes(extra.name)) {

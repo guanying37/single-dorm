@@ -212,31 +212,8 @@ export function buildRoom(builder, materials) {
   // bay between the dessert painting and the corner plant (z = 6.3).
   addPlane(builder, 'wall', HALL.depth, HALL.height, trs(HALF_W - T, HALL.height / 2, 0, -Math.PI / 2));
 
-  // West wall: restroom opening at z=+7.
-  const westZ = DOORS.restroom.position.z;
-  const westBack = westZ + HALF_D; // 18
-  const westFront = HALF_D - (westZ + 0.5); // 3.5
-  addPlane(
-    builder,
-    'wall',
-    westBack - 0.5,
-    HALL.height,
-    trs(-HALF_W + T, HALL.height / 2, -HALF_D + (westBack - 0.5) / 2, Math.PI / 2),
-  );
-  addPlane(
-    builder,
-    'wall',
-    westFront,
-    HALL.height,
-    trs(-HALF_W + T, HALL.height / 2, westZ + 0.5 + westFront / 2, Math.PI / 2),
-  );
-  addPlane(
-    builder,
-    'wall',
-    1,
-    HALL.height - DOORS.restroom.height,
-    trs(-HALF_W + T, DOORS.restroom.height + (HALL.height - DOORS.restroom.height) / 2, westZ, Math.PI / 2),
-  );
+  // West wall: solid (restroom door removed).
+  addPlane(builder, 'wall', HALL.depth, HALL.height, trs(-HALF_W + T, HALL.height / 2, 0, Math.PI / 2));
 
   /* Ceiling -------------------------------------------------------- */
   builder.add('ceiling', planeGeometry(HALL.width, HALL.depth), trs(0, HALL.height, 0, 0, 1, 1, 1, Math.PI / 2), {
@@ -249,10 +226,6 @@ export function buildRoom(builder, materials) {
   addBox(builder, 'wall', 0.03, DOORS.main.height, WALL_T + 0.02, mainHalf + 0.015, DOORS.main.height / 2, HALF_D + WALL_T / 2, 0, { cast: false });
   addBox(builder, 'wall', DOORS.main.width + 0.06, 0.03, WALL_T + 0.02, 0, DOORS.main.height + 0.015, HALF_D + WALL_T / 2, 0, { cast: false });
 
-  addBox(builder, 'wall', WALL_T + 0.02, DOORS.restroom.height, 0.03, -HALF_W - WALL_T / 2, DOORS.restroom.height / 2, westZ - 0.515, 0, { cast: false });
-  addBox(builder, 'wall', WALL_T + 0.02, DOORS.restroom.height, 0.03, -HALF_W - WALL_T / 2, DOORS.restroom.height / 2, westZ + 0.515, 0, { cast: false });
-  addBox(builder, 'wall', WALL_T + 0.02, 0.03, 1.06, -HALF_W - WALL_T / 2, DOORS.restroom.height + 0.015, westZ, 0, { cast: false });
-
   /* Skirting + crown ----------------------------------------------- */
   const skirtingHeight = 0.15;
   const skirtingDepth = 0.022;
@@ -262,8 +235,7 @@ export function buildRoom(builder, materials) {
   addSkirting(mainHalf + HALF_W - 0.02, -(mainHalf + (HALF_W - mainHalf) / 2), HALF_D - skirtingDepth / 2, 0);
   addSkirting(mainHalf + HALF_W - 0.02, mainHalf + (HALF_W - mainHalf) / 2, HALF_D - skirtingDepth / 2, 0);
   addSkirting(HALL.depth, HALF_W - skirtingDepth / 2, 0, -Math.PI / 2);
-  addSkirting(17.5, -HALF_W + skirtingDepth / 2, -2.25, Math.PI / 2);
-  addSkirting(3.5, -HALF_W + skirtingDepth / 2, 9.25, Math.PI / 2);
+  addSkirting(HALL.depth, -HALF_W + skirtingDepth / 2, 0, Math.PI / 2);
 
   const crown = (length, x, z, ry) =>
     addBox(builder, 'trim', length, 0.06, 0.05, x, HALL.height - 0.03, z, ry, { cast: false });
@@ -296,8 +268,7 @@ export function buildRoom(builder, materials) {
   rail(mainHalf + HALF_W - 0.03, -(mainHalf + (HALF_W - mainHalf) / 2), HALF_D - 0.016, 0);
   rail(mainHalf + HALF_W - 0.03, mainHalf + (HALF_W - mainHalf) / 2, HALF_D - 0.016, 0);
   rail(HALL.depth, HALF_W - 0.016, 0, Math.PI / 2);
-  rail(17.5, -HALF_W + 0.016, -2.25, Math.PI / 2);
-  rail(3.5, -HALF_W + 0.016, 9.25, Math.PI / 2);
+  rail(HALL.depth, -HALF_W + 0.016, 0, Math.PI / 2);
 
   /* Shallow ceiling tray ------------------------------------------- */
   addBox(builder, 'ceilingBand', HALL.width, 0.12, 0.9, 0, HALL.height - 0.06, -HALF_D + 0.45, 0, { cast: false, receive: false });
@@ -339,10 +310,6 @@ export function buildRoom(builder, materials) {
   // Dark backing so the frosted glass never reveals a void.
   addBox(builder, 'oakDark', 0.018, DOORS.kitchen.height + 0.06, DOORS.kitchen.width + 0.12, HALF_W - 0.006, (DOORS.kitchen.height + 0.06) / 2, kitchenDoorZ);
   builder.add('brass', boxGeometry(0.09, 0.012, DOORS.kitchen.width + 0.12), trs(HALF_W - 0.02, 0.006, kitchenDoorZ), { cast: false, receive: true });
-
-  addBox(builder, 'oak', casingDepth, DOORS.restroom.height + 0.12, casingWidth, -HALF_W + casingDepth / 2, (DOORS.restroom.height + 0.12) / 2, westZ - 0.545);
-  addBox(builder, 'oak', casingDepth, DOORS.restroom.height + 0.12, casingWidth, -HALF_W + casingDepth / 2, (DOORS.restroom.height + 0.12) / 2, westZ + 0.545);
-  addBox(builder, 'oak', casingDepth, 0.12, DOORS.restroom.width + 0.18, -HALF_W + casingDepth / 2, DOORS.restroom.height + 0.06, westZ);
 
   /* Entrance threshold --------------------------------------------- */
   builder.add('brass', boxGeometry(DOORS.main.width, 0.012, 0.09), trs(0, 0.006, HALF_D - 0.02), { cast: false, receive: true });
@@ -427,8 +394,7 @@ export function buildRoom(builder, materials) {
     { x: -(mainHalf + southSeg / 2), z: HALF_D + 0.13, hx: southSeg / 2, hz: 0.14 },
     { x: mainHalf + southSeg / 2, z: HALF_D + 0.13, hx: southSeg / 2, hz: 0.14 },
     { x: HALF_W + 0.13, z: 0, hx: 0.14, hz: HALF_D + 0.2 },
-    { x: -HALF_W - 0.13, z: -2.25, hx: 0.14, hz: 8.75 },
-    { x: -HALF_W - 0.13, z: 9.25, hx: 0.14, hz: 1.75 },
+    { x: -HALF_W - 0.13, z: 0, hx: 0.14, hz: HALF_D + 0.2 },
     { x: -stubHalfWidth - 0.06, z: HALF_D + stubDepth / 2, hx: 0.06, hz: stubDepth / 2 },
     { x: stubHalfWidth + 0.06, z: HALF_D + stubDepth / 2, hx: 0.06, hz: stubDepth / 2 },
     { x: 0, z: HALF_D + stubDepth + 0.06, hx: stubHalfWidth + 0.1, hz: 0.06 },
@@ -437,10 +403,7 @@ export function buildRoom(builder, materials) {
 
   // Wall segments around the service openings (thin door blocks live
   // with the door leaf itself).
-  colliders.push(
-    { x: -HALF_W - 0.13, z: westZ - 0.75, hx: 0.14, hz: 0.25 },
-    { x: -HALF_W - 0.13, z: westZ + 0.75, hx: 0.14, hz: 0.25 },
-  );
+  /* The west wall is now solid; no restroom opening colliders. */
 
   /* Main double doors ---------------------------------------------- */
   const mainZ = HALF_D - 0.055;
@@ -522,10 +485,6 @@ export function buildRoom(builder, materials) {
   );
   kitchenDoor.group.rotation.y = -Math.PI / 2;
 
-  const restroomDoor = buildServiceDoor(materials, { width: DOORS.restroom.width, height: DOORS.restroom.height, hingeDirection: 1 });
-  restroomDoor.group.position.set(-HALF_W + 0.03, 0.02, westZ + DOORS.restroom.width / 2 - 0.02);
-  restroomDoor.group.rotation.y = Math.PI / 2;
-
   interactables.push(
     {
       id: DOORS.kitchen.id,
@@ -537,25 +496,12 @@ export function buildRoom(builder, materials) {
       handle: kitchenDoor.handle,
       jiggle: 0,
     },
-    {
-      id: DOORS.restroom.id,
-      label: DOORS.restroom.label,
-      locked: true,
-      sceneId: DOORS.restroom.sceneId,
-      hitRoots: [restroomDoor.group],
-      handle: restroomDoor.handle,
-      jiggle: 0,
-    },
-  );
-
-  colliders.push(
-    { x: -HALF_W - 0.04, z: westZ, hx: 0.06, hz: 0.5 },
   );
 
   return {
     group: null,
     doorState,
-    doorGroups: { left: doorPivotLeft, right: doorPivotRight, kitchen: kitchenDoor.group, restroom: restroomDoor.group, kitchenHandle: kitchenDoor.handle, restroomHandle: restroomDoor.handle },
+    doorGroups: { left: doorPivotLeft, right: doorPivotRight, kitchen: kitchenDoor.group, kitchenHandle: kitchenDoor.handle },
     colliders,
     interactables,
     corridorLight: {

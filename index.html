@@ -45,6 +45,10 @@
         </div>
 
         <div class="top-actions">
+          <button class="coord-button" id="coordButton" type="button" title="显示/隐藏实时坐标（F1）">
+            <span>坐标</span>
+            <span class="key">F1</span>
+          </button>
           <button class="fullscreen-button" id="fullscreenButton" type="button" title="进入全屏预览（可用 F11）">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
               <path d="M3.5 7V3.5H7M13 3.5h3.5V7M16.5 13v3.5H13M7 16.5H3.5V13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
@@ -150,11 +154,63 @@
       </div>
     </div>
 
+    <section class="coord-hud" id="coordHud" hidden aria-label="实时坐标调试面板">
+      <div class="coord-head">
+        <span class="coord-title">实时坐标 · F1</span>
+        <button class="coord-close" id="coordClose" type="button" aria-label="关闭坐标面板">×</button>
+      </div>
+      <div class="coord-scene-row">
+        <span class="coord-label">场景</span>
+        <code id="coordScene">dorm</code>
+      </div>
+      <div class="coord-scene-row">
+        <span class="coord-label">场景池</span>
+        <code id="coordResident">1 / 2</code>
+      </div>
+      <div class="coord-scene-row">
+        <span class="coord-label">显存</span>
+        <code id="coordMemory">--</code>
+      </div>
+      <div class="coord-grid">
+        <span class="coord-label">X</span><code id="coordX">0.00</code>
+        <span class="coord-label">Y</span><code id="coordY">0.00</code>
+        <span class="coord-label">Z</span><code id="coordZ">0.00</code>
+        <span class="coord-label">Yaw</span><code id="coordYaw">0.0°</code>
+        <span class="coord-label">Pitch</span><code id="coordPitch">0.0°</code>
+      </div>
+      <div class="coord-actions">
+        <button class="coord-copy" id="coordCopy" type="button">复制坐标</button>
+        <span class="coord-hint">Ctrl+C 复制 · F1 关闭</span>
+      </div>
+    </section>
+
     <div class="scene-transition" id="sceneTransition" aria-hidden="true">
       <div class="scene-transition-inner">
         <span class="scene-transition-kicker">前往</span>
         <strong id="sceneTransitionTitle">学生餐厅</strong>
         <span class="scene-transition-rule" aria-hidden="true"></span>
+      </div>
+    </div>
+
+    <div class="stair-choice is-hidden" id="stairChoice" role="dialog" aria-modal="true" aria-label="楼梯间黑屏切入">
+      <div class="stair-choice-card">
+        <p class="stair-choice-eyebrow">RESIDENCE 2F · STAIR</p>
+        <h2>黑屏切入</h2>
+        <p class="stair-choice-copy">楼梯间上方的黑屏已经接通投影。选择要进入的目的地。</p>
+        <div class="stair-choice-actions">
+          <button type="button" data-stair-target="auditorium">礼堂</button>
+          <button type="button" data-stair-target="floor1">1F</button>
+          <button type="button" class="is-quiet" data-stair-cancel>取消</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stair-blackout is-hidden" id="stairBlackout" role="dialog" aria-modal="true" aria-label="黑屏切入">
+      <div class="stair-blackout-inner">
+        <p class="stair-blackout-eyebrow">PROJECTION CUT</p>
+        <p class="stair-blackout-title" id="stairBlackoutTitle">礼堂</p>
+        <p class="stair-blackout-sub" id="stairBlackoutSub">正在切入……</p>
+        <button type="button" id="stairBlackoutBack">返回走廊</button>
       </div>
     </div>
 

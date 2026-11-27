@@ -202,7 +202,6 @@ function refreshHover() {
 
 function lockResultMessage(item) {
   if (item?.sceneId === 'kitchen') return '后厨 · 暂未开放（已预留入口）';
-  if (item?.sceneId === 'restroom') return '卫生间 · 暂未开放（已预留入口）';
   return `${item?.label ?? '该区域'} · 暂未开放`;
 }
 

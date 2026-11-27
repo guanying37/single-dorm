@@ -180,16 +180,46 @@ function buildShell(builder) {
   addBox(builder, 'wallConcreteDark', 0.02, nib, ROOM.depth, HALF_W - 0.011, H - nib / 2, 0, 0, { cast: false });
 
   // Door opening reveal: 0.24 m of wall thickness, so no gap reads as a hole.
+  // Keep every reveal face 5 mm behind the steel frame: the frame then owns
+  // the opening edge instead of fighting the concrete at the same depth.
   const revealD = ROOM.wallThickness;
-  addBox(builder, 'wallConcreteDark', 0.06, DOOR.height, revealD, openL - 0.03, DOOR.height / 2, HALF_D + revealD / 2, 0, {
-    cast: false,
-  });
-  addBox(builder, 'wallConcreteDark', 0.06, DOOR.height, revealD, openR + 0.03, DOOR.height / 2, HALF_D + revealD / 2, 0, {
-    cast: false,
-  });
-  addBox(builder, 'wallConcreteDark', DOOR.width + 0.12, 0.06, revealD, DOOR.centerX, DOOR.height + 0.03, HALF_D + revealD / 2, 0, {
-    cast: false,
-  });
+  const revealW = 0.043;
+  addBox(
+    builder,
+    'wallConcreteDark',
+    revealW,
+    DOOR.height,
+    revealD,
+    openL - 0.0265,
+    DOOR.height / 2,
+    HALF_D + revealD / 2,
+    0,
+    { cast: false },
+  );
+  addBox(
+    builder,
+    'wallConcreteDark',
+    revealW,
+    DOOR.height,
+    revealD,
+    openR + 0.0265,
+    DOOR.height / 2,
+    HALF_D + revealD / 2,
+    0,
+    { cast: false },
+  );
+  addBox(
+    builder,
+    'wallConcreteDark',
+    DOOR.width - 0.004,
+    0.045,
+    revealD,
+    DOOR.centerX,
+    DOOR.height + 0.0275,
+    HALF_D + revealD / 2,
+    0,
+    { cast: false },
+  );
 }
 
 /* --- Corridor slice outside the door ------------------------------ */
@@ -327,7 +357,7 @@ function buildDoorFrame(builder) {
   addBox(builder, 'doorFrame', 0.05, height + 0.05, 0.11, centerX + half + 0.025, (height + 0.05) / 2, z);
   addBox(builder, 'doorFrame', width + 0.1, 0.05, 0.11, centerX, height + 0.025, z);
   // Inner stop beads, sitting just in front of the closed leaf face.
-  const stopZ = wallZ - 0.0;
+  const stopZ = wallZ;
   addBox(builder, 'doorFrame', 0.022, height, 0.02, centerX - half + 0.011, height / 2, stopZ, 0, {
     cast: false,
   });
@@ -398,7 +428,7 @@ function buildDoorLeaf(materials) {
   // Raised panel below the vent, kick plate and screw heads.
   addBox(builder, 'doorPaint', leafWidth - 0.18, 0.98, 0.012, centerX, 0.72, leafZ - halfT - 0.006);
   addBox(builder, 'doorFrame', leafWidth - 0.24, 0.9, 0.004, centerX, 0.72, leafZ - halfT - 0.013, 0, { cast: false });
-  addBox(builder, 'steelDark', leafWidth - 0.12, 0.24, 0.008, centerX, 0.16, leafZ - halfT - 0.008, 0, {
+  addBox(builder, 'steelDark', leafWidth - 0.12, 0.24, 0.008, centerX, 0.16, leafZ - halfT - 0.010, 0, {
     cast: false,
   });
   for (let i = 0; i < 6; i += 1) {
@@ -416,20 +446,58 @@ function buildDoorLeaf(materials) {
   // Panel above the vent: a plain blank plate, no characters.
   addBox(builder, 'doorFrame', 0.2, 0.07, 0.006, centerX, ventTop + 0.105, leafZ - halfT - 0.004, 0, { cast: false });
 
-  // Louvre frame, recessed into the opening.
+  // Louvre frame, recessed into the opening. The strips straddle the leaf
+  // cut faces by 8 mm so none of their sides share a plane with the leaf
+  // (coplanar cuts used to shimmer along the vent border).
   const frameW = 0.028;
-  addBox(builder, 'louverDark', vent.width + frameW * 2, frameW, 0.1, centerX, ventTop + frameW / 2, leafZ, 0, {
-    cast: false,
-  });
-  addBox(builder, 'louverDark', vent.width + frameW * 2, frameW, 0.1, centerX, ventBottom - frameW / 2, leafZ, 0, {
-    cast: false,
-  });
-  addBox(builder, 'louverDark', frameW, vent.height, 0.1, centerX - vent.width / 2 - frameW / 2, vent.centerY, leafZ, 0, {
-    cast: false,
-  });
-  addBox(builder, 'louverDark', frameW, vent.height, 0.1, centerX + vent.width / 2 + frameW / 2, vent.centerY, leafZ, 0, {
-    cast: false,
-  });
+  addBox(
+    builder,
+    'louverDark',
+    vent.width + frameW * 2,
+    frameW,
+    0.1,
+    centerX,
+    ventTop + frameW / 2 - 0.008,
+    leafZ,
+    0,
+    { cast: false },
+  );
+  addBox(
+    builder,
+    'louverDark',
+    vent.width + frameW * 2,
+    frameW,
+    0.1,
+    centerX,
+    ventBottom - frameW / 2 + 0.008,
+    leafZ,
+    0,
+    { cast: false },
+  );
+  addBox(
+    builder,
+    'louverDark',
+    frameW,
+    vent.height,
+    0.1,
+    centerX - vent.width / 2 - frameW / 2 + 0.008,
+    vent.centerY,
+    leafZ,
+    0,
+    { cast: false },
+  );
+  addBox(
+    builder,
+    'louverDark',
+    frameW,
+    vent.height,
+    0.1,
+    centerX + vent.width / 2 + frameW / 2 - 0.008,
+    vent.centerY,
+    leafZ,
+    0,
+    { cast: false },
+  );
 
   // Eight downward-tilted vanes: from inside you look down through the
   // gaps at the corridor floor; from outside the vane faces close the view.
@@ -472,7 +540,7 @@ function buildDoorLeaf(materials) {
 
   // Lever handle, backplate and lock cylinder on the east side.
   const handleX = centerX + half - 0.1;
-  const faceZ = leafZ - halfT - 0.006;
+  const faceZ = leafZ - halfT - 0.008;
   addBox(builder, 'steelPolished', 0.055, 0.17, 0.012, handleX, 1.03, faceZ, 0, { cast: false });
   addBox(builder, 'chrome', 0.16, 0.022, 0.03, handleX - 0.1, 1.03, faceZ - 0.02, 0, { cast: false });
   addCylinder(

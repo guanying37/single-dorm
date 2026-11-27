@@ -79,6 +79,51 @@ export function createMaterials(textures) {
     name: 'lounge-door-frosted-warm',
   });
 
+  const plaster = std({
+    color: 0xc8bda6,
+    roughness: 0.94,
+    metalness: 0,
+    envMapIntensity: 0.16,
+    name: 'dorm-plaster',
+  });
+
+  const rug = std({
+    color: 0x4d3034,
+    roughness: 0.97,
+    metalness: 0,
+    name: 'dorm-rug',
+  });
+
+  const blanket = std({
+    color: 0x7a3a35,
+    roughness: 0.9,
+    metalness: 0,
+    name: 'dorm-blanket',
+  });
+
+  const bedding = std({
+    color: 0xe6e0d3,
+    roughness: 0.88,
+    metalness: 0,
+    name: 'dorm-bedding',
+  });
+
+  const marbleWhite = std({
+    color: 0xd8d3c8,
+    roughness: 0.33,
+    metalness: 0.03,
+    envMapIntensity: 0.5,
+    name: 'marble-white',
+  });
+
+  const shelf = std({
+    color: 0x5b605d,
+    roughness: 0.55,
+    metalness: 0.55,
+    envMapIntensity: 0.5,
+    name: 'storage-shelf',
+  });
+
   const ledGreen = std({
     color: 0x1d3a22,
     emissive: new THREE.Color(0x54ff7a),
@@ -127,6 +172,12 @@ export function createMaterials(textures) {
     doorSuite,
     ceilingWhite,
     frostedWarm,
+    plaster,
+    rug,
+    blanket,
+    bedding,
+    shelf,
+    marbleWhite,
     ledGreen,
     showerCurtain,
     ceilingWarm,

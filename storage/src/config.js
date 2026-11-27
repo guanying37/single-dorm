@@ -57,8 +57,8 @@ export const DOOR = Object.freeze({
   width: 0.9,
   height: 2.06,
   wallZ: HALF_D,
-  leafWidth: 0.88,
-  leafHeight: 2.04,
+  leafWidth: 0.896,
+  leafHeight: 2.046,
   leafThickness: 0.055,
   hingeSide: -1, // hinges on the -x jamb, handle on the +x side
   leafZ: HALF_D + 0.045,

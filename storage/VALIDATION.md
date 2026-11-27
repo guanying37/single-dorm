@@ -98,7 +98,18 @@ GPU 信息：`ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 3GB (0x00001C02) Direct3D11
 - 人物、文字、可读标签、自绘二维画作、音频、CDN、网络请求均为 0。
 - 复核截图：[hero.jpg](preview/hero.jpg)、[shelf.jpg](preview/shelf.jpg)、[tools.jpg](preview/tools.jpg)、[sacks.jpg](preview/sacks.jpg)、[garments.jpg](preview/garments.jpg)、[ceiling.jpg](preview/ceiling.jpg)、[floor.jpg](preview/floor.jpg)、[light-off.jpg](preview/light-off.jpg)。
 
-## 8. 预览截图（13 张）
+## 8. 大门频闪修复（2026-11-27）
+
+- **原因**：门框与混凝土门洞套（reveal）在门洞内侧面共面；百叶框四条边与门扇开洞的切面共面；门扇踢脚板、执手底板与凸起门板的前表面共面。深度测试在移动视角下交替取景，门框/百叶边缘出现细条状闪烁；门扇 0.88 m 比 0.90 m 洞宽小 1 cm，还额外露出冷色走廊亮边。
+- **修复**：
+  - 门洞套内缩 5 mm（x 向 0.043 m 宽），整体藏入门框投影内，门框独占门洞内侧面。
+  - 门扇改为 0.896 × 2.046 m，左右与顶部留 2 mm 安装缝，底部由门槛压条收口，不再露出 1 cm 门缝。
+  - 百叶框四条边各向洞口内跨 8 mm，盖住门扇开洞切面，不与切面共面。
+  - 踢脚板前移 2 mm、执手底板前移 2 mm，避开凸起门板前表面。
+  - 门扇、门框、百叶、锁具、铰链、材质的整体造型与配色不变。
+- **验证**：独立渲染页 1600 × 900，绕门 ±0.02 rad 连拍 9 帧，门框与百叶边缘随视角连续移动，无逐帧交替；同机位两帧像素差 `max 0`；`EVENTS []`。修复后统计不变：50 批 / 30,724 三角面、10 个碰撞体、百叶探针 **16 / 21**（室内看外）与 **0 / 21**（外看内）；[door.jpg](preview/door.jpg)、[vent.jpg](preview/vent.jpg) 仍为同一机位。
+
+## 9. 预览截图（13 张）
 
 | 文件 | 内容 |
 | --- | --- |
@@ -116,7 +127,7 @@ GPU 信息：`ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 3GB (0x00001C02) Direct3D11
 | [floor.jpg](preview/floor.jpg) | 水泥地、地漏格栅、扫把、纸屑、工具箱 |
 | [light-off.jpg](preview/light-off.jpg) | 关灯变体：只留百叶/走廊光与监控红点 |
 
-## 9. 复现命令
+## 10. 复现命令
 
 ```powershell
 # 在 single-dorm 目录
@@ -132,7 +143,7 @@ node storage/tools/gpu-check.mjs 9223
 - 无头 Edge 只能靠截图强制出帧，FPS 读数不可信；性能数据必须用可见 Edge（`gpu-check.mjs`）。
 - 截图工具会把工具箱盖/托盘和灯光状态强制到目标值，避免无头低帧率导致过渡未完成。
 
-## 10. 已知边界
+## 11. 已知边界
 
 - 门保持锁定，走廊不可进入；这是剧情设定，不是碰撞漏洞。
 - 走廊只有 1.7 m 深，是门外窥视布景，不从其他方向检查。

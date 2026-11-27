@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-21T06:40:30.500Z",
+  "generatedAt": "2026-11-27T12:29:32.452Z",
   "page": {
     "scene": "readingroom",
     "readingroomReady": true,
@@ -44,6 +44,11 @@
       {
         "id": "lounge",
         "text": "二层休息厅",
+        "active": false
+      },
+      {
+        "id": "residence",
+        "text": "住宿区 2F",
         "active": false
       },
       {
@@ -94,7 +99,7 @@
         "open": false,
         "locked": true,
         "portal": false,
-        "sceneId": "corridor"
+        "sceneId": "residence"
       },
       {
         "id": "light.switch",
@@ -132,7 +137,7 @@
       "id": "door.readingroom",
       "locked": true,
       "open": false,
-      "sceneId": "corridor"
+      "sceneId": "residence"
     },
     "ladderOpen": {
       "open": true,
@@ -179,7 +184,7 @@
         "open": false,
         "locked": true,
         "portal": false,
-        "sceneId": "corridor"
+        "sceneId": "residence"
       },
       {
         "id": "light.switch",
@@ -225,11 +230,11 @@
       "wanted": "kitchen",
       "got": "kitchen",
       "view": {
-        "x": 2.4,
-        "z": 4,
+        "x": 4.7,
+        "z": -7,
         "y": 1.8,
-        "yaw": 0.32,
-        "pitch": -0.03,
+        "yaw": 1.5707963267948966,
+        "pitch": 0,
         "frozen": false
       },
       "tabs": 1
@@ -317,11 +322,11 @@
     "gpu": "ANGLE (NVIDIA, NVIDIA GeForce GTX 1060 3GB (0x00001C02) Direct3D11 vs_5_0 ps_5_0, D3D11)",
     "calls": 80,
     "triangles": 140180,
-    "textures": 45,
-    "geometries": 138,
-    "quality": 1,
-    "fps": 60,
-    "fpsLabel": "--",
+    "textures": 29,
+    "geometries": 107,
+    "quality": 0.7,
+    "fps": 2,
+    "fpsLabel": "2",
     "readingroom": {
       "batches": 52,
       "triangles": 120626,

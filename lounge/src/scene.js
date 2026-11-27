@@ -272,6 +272,9 @@ export class LoungeScene {
   toggleInteractive(id) {
     const item = this.interactiveById.get(id);
     if (!item) return null;
+    if (id === 'door.main') {
+      return { sceneId: 'residence', label: item.label, portal: true };
+    }
     if (item.locked) {
       if (item.flash !== undefined) {
         item.flash = 1;

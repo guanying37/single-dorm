@@ -21,7 +21,6 @@ import {
   LIFT,
   STAIR,
   STORAGE,
-  GATE,
   LOUNGE_PORTALS,
   CORRIDOR,
   FIXTURES,
@@ -146,7 +145,7 @@ function buildNorthCorridorWalls(builder) {
     rotY: Math.PI,
     tile: WALL_TILE,
   });
-  const lounge = LOUNGE_PORTALS[0];
+  const lounge = LOUNGE_PORTALS.find((entry) => entry.entrance === 'boys');
   const loungeOpening = { from: lounge.x - lounge.width / 2, to: lounge.x + lounge.width / 2, height: lounge.height };
   addBands(builder, {
     axis: 'x',
@@ -199,10 +198,8 @@ function buildNorthCorridorWalls(builder) {
 
 function buildSouthCorridorWalls(builder) {
   const girlOpenings = GIRLS.map((room) => ({ from: room.doorX - 0.45, to: room.doorX + 0.45, height: 2.1 }));
-  const stairOpening = { from: STAIR.doorX - STAIR.doorWidth / 2, to: STAIR.doorX + STAIR.doorWidth / 2, height: STAIR.doorHeight };
-  const allSouthOpenings = [...girlOpenings, stairOpening];
 
-  // 南走廊南墙：女生宿舍（8 扇）+ 东段实墙 + 右下楼梯间门。
+  // 南走廊南墙：女生宿舍（8 扇）+ 东段实墙。旧楼梯间门已移除。
   addWall(builder, {
     key: 'wallpaper',
     axis: 'x',
@@ -210,7 +207,7 @@ function buildSouthCorridorWalls(builder) {
     from: X.west,
     to: X.east,
     rotY: Math.PI,
-    openings: allSouthOpenings,
+    openings: girlOpenings,
     tile: WALL_TILE,
   });
   addBands(builder, {
@@ -219,18 +216,7 @@ function buildSouthCorridorWalls(builder) {
     from: X.west,
     to: X.east,
     normal: -1,
-    openings: allSouthOpenings,
-  });
-  addCasing(builder, {
-    axis: 'x',
-    at: Z.girlsNorth,
-    center: STAIR.doorX,
-    width: STAIR.doorWidth,
-    height: STAIR.doorHeight,
-    normal: -1,
-    casingKey: 'metalDark',
-    thickness: 0.08,
-    proud: 0.035,
+    openings: girlOpenings,
   });
 
   // 南走廊北墙：女淋浴/女厕所两扇门（都朝南走廊） + 休息室门（视觉） + 东端实墙；49.44–51.9 与东走廊相接。
@@ -263,7 +249,7 @@ function buildSouthCorridorWalls(builder) {
     from: X.west,
     to: X.innerEast,
     normal: 1,
-    openings: [...femaleDoors],
+    openings: [...femaleDoors, { from: 28 - 1.4, to: 28 + 1.4, height: 2.6 }],
   });
   addBands(builder, {
     axis: 'x',
@@ -294,7 +280,8 @@ function buildSouthCorridorWalls(builder) {
 }
 
 function buildEastCorridorWalls(builder) {
-  // 西墙：整面实墙（M 大厅/核心筒），放铁栅栏读卡器。
+  // 西墙：M 大厅/核心筒。休息室主门在 x=49.44、z=15.5，非电梯方向。
+  const main = LOUNGE_PORTALS.find((entry) => entry.entrance === 'main');
   addWall(builder, {
     key: 'wallpaper',
     axis: 'z',
@@ -304,13 +291,25 @@ function buildEastCorridorWalls(builder) {
     rotY: Math.PI / 2,
     tile: WALL_TILE,
   });
-  addBands(builder, { axis: 'z', at: X.innerEast, from: Z.corridorSouth, to: Z.southCorridor, normal: 1 });
+  addBands(builder, {
+    axis: 'z',
+    at: X.innerEast,
+    from: Z.corridorSouth,
+    to: Z.southCorridor,
+    normal: 1,
+    openings: [{ from: main.z - main.width / 2, to: main.z + main.width / 2, height: main.height }],
+  });
 
-  // 东墙：8.3–22.1，电梯门洞；22.1–24.5 与南走廊/楼梯厅相接，不设墙。
+  // 东墙：电梯门洞 + 楼梯间玻璃洞口。
   const liftOpening = {
     from: LIFT.doorZ - LIFT.frameWidth / 2,
     to: LIFT.doorZ + LIFT.frameWidth / 2,
     height: LIFT.frameHeight,
+  };
+  const stairOpening = {
+    from: STAIR.glassZ0,
+    to: STAIR.glassZ1,
+    height: STAIR.glassHeight,
   };
   addWall(builder, {
     key: 'wallpaper',
@@ -319,7 +318,7 @@ function buildEastCorridorWalls(builder) {
     from: Z.corridorSouth,
     to: Z.innerSouth,
     rotY: -Math.PI / 2,
-    openings: [liftOpening],
+    openings: [liftOpening, stairOpening],
     tile: WALL_TILE,
   });
   addBands(builder, {
@@ -328,7 +327,7 @@ function buildEastCorridorWalls(builder) {
     from: Z.corridorSouth,
     to: Z.innerSouth,
     normal: -1,
-    openings: [liftOpening],
+    openings: [liftOpening, stairOpening],
   });
   addCasing(builder, {
     axis: 'z',
@@ -341,6 +340,24 @@ function buildEastCorridorWalls(builder) {
     thickness: 0.08,
     proud: 0.035,
   });
+
+  // 楼梯间玻璃：不可进入，只能透过玻璃看大理石梯段与上方黑屏。
+  const glassWidth = STAIR.glassZ1 - STAIR.glassZ0;
+  const glassCenterZ = (STAIR.glassZ0 + STAIR.glassZ1) / 2;
+  builder.add(
+    'glass',
+    planeGeometry(glassWidth - 0.08, STAIR.glassHeight - 0.06),
+    trs(X.eastCorridorEast - 0.025, STAIR.glassHeight / 2, glassCenterZ, -Math.PI / 2),
+    { cast: false },
+  );
+  for (const z of [STAIR.glassZ0, STAIR.glassZ1]) {
+    builder.addBox('metalDark', 0.06, STAIR.glassHeight + 0.06, 0.06, X.eastCorridorEast - 0.03, STAIR.glassHeight / 2, z);
+  }
+  builder.addBox('metalDark', 0.06, 0.06, glassWidth + 0.06, X.eastCorridorEast - 0.03, STAIR.glassHeight, glassCenterZ);
+  builder.addBox('metalDark', 0.06, 0.06, glassWidth + 0.06, X.eastCorridorEast - 0.03, 0.03, glassCenterZ);
+  for (const y of [1.0, 2.0]) {
+    builder.addBox('metalDark', 0.035, 0.035, glassWidth, X.eastCorridorEast - 0.045, y, glassCenterZ);
+  }
 }
 
 /* --- 宿舍门 -------------------------------------------------------- */
@@ -399,6 +416,47 @@ function buildLoungePortal(builder, portal) {
   const faceZ = portal.z + normal * 0.012;
   const leafW = portal.width / 2;
   const height = portal.height;
+
+  if (portal.wall === 'east') {
+    const faceX = portal.x + 0.012;
+    for (const side of [-1, 1]) {
+      const center = portal.z + side * leafW / 2;
+      builder.addBox('wood', 0.06, 1.05, leafW, faceX, 0.525, center);
+      builder.addBox('wood', 0.06, 0.15, leafW, faceX, 1.125, center);
+      builder.addBox('wood', 0.06, 0.15, leafW, faceX, height - 0.075, center);
+      for (const zz of [-leafW / 2 + 0.075, leafW / 2 - 0.075]) {
+        builder.addBox('wood', 0.06, 1.05, 0.15, faceX, 1.725, center + zz);
+      }
+      builder.addBox('woodDark', 0.012, 0.68, leafW - 0.32, faceX + 0.035, 0.55, center);
+      builder.addBox('wood', 0.008, 0.6, leafW - 0.42, faceX + 0.042, 0.55, center);
+      builder.addBox('frostedWarm', 0.014, 1.04, leafW - 0.3, faceX + 0.03, 1.74, center, 0, { cast: false });
+      for (const zz of [-leafW / 2 + 0.32, 0, leafW / 2 - 0.32]) {
+        builder.addBox('woodDark', 0.02, 1.04, 0.032, faceX + 0.04, 1.74, center + zz);
+      }
+      builder.addBox('woodDark', 0.02, 0.032, leafW - 0.3, faceX + 0.04, 1.74, center);
+      builder.addBox('woodDark', 0.02, 0.032, leafW - 0.3, faceX + 0.04, 1.48, center);
+      builder.add('warmPanel', planeGeometry(leafW - 0.34, 0.96), trs(faceX + 0.01, 1.74, center, Math.PI / 2));
+      builder.add('brass', cylinderGeometry(0.026, 0.026, 0.62, 10), trs(faceX + 0.09, 1.1, center + side * (leafW / 2 - 0.2)));
+      builder.add('brassDark', boxGeometry(0.02, 0.7, 0.06), trs(faceX + 0.065, 1.1, center + side * (leafW / 2 - 0.2)));
+      builder.add('brass', cylinderGeometry(0.021, 0.021, leafW - 0.34, 10), trs(faceX + 0.07, 1.02, center, 0, 1, 1, 1, Math.PI / 2));
+      builder.add('brassDark', boxGeometry(0.04, 0.09, 0.016), trs(faceX + 0.045, 1.0, center + side * (leafW / 2 - 0.11)));
+      builder.addBox('brassDark', 0.012, 0.16, leafW - 0.34, faceX + 0.035, 0.18, center);
+    }
+    builder.addBox('black', 0.012, height - 0.05, 0.012, faceX - 0.012, height / 2, portal.z);
+    builder.addBox('brassDark', 0.05, 0.16, 0.5, faceX + 0.01, height + 0.12, portal.z);
+    addCasing(builder, {
+      axis: 'z',
+      at: portal.x,
+      center: portal.z,
+      width: portal.width,
+      height,
+      normal: 1,
+      casingKey: 'wood',
+      thickness: 0.12,
+      proud: 0.045,
+    });
+    return;
+  }
 
   for (const side of [-1, 1]) {
     const center = portal.x + side * leafW / 2;
@@ -467,9 +525,9 @@ function buildFixtures(builder) {
   builder.addBox('metalDark', 0.36, 0.04, 0.16, 50.7, H - 0.03, LIFT.doorZ);
   builder.add('fixtureWarm', planeGeometry(0.3, 0.1), trs(50.7, H - 0.055, LIFT.doorZ, 0, 1, 1, 1, Math.PI / 2), { cast: false });
 
-  // 楼梯间顶灯。
-  builder.addBox('metalDark', 0.3, 0.05, 0.3, STAIR.doorX, H - 0.04, STAIR.z0 + 1.7);
-  builder.add('fixtureWarm', planeGeometry(0.22, 0.22), trs(STAIR.doorX, H - 0.07, STAIR.z0 + 1.7, 0, 1, 1, 1, Math.PI / 2), { cast: false });
+  // 楼梯间顶灯（玻璃后可见）。
+  builder.addBox('metalDark', 0.3, 0.05, 0.3, 54.0, H - 0.04, 13.5);
+  builder.add('fixtureWarm', planeGeometry(0.22, 0.22), trs(54.0, H - 0.07, 13.5, 0, 1, 1, 1, Math.PI / 2), { cast: false });
 }
 
 function buildGlows(builder) {
@@ -481,9 +539,12 @@ function buildGlows(builder) {
     else floorGlow('coolGlow', fixture.x, fixture.z, 2.4, 2.4);
   }
   for (const portal of LOUNGE_PORTALS) {
-    floorGlow('warmGlow', portal.x, portal.z + (portal.wall === 'north' ? -0.55 : 0.55), 2.8, 1.6);
+    if (portal.wall === 'east') {
+      floorGlow('warmGlow', portal.x + 0.55, portal.z, 1.6, 2.8);
+    } else {
+      floorGlow('warmGlow', portal.x, portal.z + (portal.wall === 'north' ? -0.55 : 0.55), 2.8, 1.6);
+    }
   }
-  floorGlow('warmGlow', 53.0, 23.3, 2.4, 1.6);
   floorGlow('warmGlow', 50.7, LIFT.doorZ, 1.4, 1.4);
 }
 
@@ -499,6 +560,23 @@ function addProxy(materials, hits, { id, x, y, z, hx, hy, hz, ry = 0 }) {
   return mesh;
 }
 
+export /* --- N 杂物间门（接入已有的 storage 场景） ------------------------- */
+
+function buildStorageDoor(builder) {
+  const { doorX, width, height } = STORAGE;
+  const z = Z.storageSouth;
+  builder.addBox('black', width - 0.04, height - 0.04, 0.02, doorX, height / 2, z - 0.06);
+  builder.addBox('metal', width - 0.04, height - 0.06, 0.05, doorX, height / 2, z + 0.03);
+  for (const y of [0.75, 1.45]) {
+    builder.addBox('metalDark', width - 0.16, 0.025, 0.012, doorX, y, z + 0.06);
+  }
+  builder.addBox('metalDark', width - 0.16, 0.18, 0.01, doorX, 0.14, z + 0.06);
+  builder.addBox('metalDark', 0.06, 0.06, 0.08, doorX + width / 2 - 0.14, 1.03, z + 0.07);
+  builder.addBox('metalDark', 0.12, 0.03, 0.03, doorX + width / 2 - 0.14, 1.0, z + 0.09);
+  builder.addBox('metalDark', 0.12, 0.03, 0.03, doorX + width / 2 - 0.14, 1.06, z + 0.09);
+  builder.addBox('brassDark', 0.22, 0.1, 0.02, doorX, 1.74, z + 0.06);
+}
+
 export function buildRoom(builder, materials) {
   corridorFloors(builder);
   corridorCeilings(builder);
@@ -511,6 +589,7 @@ export function buildRoom(builder, materials) {
 
   buildFixtures(builder);
   buildGlows(builder);
+  buildStorageDoor(builder);
   const core = buildCore(builder, materials);
 
   const hits = new THREE.Group();
@@ -519,12 +598,16 @@ export function buildRoom(builder, materials) {
 
   for (const door of DORM_DOORS) {
     const isBoys = door.wall === 'boys';
+    const portal = Boolean(door.portal);
     proxies.push({
       id: door.id,
       label: door.label,
-      locked: true,
+      locked: Boolean(door.locked),
+      portal,
+      sceneId: door.sceneId,
+      entrance: portal ? 'b10' : undefined,
       message: door.message,
-      prompt: '暂未开放',
+      prompt: portal ? '进入宿舍' : '暂未开放',
       mesh: addProxy(materials, hits, {
         id: door.id,
         x: door.x,
@@ -536,6 +619,25 @@ export function buildRoom(builder, materials) {
       }),
     });
   }
+  proxies.push({
+    id: STORAGE.id,
+    label: STORAGE.label,
+    locked: false,
+    portal: true,
+    sceneId: 'storage',
+    entrance: 'north',
+    message: '进入 N 杂物间',
+    prompt: '进入杂物间',
+    mesh: addProxy(materials, hits, {
+      id: STORAGE.id,
+      x: STORAGE.doorX,
+      y: 1.1,
+      z: STORAGE.z1 + 0.09,
+      hx: STORAGE.width / 2,
+      hy: 1.1,
+      hz: 0.05,
+    }),
+  });
   for (const door of [SUITES.male.shower, SUITES.male.wc, SUITES.female.shower, SUITES.female.wc]) {
     const isNorth = door.side === 'north';
     proxies.push({
@@ -556,22 +658,6 @@ export function buildRoom(builder, materials) {
     });
   }
   proxies.push({
-    id: STORAGE.id,
-    label: STORAGE.label,
-    locked: true,
-    message: STORAGE.message,
-    prompt: '需管理员钥匙',
-    mesh: addProxy(materials, hits, {
-      id: STORAGE.id,
-      x: STORAGE.doorX,
-      y: 1.1,
-      z: STORAGE.z1 + 0.06,
-      hx: STORAGE.width / 2,
-      hy: 1.1,
-      hz: 0.05,
-    }),
-  });
-  proxies.push({
     id: 'elevator.call',
     label: '电梯呼叫面板',
     locked: true,
@@ -588,32 +674,34 @@ export function buildRoom(builder, materials) {
     }),
   });
   for (const portal of LOUNGE_PORTALS) {
+    const east = portal.wall === 'east';
+    const isNorth = portal.wall === 'north';
     proxies.push({
       id: portal.id,
       label: portal.label,
+      entrance: portal.entrance,
       locked: false,
       portal: true,
       sceneId: 'lounge',
       message: '进入休息室',
       mesh: addProxy(materials, hits, {
         id: portal.id,
-        x: portal.x,
+        x: portal.x + (east ? 0.06 : 0),
         y: portal.height / 2,
-        z: portal.z + (portal.wall === 'north' ? -0.06 : 0.06),
-        hx: portal.width / 2,
+        z: portal.z + (east ? 0 : (isNorth ? -0.06 : 0.06)),
+        hx: east ? 0.05 : portal.width / 2,
         hy: portal.height / 2,
-        hz: 0.05,
+        hz: east ? portal.width / 2 : 0.05,
       }),
     });
   }
 
-  // 楼梯间铁链碰撞由 scene 处理；门与栅栏的动态碰撞也在 scene。
   return {
     hits,
     proxies,
-    gate: core.gate,
-    stairDoor: core.stairDoor,
-    interactables: [],
+    gates: core.gates,
+    stairTransit: core.stairTransit,
+    interactables: [core.stairTransit.item],
   };
 }
 
@@ -623,7 +711,7 @@ export function roomColliders() {
   const boxes = [];
   const box = (x, z, hx, hz, rot = 0) => boxes.push({ x, z, hx, hz, rot });
 
-  // 北走廊北墙（宿舍门与 N 门全部关闭）。
+  // 北走廊北墙：B10 与 N 杂物间门都关闭；B10 / 杂物间通过场景门进入。
   box((X.west + X.east) / 2, Z.corridorNorth + 0.06, (X.east - X.west) / 2, 0.06);
   // 北走廊南墙：男淋浴/男厕门全部关闭，整面实墙；49.44–51.9 是东走廊开口。
   box((X.west + X.innerEast) / 2, Z.corridorSouth - 0.06, (X.innerEast - X.west) / 2, 0.06);
@@ -633,11 +721,8 @@ export function roomColliders() {
   box((X.west + X.innerEast) / 2, Z.innerSouth + 0.06, (X.innerEast - X.west) / 2, 0.06);
   box((X.eastCorridorEast + X.east) / 2, Z.innerSouth + 0.06, (X.east - X.eastCorridorEast) / 2, 0.06);
 
-  // 南走廊南墙：女生门全部关闭；楼梯间门洞留 1.4 m 给动态防火门。
-  const stairGap0 = STAIR.doorX - STAIR.doorWidth / 2;
-  const stairGap1 = STAIR.doorX + STAIR.doorWidth / 2;
-  box((X.west + stairGap0) / 2, Z.girlsNorth + 0.06, (stairGap0 - X.west) / 2, 0.06);
-  box((stairGap1 + X.east) / 2, Z.girlsNorth + 0.06, (X.east - stairGap1) / 2, 0.06);
+  // 南走廊南墙：女生门全部关闭，整面实墙；旧楼梯间门已移到电梯旁。
+  box((X.west + X.east) / 2, Z.girlsNorth + 0.06, (X.east - X.west) / 2, 0.06);
 
   // 东走廊西墙、东墙（电梯门关闭）。
   box(X.innerEast - 0.06, (Z.corridorSouth + Z.innerSouth) / 2, 0.06, (Z.innerSouth - Z.corridorSouth) / 2);

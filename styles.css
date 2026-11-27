@@ -313,6 +313,165 @@ body.is-fullscreen .chrome {
   letter-spacing: 0.03em;
 }
 
+.coord-button {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid rgba(247, 231, 203, 0.2);
+  border-radius: 10px;
+  background: rgba(22, 16, 12, 0.38);
+  color: rgba(250, 241, 222, 0.78);
+  font-family: var(--sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.07em;
+  cursor: pointer;
+  backdrop-filter: blur(15px) saturate(1.1);
+  -webkit-backdrop-filter: blur(15px) saturate(1.1);
+  transition: background 180ms ease, border-color 180ms ease, color 180ms ease;
+}
+
+.coord-button:hover,
+.coord-button.is-active {
+  background: rgba(42, 30, 21, 0.62);
+  border-color: rgba(244, 220, 176, 0.48);
+  color: rgba(255, 247, 230, 0.96);
+}
+
+.coord-button .key {
+  padding-left: 7px;
+  border-left: 1px solid rgba(247, 231, 203, 0.18);
+  color: rgba(247, 225, 191, 0.5);
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  font-size: 9px;
+}
+
+.coord-hud {
+  position: fixed;
+  right: clamp(16px, 2.3vw, 30px);
+  bottom: clamp(78px, 9vw, 104px);
+  z-index: 40;
+  width: min(280px, calc(100vw - 32px));
+  padding: 12px 13px 11px;
+  border: 1px solid rgba(244, 220, 176, 0.26);
+  border-radius: 12px;
+  background: rgba(20, 15, 11, 0.88);
+  color: rgba(250, 241, 222, 0.92);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(18px) saturate(1.1);
+  -webkit-backdrop-filter: blur(18px) saturate(1.1);
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  pointer-events: auto;
+}
+
+.coord-hud[hidden] { display: none; }
+
+.coord-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(247, 231, 203, 0.12);
+}
+
+.coord-title {
+  color: #e6c894;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.coord-close {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(250, 241, 222, 0.55);
+  font-size: 17px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.coord-close:hover { background: rgba(255, 255, 255, 0.08); color: #fff4df; }
+
+.coord-scene-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 9px;
+  padding-bottom: 7px;
+  border-bottom: 1px dashed rgba(247, 231, 203, 0.1);
+}
+
+.coord-grid {
+  display: grid;
+  grid-template-columns: 34px 1fr 34px 1fr;
+  gap: 5px 8px;
+  margin-top: 8px;
+  align-items: baseline;
+}
+
+.coord-label {
+  color: rgba(247, 225, 191, 0.48);
+  font-family: var(--sans);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.coord-grid code,
+.coord-scene-row code {
+  color: #f4dfb9;
+  font-family: ui-monospace, "Cascadia Mono", "Consolas", monospace;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.coord-scene-row code { font-size: 10px; }
+
+.coord-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 11px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(247, 231, 203, 0.1);
+}
+
+.coord-copy {
+  padding: 6px 9px;
+  border: 1px solid rgba(244, 220, 176, 0.3);
+  border-radius: 6px;
+  background: rgba(247, 225, 191, 0.08);
+  color: #f4dfb9;
+  font-family: var(--sans);
+  font-size: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.coord-copy:hover { background: rgba(164, 50, 63, 0.36); border-color: rgba(244, 220, 176, 0.55); }
+
+.coord-hint {
+  color: rgba(247, 225, 191, 0.38);
+  font-family: var(--sans);
+  font-size: 8px;
+  letter-spacing: 0.02em;
+}
+
 .bottom-bar {
   position: absolute;
   left: 50%;
@@ -845,6 +1004,132 @@ body:not(.is-fullscreen) .pointer-hint {
   background: linear-gradient(120deg, rgba(249, 240, 224, 0.97), rgba(240, 228, 205, 0.9));
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
 }
+
+/* --- 楼梯间黑屏切入 -------------------------------------------------- */
+
+.stair-choice,
+.stair-blackout {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.stair-choice {
+  background: rgba(4, 4, 4, 0.72);
+  backdrop-filter: blur(14px) saturate(0.8);
+  -webkit-backdrop-filter: blur(14px) saturate(0.8);
+}
+
+.stair-choice.is-hidden,
+.stair-blackout.is-hidden {
+  display: none;
+}
+
+.stair-choice-card {
+  width: min(430px, 92vw);
+  padding: 30px 32px 26px;
+  border: 1px solid rgba(221, 197, 159, 0.3);
+  border-radius: 14px;
+  background: linear-gradient(145deg, rgba(28, 22, 17, 0.98), rgba(13, 10, 8, 0.98));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.6);
+  color: #f1e2c8;
+}
+
+.stair-choice-eyebrow,
+.stair-blackout-eyebrow {
+  margin: 0 0 10px;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.24em;
+  color: rgba(214, 184, 139, 0.66);
+}
+
+.stair-choice-card h2 {
+  margin: 0;
+  font-family: var(--serif);
+  font-size: 28px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+}
+
+.stair-choice-copy {
+  margin: 12px 0 22px;
+  color: rgba(236, 219, 190, 0.66);
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.stair-choice-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.stair-choice-actions button {
+  flex: 1;
+  height: 42px;
+  border: 1px solid rgba(238, 213, 172, 0.3);
+  border-radius: 8px;
+  background: rgba(247, 232, 203, 0.08);
+  color: #f6e8cd;
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
+.stair-choice-actions button:hover {
+  background: rgba(247, 232, 203, 0.16);
+}
+
+.stair-choice-actions button.is-quiet {
+  flex: 0 0 84px;
+  border-color: rgba(238, 213, 172, 0.14);
+  color: rgba(246, 232, 205, 0.58);
+}
+
+.stair-blackout {
+  z-index: 45;
+  background: #000;
+}
+
+.stair-blackout-inner {
+  text-align: center;
+  color: #e8ddca;
+}
+
+.stair-blackout-title {
+  margin: 6px 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(38px, 7vw, 76px);
+  letter-spacing: 0.2em;
+  text-indent: 0.2em;
+}
+
+.stair-blackout-sub {
+  min-height: 1.6em;
+  margin: 0;
+  color: rgba(226, 209, 182, 0.55);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+}
+
+.stair-blackout button {
+  margin-top: 28px;
+  height: 38px;
+  padding: 0 22px;
+  border: 1px solid rgba(230, 211, 178, 0.25);
+  border-radius: 7px;
+  background: transparent;
+  color: rgba(236, 220, 194, 0.7);
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+}
+
 
 .control-strip.is-hidden {
   display: none;

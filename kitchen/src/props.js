@@ -184,28 +184,28 @@ function addMounting(builder, materials) {
   const wy = PREP.wallCrt.y;
   const wz = PREP.wallCrt.z;
 
-  builder.add('steelDark', boxGeometry(0.34, 0.34, 0.035), trs(wx, wy, wz - 0.02), { cast: false });
-  builder.add('steel', boxGeometry(0.07, 0.07, 0.2), trs(wx - 0.1, wy, wz - 0.13), { cast: false });
-  builder.add('steel', boxGeometry(0.07, 0.07, 0.2), trs(wx + 0.1, wy, wz - 0.13), { cast: false });
-  // Shelf and small recorder under the monitor.
-  builder.add('steel', boxGeometry(0.72, 0.035, 0.3), trs(wx, wy - 0.34, wz - 0.18), { cast: false });
-  for (const side of [-1, 1]) {
-    builder.add('steelDark', boxGeometry(0.04, 0.2, 0.28), trs(wx + side * 0.32, wy - 0.445, wz - 0.18), { cast: false });
-  }
-  builder.add('blackPlastic', boxGeometry(0.44, 0.085, 0.26), trs(wx, wy - 0.285, wz - 0.19), { cast: false });
+  // Ceiling plate, drop pole and short arm: the monitor now hangs beside
+  // the wash dome camera instead of floating high on the wall.
+  builder.add('steelDark', boxGeometry(0.36, 0.035, 0.36), trs(wx, 3.23, wz), { cast: false });
+  builder.add('steel', cylinderGeometry(0.028, 0.028, 1.13, 10), trs(wx, 2.665, wz), { cast: false });
+  builder.add('steelDark', boxGeometry(0.18, 0.12, 0.02), trs(wx, 2.62, wz - 0.005), { cast: false });
+
+  // Small shelf and recorder under the monitor, carried by the same pole.
+  builder.add('steel', boxGeometry(0.72, 0.035, 0.3), trs(wx, 2.10, wz - 0.1), { cast: false });
+  builder.add('blackPlastic', boxGeometry(0.44, 0.085, 0.26), trs(wx, 2.155, wz - 0.11), { cast: false });
   for (let i = 0; i < 5; i += 1) {
-    builder.add('steelDark', boxGeometry(0.31, 0.006, 0.012), trs(wx - 0.02, wy - 0.265, wz - 0.06 + i * 0.018), { cast: false });
+    builder.add('steelDark', boxGeometry(0.31, 0.006, 0.012), trs(wx - 0.02, 2.175, wz - 0.25), { cast: false });
   }
-  builder.add('fireRed', boxGeometry(0.035, 0.012, 0.008), trs(wx + 0.16, wy - 0.305, wz - 0.055), { cast: false });
-  // Cable from the monitor down behind the shelf.
+  builder.add('fireRed', boxGeometry(0.035, 0.012, 0.008), trs(wx + 0.16, 2.135, wz - 0.25), { cast: false });
+
+  // Cable from the monitor back up the pole to the ceiling.
   builder.add(
     'rubber',
     tubeGeometry(
       [
-        [wx + 0.18, wy - 0.18, wz - 0.26],
-        [wx + 0.26, wy - 0.28, wz - 0.18],
-        [wx + 0.26, wy - 0.52, wz - 0.04],
-        [wx + 0.26, wy - 0.7, wz - 0.03],
+        [wx + 0.2, 2.72, wz - 0.02],
+        [wx + 0.2, 2.95, wz + 0.02],
+        [wx + 0.2, 3.2, wz],
       ],
       0.013,
       18,
@@ -214,7 +214,6 @@ function addMounting(builder, materials) {
     trs(0, 0, 0),
     { cast: false },
   );
-  builder.add('steelDark', boxGeometry(0.07, 0.12, 0.035), trs(wx + 0.26, wy - 0.75, wz - 0.02), { cast: false });
 
   // Floor monitor pedestal: weighted plate, column, clamp and cable.
   const fx = PREP.floorCrt.x;
