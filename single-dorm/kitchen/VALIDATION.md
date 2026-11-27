@@ -72,19 +72,19 @@
 
 | 视角 | Draw calls | 三角面 |
 | --- | --- | --- |
-| 入口/全景 | 43 | 37,926 |
-| 岛台近景 | 35 | 37,270 |
-| 烹饪区 | 28 | 35,854 |
-| 清洗区 | 35 | 38,570 |
-| 出餐口 | 31 | 35,268 |
-| 回餐厅门 | 30 | 35,038 |
-| 冷库 | 24 | 34,478 |
-| 货梯 | 23 | 34,394 |
-| 墙面 CRT | 34 | 38,534 |
-| 落地 CRT | 37 | 38,784 |
-| 天花 | 39 | 37,302 |
+| 入口/全景 | 44 | 35,794 |
+| 岛台近景 | 35 | 35,126 |
+| 烹饪区 | 28 | 33,710 |
+| 清洗区 | 33 | 36,442 |
+| 出餐口 | 31 | 33,124 |
+| 回餐厅门 | 30 | 32,894 |
+| 冷库 | 25 | 32,346 |
+| 货梯 | 23 | 32,250 |
+| 吸顶 CRT | 33 | 36,438 |
+| 落地 CRT | 37 | 36,640 |
+| 天花 | 40 | 35,170 |
 
-- 预算：≤450,000 tris / ≤90 calls；实测最大 **43 calls / 38,784 tris**（约 8.6% / 48%）。
+- 预算：≤450,000 tris / ≤90 calls；实测最大 **44 calls / 36,640 tris**（约 8.1% / 49%）。
 - 纹理：后厨 13 张程序化贴图（单张 ≤512²，环境图 512×256）。
 - 同步渲染 10 次、1600 × 900、GTX 1060 3GB：**平均 0.41 ms/帧，最大 0.50 ms**。
 - [x] 静态几何按材质合批；无每帧新增 geometry。
@@ -92,9 +92,9 @@
 
 ## 7. 接入
 
-- [x] 顶部第三个标签「餐厅后厨」。
+- [x] 顶部「餐厅后厨」标签。
 - [x] `/#kitchen` 直达；`kitchen/index.html` 跳转到同页。
-- [x] `setScene('dorm'|'dining'|'kitchen')` 切换，只渲染当前场景。
+- [x] `setScene('dorm'|'dining'|'kitchen'|'coldstore')` 切换，只渲染当前场景。
 - [x] 切走保存位置/朝向，清空按键，重置 frozen；标签切回恢复视角。
 - [x] 门切场使用专用落点并回正；不用默认起点。
 - [x] `window.__PREVIEW__` 暴露 `kitchen`、`kitchenControls`、`transitionToScene`、`setScene`、`setView`、`getView`、`getStats`。
@@ -108,16 +108,16 @@
 | `preview/island.jpg` | 岛台与烹饪区 |
 | `preview/island-top.jpg` | 分色案板、刀架、料盒近景 |
 | `preview/cooking.jpg` | 猛火灶空锅圈、蒸箱、烤箱、排烟罩/风管 |
-| `preview/wash.jpg` | 三联水槽、花洒、垃圾处理器、备餐台 |
+| `preview/wash.jpg` | 三联水槽、单中心放水口、花洒、垃圾处理器、备餐台 |
 | `preview/pass.jpg` | 出餐口双开防撞门、传菜台、暖光交接廊 |
 | `preview/return-door.jpg` | 后厨回餐厅的橡木门（z=-7） |
 | `preview/cold-room.jpg` | 冷库门、加热丝、温度表 |
 | `preview/elevator.jpg` | 货梯门、召唤面板、灭火器、储物架 |
-| `preview/wall-crt.jpg` | 墙面老式 CRT |
+| `preview/wall-crt.jpg` | 吸顶监控 CRT（与清洗区半球机同处） |
 | `preview/floor-crt.jpg` | 落地分屏 CRT |
 | `preview/ceiling.jpg` | 铝扣板、15 盏 LED、喷淋、监控、风管 |
 | `preview/transition.jpg` | 黑屏切场「前往 学生餐厅」 |
-| `preview/integration.jpg` | 三场景同页 UI（隐藏 FPS 装饰读数） |
+| `preview/integration.jpg` | 多场景同页 UI（隐藏 FPS 装饰读数） |
 
 ## 9. 遗留 / 可接受边界
 

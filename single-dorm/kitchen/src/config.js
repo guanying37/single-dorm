@@ -108,7 +108,8 @@ export const WASH = Object.freeze({
 export const PREP = Object.freeze({
   counter: { x: 3.7, z: 10.46, width: 3.6, depth: 0.82, height: 0.9 },
   display: { x: 3.7, z: 10.35, width: 2.35, depth: 0.55, height: 0.46 },
-  wallCrt: { x: 0.0, y: 2.44, z: HALF_D - 0.03 },
+  // Ceiling-mounted CCTV monitor, hung beside the wash dome camera.
+  wallCrt: { x: -3.6, y: 2.48, z: 9.65 },
   floorCrt: { x: 4.9, y: 0, z: 8.5 },
 });
 

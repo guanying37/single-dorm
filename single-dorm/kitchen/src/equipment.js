@@ -412,8 +412,9 @@ function addSink(builder, materials) {
     addBox(builder, 'steel', 0.025, 0.31, basinDepth, bx + basinWidth / 2, basinBottom + 0.16, basinZ);
     addBox(builder, 'steel', basinWidth, 0.31, 0.025, bx, basinBottom + 0.16, basinZ - basinDepth / 2);
     addBox(builder, 'steel', basinWidth, 0.31, 0.025, bx, basinBottom + 0.16, basinZ + basinDepth / 2);
-    addCylinder(builder, 'steelDark', 0.045, 0.045, 0.012, 12, bx, basinBottom + 0.015, basinZ, 0, 0, 0, { cast: false });
   }
+  // A single drain in the centre basin; the side basins stay clean.
+  addCylinder(builder, 'steelDark', 0.05, 0.05, 0.012, 14, s.x, basinBottom + 0.015, basinZ, 0, 0, 0, { cast: false });
 
   // Three gooseneck faucets.
   for (const bx of basinCenters) {
@@ -440,13 +441,6 @@ function addSink(builder, materials) {
   const sprayerX = right - 0.08;
   addBox(builder, 'steelPolished', 0.16, 0.04, 0.18, sprayerX, topY + 0.01, backZ - 0.16);
   addCylinder(builder, 'steelPolished', 0.024, 0.024, 0.46, 10, sprayerX, topY + 0.25, backZ - 0.16);
-  for (let i = 0; i < 5; i += 1) {
-    builder.add(
-      'rubber',
-      arcTorus(0.14 + i * 0.012, 0.012, 8, 24, Math.PI * 1.35),
-      trs(sprayerX, topY + 0.14 - i * 0.045, backZ - 0.3, 0, 1, 1, 1, Math.PI / 2, 0),
-    );
-  }
   builder.add(
     'steelPolished',
     tubeGeometry(
@@ -467,11 +461,6 @@ function addSink(builder, materials) {
   addCylinder(builder, 'blackPlastic', 0.17, 0.19, 0.3, 20, s.x, 0.49, s.z);
   addCylinder(builder, 'steelDark', 0.19, 0.19, 0.015, 20, s.x, 0.63, s.z);
   addCylinder(builder, 'steelDark', 0.035, 0.035, 0.34, 10, s.x, 0.32, s.z + 0.1, Math.PI / 2, 0, 0);
-  for (const side of [-1, 1]) {
-    const px = s.x + side * 0.68;
-    addCylinder(builder, 'steelDark', 0.026, 0.026, 0.5, 8, px, 0.56, s.z + 0.05);
-    addCylinder(builder, 'steelDark', 0.026, 0.026, 0.42, 8, px, 0.76, s.z + 0.05, 0, 0, Math.PI / 2);
-  }
 
   // Wall shelf with cleaning supplies and paper towel.
   addBox(builder, 'steel', 2.7, 0.035, 0.28, s.x, 1.76, backZ - 0.12);
