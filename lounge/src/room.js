@@ -632,10 +632,6 @@ export function roomColliders() {
   box(HALF_L + WALL_T / 2, 0, WALL_T / 2, HALF_D);
   box(-HALF_L - WALL_T / 2, -(HALF_D + 1.4) / 2, WALL_T / 2, (HALF_D - 1.4) / 2);
   box(-HALF_L - WALL_T / 2, (HALF_D + 1.4) / 2, WALL_T / 2, (HALF_D - 1.4) / 2);
-  box(LANDING.farX - WALL_T / 2, 0, WALL_T / 2, LANDING.halfDepth);
-  box((LANDING.farX + LANDING.nearX) / 2, -LANDING.halfDepth - WALL_T / 2, (LANDING.nearX - LANDING.farX) / 2, WALL_T / 2);
-  box((LANDING.farX + LANDING.nearX) / 2, LANDING.halfDepth + WALL_T / 2, (LANDING.nearX - LANDING.farX) / 2, WALL_T / 2);
-  box(LANDING.farX + 0.2, 0, 0.22, 1.1);
 
   return colliders;
 }
@@ -652,7 +648,6 @@ export function buildRoom(builder, materials, textures) {
   const doors = buildDoors(builder, materials);
   const readers = buildReaders(builder, materials);
   buildReliefs(builder);
-  const landing = buildLanding(builder);
 
   root.add(doors.doorGroups.main.left, doors.doorGroups.main.right);
   root.add(doors.doorGroups.male.group, doors.doorGroups.female.group);
@@ -663,6 +658,5 @@ export function buildRoom(builder, materials, textures) {
     doorGroups: doors.doorGroups,
     interactables: [...doors.interactables, ...readers.interactables],
     readerGroups: readers.groups,
-    landing,
   };
 }

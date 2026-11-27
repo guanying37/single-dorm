@@ -382,10 +382,6 @@ function activeItem(id) {
   return instance.interactiveById?.get(id) ?? null;
 }
 
-function sceneInstance(name) {
-  return residentScenes.get(normalizeSceneId(name))?.instance ?? null;
-}
-
 function showToast(message, duration = 2200) {
   if (!toast) return;
   toast.textContent = message;
