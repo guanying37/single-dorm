@@ -3,9 +3,10 @@
 const expression = process.argv[2] ?? 'document.title';
 const cdpPort = process.env.CDP_PORT ?? '9222';
 const list = await (await fetch(`http://127.0.0.1:${cdpPort}/json/list`)).json();
-const target = list.find((entry) => entry.type === 'page' && entry.url.includes('127.0.0.1:8123'));
+const match = process.env.PAGE_MATCH ?? '127.0.0.1:8123';
+const target = list.find((entry) => entry.type === 'page' && entry.url.includes(match));
 if (!target) {
-  console.error('No 127.0.0.1:8123 page found in Edge');
+  console.error('No page matching ' + match + ' found in Edge');
   process.exit(2);
 }
 const ws = new WebSocket(target.webSocketDebuggerUrl);

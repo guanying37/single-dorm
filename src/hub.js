@@ -393,6 +393,7 @@ function showToast(message, duration = 2200) {
 }
 
 let stairBlackoutTimer = 0;
+let stairEnterTimer = 0;
 
 function showStairChoice() {
   if (!stairChoice) return;
@@ -410,22 +411,37 @@ function hideStairChoice() {
 
 function showStairBlackout(target) {
   const label = target === 'floor1' ? '1F' : '礼堂';
+  const is1F = target === 'floor1';
   stairChoice?.classList.add('is-hidden');
   if (!stairBlackout) {
     setFrozen(false);
     return;
   }
+  window.clearTimeout(stairEnterTimer);
   stairBlackout.classList.remove('is-hidden');
   if (stairBlackoutTitle) stairBlackoutTitle.textContent = label;
-  if (stairBlackoutSub) stairBlackoutSub.textContent = '正在切入……';
+  if (stairBlackoutSub) stairBlackoutSub.textContent = is1F ? '正在切入 1F……' : '正在切入……';
   window.clearTimeout(stairBlackoutTimer);
-  stairBlackoutTimer = window.setTimeout(() => {
-    if (stairBlackoutSub) stairBlackoutSub.textContent = `${label} · 场景尚未接入`;
-  }, 1100);
+  if (!is1F) {
+    stairBlackoutTimer = window.setTimeout(() => {
+      if (stairBlackoutSub) stairBlackoutSub.textContent = `${label} · 场景尚未接入`;
+    }, 1100);
+  }
+}
+
+function enterStairTarget(target) {
+  showStairBlackout(target);
+  if (target !== 'floor1') return;
+  window.clearTimeout(stairEnterTimer);
+  stairEnterTimer = window.setTimeout(() => {
+    hideStairBlackout();
+    transitionToScene('dining', '学生餐厅 · 1F', DOOR_SPAWNS.stair1F);
+  }, 900);
 }
 
 function hideStairBlackout() {
   window.clearTimeout(stairBlackoutTimer);
+  window.clearTimeout(stairEnterTimer);
   stairBlackout?.classList.add('is-hidden');
   setFrozen(false);
   markHoverDirty();
@@ -959,9 +975,12 @@ const DOOR_SPAWNS = Object.freeze({
   kitchenFromCold: { x: 4.6, z: -10.15, yaw: Math.PI, pitch: 0 },
   // Just inside the cold-store door, facing up the single aisle.
   coldstore: { x: COLDSTORE_START.x, z: 2.3, yaw: 0, pitch: -0.02 },
+  // Just inside the storage door, facing the five-tier shelf.
   // Single dorm room (the existing model) and the N storage room.
   dorm: { x: 0.02, z: 0.92, yaw: -0.19, pitch: -0.055 },
   storage: { x: STORAGE_START.x, z: STORAGE_START.z, yaw: STORAGE_START.yaw, pitch: STORAGE_START.pitch },
+  // Stair black-screen 1F exit: the existing 1F dining hall, at its entrance.
+  stair1F: { x: DINING_START.x, z: DINING_START.z, yaw: DINING_START.yaw, pitch: DINING_START.pitch },
   // Return from the single dorm / N storage to the corresponding 2F door.
   residenceDorm: { x: 46.98, z: 7.1, yaw: 0, pitch: (-1.2 * Math.PI) / 180 },
   residenceStorage: { x: 54.0, z: 7.1, yaw: 0, pitch: (-1.2 * Math.PI) / 180 },
@@ -2121,7 +2140,7 @@ async function boot() {
   raycaster.near = 0.02;
 
   stairChoice?.querySelectorAll('[data-stair-target]').forEach((button) => {
-    button.addEventListener('click', () => showStairBlackout(button.dataset.stairTarget));
+    button.addEventListener('click', () => enterStairTarget(button.dataset.stairTarget));
   });
   stairChoice?.querySelector('[data-stair-cancel]')?.addEventListener('click', hideStairChoice);
   stairBlackoutBack?.addEventListener('click', hideStairBlackout);
