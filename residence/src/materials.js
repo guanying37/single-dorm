@@ -113,6 +113,8 @@ export function createMaterials(textures) {
     roughness: 0.33,
     metalness: 0.03,
     envMapIntensity: 0.5,
+    emissive: new THREE.Color(0x2a1a10),
+    emissiveIntensity: 0.32,
     name: 'marble-white',
   });
 
@@ -123,6 +125,20 @@ export function createMaterials(textures) {
     envMapIntensity: 0.5,
     name: 'storage-shelf',
   });
+
+  const fadeMaterial = (opacity, name) => new THREE.MeshBasicMaterial({
+    color: 0x000000,
+    transparent: true,
+    opacity,
+    depthWrite: false,
+    side: THREE.DoubleSide,
+    name,
+  });
+
+  const blackFade1 = fadeMaterial(0.22, 'stair-black-fade-1');
+  const blackFade2 = fadeMaterial(0.46, 'stair-black-fade-2');
+  const blackFade3 = fadeMaterial(0.74, 'stair-black-fade-3');
+  const blackFade4 = fadeMaterial(0.94, 'stair-black-fade-4');
 
   const ledGreen = std({
     color: 0x1d3a22,
@@ -178,6 +194,10 @@ export function createMaterials(textures) {
     bedding,
     shelf,
     marbleWhite,
+    blackFade1,
+    blackFade2,
+    blackFade3,
+    blackFade4,
     ledGreen,
     showerCurtain,
     ceilingWarm,

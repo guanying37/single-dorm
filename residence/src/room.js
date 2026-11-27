@@ -21,6 +21,7 @@ import {
   LIFT,
   STAIR,
   STORAGE,
+  GATES,
   LOUNGE_PORTALS,
   CORRIDOR,
   FIXTURES,
@@ -38,10 +39,10 @@ const WALL_TILE = 1.4;
 
 function corridorFloors(builder) {
   addFloor(builder, 'marble', X.west, X.east, Z.corridorNorth, Z.corridorSouth, 0.001, MARBLE_TILE);
-  addFloor(builder, 'marble', X.west, X.east, Z.southCorridor, Z.girlsNorth, 0.001, MARBLE_TILE);
+  // 南走廊地面到楼梯间西口为止；x 51.9–56.1 是楼梯间自己的平台/开井。
+  addFloor(builder, 'marble', X.west, STAIR.x0, Z.southCorridor, Z.girlsNorth, 0.001, MARBLE_TILE);
   addFloor(builder, 'marble', X.eastCorridorWest, X.eastCorridorEast, Z.corridorSouth, Z.southCorridor, 0.001, MARBLE_TILE);
-  // 楼梯厅（南走廊东端）已由南走廊地面覆盖；补一条门槛。
-  builder.addBox('marbleTrim', 1.5, 0.012, IT + 0.04, STAIR.doorX, 0.006, STAIR.z0);
+  builder.addBox('marbleTrim', 0.12, 0.012, STAIR.z1 - STAIR.z0, STAIR.x0, 0.006, (STAIR.z0 + STAIR.z1) / 2);
   for (const door of [SUITES.male.shower, SUITES.male.wc, SUITES.female.shower, SUITES.female.wc]) {
     builder.addBox('marbleTrim', 1.08, 0.012, IT + 0.04, door.doorX, 0.006, door.doorZ + (door.side === 'north' ? 0.02 : -0.02));
   }
@@ -55,7 +56,7 @@ function corridorFloors(builder) {
 
 function corridorCeilings(builder) {
   addCeiling(builder, 'ceiling', X.west, X.east, Z.corridorNorth, Z.corridorSouth, H, 2.4);
-  addCeiling(builder, 'ceiling', X.west, X.east, Z.southCorridor, Z.girlsNorth, H, 2.4);
+  addCeiling(builder, 'ceiling', X.west, STAIR.x0, Z.southCorridor, Z.girlsNorth, H, 2.4);
   addCeiling(builder, 'ceiling', X.eastCorridorWest, X.eastCorridorEast, Z.corridorSouth, Z.southCorridor, H, 2.4);
 }
 
@@ -234,15 +235,6 @@ function buildSouthCorridorWalls(builder) {
     openings: femaleDoors,
     tile: WALL_TILE,
   });
-  addWall(builder, {
-    key: 'wallpaper',
-    axis: 'x',
-    at: Z.innerSouth,
-    from: X.eastCorridorEast,
-    to: X.east,
-    rotY: 0,
-    tile: WALL_TILE,
-  });
   addBands(builder, {
     axis: 'x',
     at: Z.innerSouth,
@@ -250,13 +242,6 @@ function buildSouthCorridorWalls(builder) {
     to: X.innerEast,
     normal: 1,
     openings: [...femaleDoors, { from: 28 - 1.4, to: 28 + 1.4, height: 2.6 }],
-  });
-  addBands(builder, {
-    axis: 'x',
-    at: Z.innerSouth,
-    from: X.eastCorridorEast,
-    to: X.east,
-    normal: 1,
   });
   for (const door of femaleDoors) {
     addCasing(builder, {
@@ -272,11 +257,9 @@ function buildSouthCorridorWalls(builder) {
     });
   }
 
-  // 西端 / 东端封墙。
+  // 西端封墙。东端由楼梯间东墙承担。
   addWall(builder, { key: 'wallpaper', axis: 'z', at: X.west, from: Z.southCorridor, to: Z.girlsNorth, rotY: Math.PI / 2, tile: WALL_TILE });
   addBands(builder, { axis: 'z', at: X.west, from: Z.southCorridor, to: Z.girlsNorth, normal: 1 });
-  addWall(builder, { key: 'wallpaper', axis: 'z', at: X.east, from: Z.southCorridor, to: Z.girlsNorth, rotY: -Math.PI / 2, tile: WALL_TILE });
-  addBands(builder, { axis: 'z', at: X.east, from: Z.southCorridor, to: Z.girlsNorth, normal: -1 });
 }
 
 function buildEastCorridorWalls(builder) {
@@ -300,34 +283,29 @@ function buildEastCorridorWalls(builder) {
     openings: [{ from: main.z - main.width / 2, to: main.z + main.width / 2, height: main.height }],
   });
 
-  // 东墙：电梯门洞 + 楼梯间玻璃洞口。
+  // 东墙：只到电梯南侧 z = 21.3；再往南是楼梯间开口。
   const liftOpening = {
     from: LIFT.doorZ - LIFT.frameWidth / 2,
     to: LIFT.doorZ + LIFT.frameWidth / 2,
     height: LIFT.frameHeight,
-  };
-  const stairOpening = {
-    from: STAIR.glassZ0,
-    to: STAIR.glassZ1,
-    height: STAIR.glassHeight,
   };
   addWall(builder, {
     key: 'wallpaper',
     axis: 'z',
     at: X.eastCorridorEast,
     from: Z.corridorSouth,
-    to: Z.innerSouth,
+    to: STAIR.z0,
     rotY: -Math.PI / 2,
-    openings: [liftOpening, stairOpening],
+    openings: [liftOpening],
     tile: WALL_TILE,
   });
   addBands(builder, {
     axis: 'z',
     at: X.eastCorridorEast,
     from: Z.corridorSouth,
-    to: Z.innerSouth,
+    to: STAIR.z0,
     normal: -1,
-    openings: [liftOpening, stairOpening],
+    openings: [liftOpening],
   });
   addCasing(builder, {
     axis: 'z',
@@ -340,24 +318,6 @@ function buildEastCorridorWalls(builder) {
     thickness: 0.08,
     proud: 0.035,
   });
-
-  // 楼梯间玻璃：不可进入，只能透过玻璃看大理石梯段与上方黑屏。
-  const glassWidth = STAIR.glassZ1 - STAIR.glassZ0;
-  const glassCenterZ = (STAIR.glassZ0 + STAIR.glassZ1) / 2;
-  builder.add(
-    'glass',
-    planeGeometry(glassWidth - 0.08, STAIR.glassHeight - 0.06),
-    trs(X.eastCorridorEast - 0.025, STAIR.glassHeight / 2, glassCenterZ, -Math.PI / 2),
-    { cast: false },
-  );
-  for (const z of [STAIR.glassZ0, STAIR.glassZ1]) {
-    builder.addBox('metalDark', 0.06, STAIR.glassHeight + 0.06, 0.06, X.eastCorridorEast - 0.03, STAIR.glassHeight / 2, z);
-  }
-  builder.addBox('metalDark', 0.06, 0.06, glassWidth + 0.06, X.eastCorridorEast - 0.03, STAIR.glassHeight, glassCenterZ);
-  builder.addBox('metalDark', 0.06, 0.06, glassWidth + 0.06, X.eastCorridorEast - 0.03, 0.03, glassCenterZ);
-  for (const y of [1.0, 2.0]) {
-    builder.addBox('metalDark', 0.035, 0.035, glassWidth, X.eastCorridorEast - 0.045, y, glassCenterZ);
-  }
 }
 
 /* --- 宿舍门 -------------------------------------------------------- */
@@ -525,9 +485,9 @@ function buildFixtures(builder) {
   builder.addBox('metalDark', 0.36, 0.04, 0.16, 50.7, H - 0.03, LIFT.doorZ);
   builder.add('fixtureWarm', planeGeometry(0.3, 0.1), trs(50.7, H - 0.055, LIFT.doorZ, 0, 1, 1, 1, Math.PI / 2), { cast: false });
 
-  // 楼梯间顶灯（玻璃后可见）。
-  builder.addBox('metalDark', 0.3, 0.05, 0.3, 54.0, H - 0.04, 13.5);
-  builder.add('fixtureWarm', planeGeometry(0.22, 0.22), trs(54.0, H - 0.07, 13.5, 0, 1, 1, 1, Math.PI / 2), { cast: false });
+  // 楼梯间顶灯（黑色渐变前最后一盏可见灯）。
+  builder.addBox('metalDark', 0.3, 0.05, 0.3, 54.0, H - 0.04, 22.8);
+  builder.add('fixtureWarm', planeGeometry(0.22, 0.22), trs(54.0, H - 0.07, 22.8, 0, 1, 1, 1, Math.PI / 2), { cast: false });
 }
 
 function buildGlows(builder) {
@@ -718,21 +678,34 @@ export function roomColliders() {
   box((X.eastCorridorEast + X.east) / 2, Z.corridorSouth - 0.06, (X.east - X.eastCorridorEast) / 2, 0.06);
 
   // 南走廊北墙：女淋浴/女厕门关闭，整面实墙；49.44–51.9 是东走廊开口。
+  // x 51.9–56.1 不再有北墙，那里是楼梯间。
   box((X.west + X.innerEast) / 2, Z.innerSouth + 0.06, (X.innerEast - X.west) / 2, 0.06);
-  box((X.eastCorridorEast + X.east) / 2, Z.innerSouth + 0.06, (X.east - X.eastCorridorEast) / 2, 0.06);
 
-  // 南走廊南墙：女生门全部关闭，整面实墙；旧楼梯间门已移到电梯旁。
+  // 南走廊南墙：女生门全部关闭，整面实墙；x 51.9–56.1 是楼梯间南墙。
   box((X.west + X.east) / 2, Z.girlsNorth + 0.06, (X.east - X.west) / 2, 0.06);
 
-  // 东走廊西墙、东墙（电梯门关闭）。
+  // 东走廊西墙、东墙（电梯门关闭；z 21.3–24.5 是楼梯间开口）。
   box(X.innerEast - 0.06, (Z.corridorSouth + Z.innerSouth) / 2, 0.06, (Z.innerSouth - Z.corridorSouth) / 2);
-  box(X.eastCorridorEast + 0.06, (Z.corridorSouth + Z.innerSouth) / 2, 0.06, (Z.innerSouth - Z.corridorSouth) / 2);
+  box(X.eastCorridorEast + 0.06, (Z.corridorSouth + STAIR.z0) / 2, 0.06, (STAIR.z0 - Z.corridorSouth) / 2);
 
-  // 西/东端封墙。
+  // 铁门两侧暗盒：防止玩家从侧面穿过滑动机构。
+  for (const gate of GATES) {
+    const depth = gate.width / 2 + 0.12;
+    box(gate.x, gate.z0 - depth / 2, 0.12, depth / 2);
+    box(gate.x, gate.z1 + depth / 2, 0.12, depth / 2);
+  }
+
+
+
+  // 楼梯间：北墙（电梯南侧）、东墙、梯口第一级踏步。
+  box((X.eastCorridorEast + X.east) / 2, STAIR.z0 + 0.06, (X.east - X.eastCorridorEast) / 2, 0.06);
+  box(X.east + 0.06, (STAIR.z0 + STAIR.z1) / 2, 0.06, (STAIR.z1 - STAIR.z0) / 2);
+  box(STAIR.landingX, (STAIR.z0 + STAIR.z1) / 2, 0.05, (STAIR.z1 - STAIR.z0) / 2);
+
+  // 西端封墙；南走廊东端由楼梯间东墙承担。
   box(X.west - 0.06, (Z.corridorNorth + Z.corridorSouth) / 2, 0.06, (Z.corridorSouth - Z.corridorNorth) / 2);
   box(X.west - 0.06, (Z.southCorridor + Z.girlsNorth) / 2, 0.06, (Z.girlsNorth - Z.southCorridor) / 2);
   box(X.east + 0.06, (Z.corridorNorth + Z.corridorSouth) / 2, 0.06, (Z.corridorSouth - Z.corridorNorth) / 2);
-  box(X.east + 0.06, (Z.southCorridor + Z.girlsNorth) / 2, 0.06, (Z.girlsNorth - Z.southCorridor) / 2);
 
   return [...boxes, ...coreColliders()];
 }

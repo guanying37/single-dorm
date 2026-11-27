@@ -99,7 +99,7 @@ const views = [
   { name: 'storage-door', x: 54.0, z: 7.1, yaw: 0, pitch: -2 },
   { name: 'east-corridor', x: 50.7, z: 9.6, yaw: 180, pitch: -1.5 },
   { name: 'main-lounge', x: 50.7, z: 15.5, yaw: 90, pitch: -2 },
-  { name: 'stair', x: 50.7, z: 13.3, yaw: -90, pitch: -3 },
+  { name: 'stair', x: 52.2, z: 23.15, yaw: -90, pitch: -24 },
   { name: 'lift', x: 50.7, z: 18.65, yaw: -90, pitch: -2 },
   { name: 'south-corridor', x: 30.0, z: 23.3, yaw: 90, pitch: -1.2 },
 ];

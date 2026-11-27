@@ -45,6 +45,10 @@ const NON_CASTING = new Set([
   'static:warmPanel',
   'static:mirror',
   'static:glass',
+  'static:blackFade1',
+  'static:blackFade2',
+  'static:blackFade3',
+  'static:blackFade4',
   'static:showerCurtain',
   'static:fireDoor',
   'static:metal',
@@ -265,7 +269,11 @@ export class ResidenceScene {
     for (const entry of this.gateColliders ?? []) {
       if (!entry.collider) continue;
       const open = entry.item.value > 0.5;
-      entry.collider.hx = open ? 0.001 : 0.08;
+      const { x, z0, z1, width } = entry.item.gateConfig;
+      entry.collider.x = open ? -1000 : x;
+      entry.collider.z = open ? -1000 : (z0 + z1) / 2;
+      entry.collider.hx = 0.08;
+      entry.collider.hz = width / 2;
     }
   }
 

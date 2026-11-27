@@ -59,8 +59,8 @@ export const Z = Object.freeze({
   gate: 15.5,
   liftNorth: 16.0,
   liftSouth: 21.3,
-  stairNorth: 10.7,
-  stairSouth: 16.0,
+  stairNorth: 21.3,
+  stairSouth: 24.5,
   storageSouth: 5.9,
 });
 
@@ -204,24 +204,26 @@ export const SUITES = Object.freeze({
 });
 /* --- 右下核心筒：楼梯在下，电梯在上 -------------------------------- */
 
-/* --- 核心筒：大理石楼梯在电梯北侧，室内不可进入 --------------------- */
+/* --- 核心筒：电梯右手边的上下双跑楼梯 ------------------------------ */
+/* 面朝电梯（东）时右手边是南侧；楼梯在 z 21.3–24.5，开口在东走廊东墙。 */
 
 export const STAIR = Object.freeze({
   x0: X.stairWest,        // 51.9
   x1: X.stairEast,        // 56.1
-  z0: Z.stairNorth,       // 10.7
-  z1: Z.stairSouth,       // 16.0
-  glassZ0: 11.2,
-  glassZ1: 15.4,
-  glassHeight: 3.0,
-  blackZ: 13.3,
-  blackY: 2.62,
-  landingDepth: 1.15,
-  steps: 9,
-  rise: 0.16,
-  run: 0.27,
-  lowerY: -1.44,
-  openAngle: 100 * DEG,
+  z0: Z.stairNorth,       // 21.3
+  z1: Z.stairSouth,       // 24.5
+  landingX: 52.95,        // 楼梯口平台边 / 第一级踏步
+  landingDepth: 1.05,
+  upZ0: 21.55,
+  upZ1: 22.65,
+  downZ0: 23.15,
+  downZ1: 24.25,
+  steps: 8,
+  rise: 0.15,
+  run: 0.32,
+  lowerY: -1.2,
+  upperY: 1.2,
+  stairWidth: 1.1,
 });
 
 export const LIFT = Object.freeze({
@@ -412,7 +414,7 @@ export const FIXTURES = Object.freeze([
   { id: 'light.e2', x: 50.7, z: 19.6, kind: 'warm' },
   // 核心筒
   { id: 'light.lift', x: 50.7, z: 18.65, kind: 'warm' },
-  { id: 'light.stair', x: 54.0, z: 13.5, kind: 'warm' },
+  { id: 'light.stair', x: 54.0, z: 22.8, kind: 'warm' },
 ]);
 
 export const EXPOSURE = LIGHTING.exposure;

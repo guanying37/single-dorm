@@ -8,14 +8,14 @@ import {
   trs,
 } from '../../shared/utils.js';
 import { LIFT, STAIR, GATES, X } from './config.js';
-import { addFace, addWall, addFloor, addCeiling, H, IT } from './build.js';
+import { addFace, addFloor, addCeiling, H } from './build.js';
 
 /* ------------------------------------------------------------------ *
- * 2F 核心筒二期：
- *   - 两扇全宽铁门（男生区/杂物间、女生区/楼梯间），整扇门都有命中体；
- *   - 电梯门/呼叫；
- *   - 电梯北侧的大理石楼梯间：玻璃封住不可进入，上方黑屏可交互；
- *   - N 杂物间与开放宿舍在 rooms.js 内建内部。
+ * 2F 核心筒：
+ *   - 两扇全宽水平推拉铁门：双扇滑入两壁暗盒，打开后碰撞完全移走；
+ *   - 电梯门 / 呼叫；
+ *   - 电梯右手边（南侧）上下双跑楼梯：铁扶手、远端黑色渐变、阴暗；
+ *   - 楼梯黑屏交互（礼堂 / 1F）由 scene / hub 承接。
  * ------------------------------------------------------------------ */
 
 let activeBuilder = null;
@@ -59,63 +59,123 @@ function buildLift() {
   activeBuilder.add('ledRed', sphereGeometry(0.008, 6, 5), trs(callX - 0.04, callY + 0.105, callZ));
 }
 
-/* --- 电梯北侧大理石楼梯间 ------------------------------------------ */
+/* --- 电梯右手边：上下双跑楼梯 -------------------------------------- */
 
-function buildStairShaft(builder) {
-  const { x0, x1, z0, z1, landingDepth, steps, rise, run, lowerY } = STAIR;
-  const stairWidth = x1 - x0 - 0.2;
-  const stairBottom = lowerY - 0.14;
-  const firstNoseZ = z0 + landingDepth;
-  const lastNoseZ = firstNoseZ + steps * run;
-
-  // 东 / 北 / 南墙和地顶。西侧由东走廊玻璃墙封住，玩家不可进入。
-  for (const [axis, at, from, to, rotY] of [
-    ['z', x1, z0, z1, -Math.PI / 2],
-    ['x', z0, x0, x1, 0],
-    ['x', z1, x0, x1, Math.PI],
-  ]) {
-    addFace(builder, 'plaster', { axis, at, from, to, y0: lowerY - 0.14, y1: H, rotY });
-  }
-  addFloor(builder, 'marbleWhite', x0, x1, z0, firstNoseZ, 0.002, 1.2);
-  addFloor(builder, 'marbleWhite', x0, x1, lastNoseZ, z1, lowerY + 0.001, 1.2);
-  addCeiling(builder, 'ceilingWhite', x0, x1, z0, z1, H, 2.0);
-
-  // 白色大理石踏步，铜色防滑条。
-  for (let i = 0; i < steps; i += 1) {
-    const topY = -(i + 1) * rise;
-    const noseZ = firstNoseZ + i * run;
-    builder.add('marbleWhite', boxGeometry(stairWidth, topY - stairBottom, run), trs((x0 + x1) / 2, (topY + stairBottom) / 2, noseZ + run / 2));
-    builder.addBox('brass', stairWidth - 0.03, 0.012, 0.018, (x0 + x1) / 2, topY + 0.006, noseZ + 0.009);
-  }
-
-  // 玻璃前的地面过门石与扶手。
-  builder.addBox('marbleTrim', 0.22, 0.012, z1 - z0, x0 + 0.11, 0.006, (z0 + z1) / 2);
-  activeBuilder.add('brass', cylinderGeometry(0.025, 0.025, z1 - z0 - 0.3, 10), trs(x0 + 0.16, 1.05, (z0 + z1) / 2, 0, 1, 1, 1, Math.PI / 2));
-  for (const z of [z0 + 0.4, z1 - 0.4]) {
-    activeBuilder.add('metalDark', cylinderGeometry(0.013, 0.013, 1.0, 6), trs(x0 + 0.16, 0.55, z));
-  }
-
-  // 上方黑屏（从东走廊透过玻璃看到），黑中带一条很弱的扫描光。
-  builder.addBox('black', 0.06, 0.82, 1.5, x1 - 0.04, STAIR.blackY, STAIR.blackZ);
-  builder.add('screenGlow', planeGeometry(1.32, 0.62), trs(x1 - 0.08, STAIR.blackY, STAIR.blackZ, -Math.PI / 2), { cast: false });
-  builder.addBox('metalDark', 0.08, 0.06, 1.64, x1 - 0.04, STAIR.blackY + 0.44, STAIR.blackZ);
-  builder.addBox('metalDark', 0.08, 0.06, 1.64, x1 - 0.04, STAIR.blackY - 0.44, STAIR.blackZ);
-  for (const z of [STAIR.blackZ - 0.78, STAIR.blackZ + 0.78]) {
-    builder.addBox('metalDark', 0.08, 0.94, 0.06, x1 - 0.04, STAIR.blackY, z);
-  }
-
-  // 楼梯间内的壁灯。
-  builder.addBox('brassDark', 0.06, 0.14, 0.14, x1 - 0.03, 1.55, z0 + 0.55);
-  builder.add('fixtureWarm', sphereGeometry(0.07, 10, 8), trs(x1 - 0.1, 1.55, z0 + 0.55));
+function railSegment(x0, y0, x1, y1, z, radius = 0.023) {
+  const dx = x1 - x0;
+  const dy = y1 - y0;
+  const length = Math.hypot(dx, dy);
+  const angle = Math.atan2(dy, dx);
+  activeBuilder.add(
+    'metalDark',
+    cylinderGeometry(radius, radius, length, 8),
+    trs((x0 + x1) / 2, (y0 + y1) / 2, z, 0, 1, 1, 1, 0, Math.PI / 2 - angle),
+  );
 }
 
-/* --- 两扇全宽铁门 -------------------------------------------------- */
+function buildStairFlight(builder, z0, z1, direction) {
+  const { landingX, steps, rise, run, lowerY, upperY } = STAIR;
+  const width = z1 - z0;
+  const centerZ = (z0 + z1) / 2;
+  const isUp = direction === 'up';
+  const endY = isUp ? upperY : lowerY;
+
+  for (let i = 0; i < steps; i += 1) {
+    const x = landingX + i * run;
+    const topY = isUp ? (i + 1) * rise : -(i + 1) * rise;
+    const bottom = isUp ? 0 : lowerY;
+    builder.add(
+      'marbleWhite',
+      boxGeometry(run, topY - bottom, width),
+      trs(x + run / 2, (topY + bottom) / 2, centerZ),
+    );
+    builder.addBox('brass', run - 0.02, 0.01, width - 0.02, x + run / 2, topY + 0.005, centerZ);
+  }
+
+  const flightEndX = landingX + steps * run;
+  if (isUp) {
+    addFloor(builder, 'marbleWhite', flightEndX, STAIR.x1, z0, z1, upperY + 0.001, 1.2);
+  } else {
+    addFloor(builder, 'marbleWhite', flightEndX, STAIR.x1, z0, z1, lowerY + 0.001, 1.2);
+  }
+
+  const handrailZ = [z0 - 0.035, z1 + 0.035];
+  for (const z of handrailZ) {
+    railSegment(landingX, 0.92, flightEndX, endY + 0.92, z);
+    for (let i = 0; i <= steps; i += 2) {
+      const x = landingX + i * run;
+      const y = (isUp ? i * rise : -i * rise) + 0.92;
+      activeBuilder.add('metalDark', cylinderGeometry(0.013, 0.013, 0.92, 6), trs(x, y - 0.46, z));
+    }
+  }
+  // 中间扶手：两跑之间。
+  const centerRailZ = isUp ? z1 + 0.22 : z0 - 0.22;
+  railSegment(landingX, 0.86, flightEndX, endY + 0.86, centerRailZ);
+  for (let i = 0; i <= steps; i += 2) {
+    const x = landingX + i * run;
+    const y = (isUp ? i * rise : -i * rise) + 0.86;
+    activeBuilder.add('metalDark', cylinderGeometry(0.012, 0.012, 0.86, 6), trs(x, y - 0.43, centerRailZ));
+  }
+}
+
+function buildStairShaft(builder) {
+  const {
+    x0, x1, z0, z1, landingX, landingDepth, upZ0, upZ1, downZ0, downZ1,
+    lowerY, steps, run,
+  } = STAIR;
+
+  // 北 / 东墙；南墙上半段由南走廊南墙承担，这里只补下半段。
+  addFace(builder, 'wallpaperDamp', { axis: 'x', at: z0, from: x0, to: x1, y0: lowerY - 0.1, y1: H, rotY: 0 });
+  addFace(builder, 'wallpaperDamp', { axis: 'x', at: z1, from: x0, to: x1, y0: lowerY - 0.1, y1: 0, rotY: Math.PI });
+  addFace(builder, 'black', { axis: 'z', at: x1, from: z0, to: z1, y0: lowerY - 0.1, y1: H, rotY: -Math.PI / 2 });
+  addCeiling(builder, 'ceiling', x0, x1, z0, z1, H, 1.8);
+
+  addFloor(builder, 'marbleWhite', x0, x1, z0, z1, lowerY + 0.001, 1.2);
+  // 上行一侧保留平台；下行一侧做开井，站在梯口就能看见向下的梯段。
+  addFloor(builder, 'marbleWhite', x0, landingX, z0, downZ0 - 0.15, 0.002, 1.2);
+  builder.addBox('marbleTrim', 0.09, 0.02, downZ0 - 0.15 - z0, landingX - 0.045, 0.011, (z0 + downZ0 - 0.15) / 2);
+
+  buildStairFlight(builder, upZ0, upZ1, 'up');
+  buildStairFlight(builder, downZ0, downZ1, 'down');
+
+  // 远端纯黑东墙 + 顶部暗光形成由外到内的明暗渐变，不再额外叠透明层。
+  // 近处踏步仍可见，远端墙壁和梯段被黑色吞掉。
+
+  // 楼梯间内极暗的壁灯（点光在 scene 里）。
+  builder.addBox('brassDark', 0.06, 0.12, 0.12, x1 - 0.04, 2.05, z0 + 0.62);
+  builder.add('fixtureDim', sphereGeometry(0.06, 8, 6), trs(x1 - 0.1, 2.05, z0 + 0.62));
+}
+
+/* --- 两扇全宽水平推拉铁门 ------------------------------------------ */
+
+function buildGatePanel(materials, id, width, height) {
+  const b = new StaticBuilder();
+  for (const y of [0.1, height - 0.1]) {
+    b.add('metalDark', boxGeometry(0.055, 0.055, width - 0.03), trs(0, y, width / 2));
+  }
+  for (const z of [0.035, width / 2, width - 0.035]) {
+    b.add('metalDark', boxGeometry(0.055, height, 0.055), trs(0, height / 2, z));
+  }
+  for (let z = 0.14; z < width - 0.06; z += 0.13) {
+    b.add('metalDark', cylinderGeometry(0.014, 0.014, height - 0.2, 6), trs(0, height / 2, z));
+  }
+  b.add('metalDark', cylinderGeometry(0.015, 0.015, width - 0.12, 6), trs(0, height * 0.52, width / 2, 0, 1, 1, 1, Math.PI / 2));
+  b.add('brass', cylinderGeometry(0.03, 0.03, 0.1, 8), trs(0.045, 1.05, width - 0.16, 0, 1, 1, 1, 0, Math.PI / 2));
+  b.add('brass', boxGeometry(0.02, 0.02, 0.16), trs(0.07, 1.05, width - 0.24));
+  b.add('brassDark', boxGeometry(0.008, 0.22, 0.16), trs(0.03, 1.55, width / 2));
+  const group = new THREE.Group();
+  group.name = `gate-panel:${id}:${width.toFixed(2)}`;
+  b.flush(group, materials, group.name);
+  return group;
+}
 
 function buildGate(config, materials) {
   const { id, x, z0, z1, width, height } = config;
   const centerZ = (z0 + z1) / 2;
+  const half = width / 2;
+  const pocketDepth = half + 0.12;
 
-  // 门框：两侧立柱 + 顶梁，固定在走廊两壁和天花。
+  // 门框。
   for (const z of [z0, z1]) {
     box('metalDark', 0.12, 2.72, 0.12, x, 1.36, z);
     box('metalDark', 0.18, 0.1, 0.18, x, 0.05, z);
@@ -124,27 +184,23 @@ function buildGate(config, materials) {
   box('metalDark', 0.1, 0.12, width, x, 2.66, centerZ);
   box('metalDark', 0.1, 0.06, width, x, 0.03, centerZ);
 
-  // 整扇门叶：从 z0 向 +z 长 2.4 m，绕立柱转开。
-  const group = new THREE.Group();
-  group.name = `gate-leaf:${id}`;
-  group.position.set(x, 0, z0);
-  const leaf = new StaticBuilder();
-  for (const y of [0.1, height - 0.1]) {
-    leaf.add('metalDark', boxGeometry(0.055, 0.055, width - 0.04), trs(0, y, width / 2));
+  // 两侧暗盒：门扇滑进去，外面只能看到金属盒，遮住全部滑动行程。
+  const pocketZ = [[z0 - pocketDepth, z0], [z1, z1 + pocketDepth]];
+  for (const [pa, pb] of pocketZ) {
+    box('metalDark', 0.24, height + 0.12, pb - pa, x, (height + 0.12) / 2, (pa + pb) / 2);
+    box('black', 0.25, height - 0.04, pb - pa - 0.06, x, height / 2, (pa + pb) / 2);
+    box('brassDark', 0.26, 0.025, pb - pa - 0.02, x, height + 0.05, (pa + pb) / 2);
   }
-  for (const z of [0.05, width / 2, width - 0.05]) {
-    leaf.add('metalDark', boxGeometry(0.055, height, 0.055), trs(0, height / 2, z));
-  }
-  for (let z = 0.16; z < width - 0.08; z += 0.135) {
-    leaf.add('metalDark', cylinderGeometry(0.014, 0.014, height - 0.2, 6), trs(0, height / 2, z));
-  }
-  leaf.add('metalDark', cylinderGeometry(0.015, 0.015, width - 0.14, 6), trs(0, height * 0.52, width / 2, 0, 1, 1, 1, Math.PI / 2));
-  leaf.add('brass', cylinderGeometry(0.03, 0.03, 0.1, 8), trs(0.045, 1.05, width - 0.22, 0, 1, 1, 1, 0, Math.PI / 2));
-  leaf.add('brass', boxGeometry(0.02, 0.02, 0.16), trs(0.07, 1.05, width - 0.3));
-  leaf.add('brassDark', boxGeometry(0.008, 0.22, 0.16), trs(0.03, 1.55, width / 2));
-  leaf.flush(group, materials, `gate-leaf:${id}`);
 
-  // 整扇门模型的命中体：不靠某根栏杆才能触发。
+  // 双扇：关闭时合成 2.4 m 宽，开启时分别滑入左右暗盒。
+  const left = buildGatePanel(materials, id, half, height);
+  const right = buildGatePanel(materials, id, half, height);
+  left.position.set(x, 0, z0);
+  right.position.set(x, 0, z1 - half);
+  const group = new THREE.Group();
+  group.name = `gate-slide:${id}`;
+  group.add(left, right);
+
   const proxy = new THREE.Mesh(boxGeometry(0.16, height + 0.1, width), materials.hit);
   proxy.name = `gate-hit:${id}`;
   proxy.position.set(x, (height + 0.1) / 2, centerZ);
@@ -177,7 +233,8 @@ function buildGate(config, materials) {
     leaf: group,
     hitRoots: [group, proxy],
     apply(value) {
-      group.rotation.y = value * config.openAngle;
+      left.position.z = z0 - value * pocketDepth;
+      right.position.z = z1 - half + value * pocketDepth;
     },
   };
   item.apply(0);
@@ -189,18 +246,18 @@ function buildGates(builder, materials) {
   return GATES.map((config) => buildGate(config, materials));
 }
 
-/* --- 黑屏交互 ------------------------------------------------------ */
+/* --- 楼梯黑屏交互 -------------------------------------------------- */
 
 function buildStairTransit(builder, materials) {
-  const proxy = new THREE.Mesh(boxGeometry(0.08, 0.86, 3.2), materials.hit);
+  const proxy = new THREE.Mesh(boxGeometry(0.08, 2.8, 3.0), materials.hit);
   proxy.name = 'hit:transit.stair';
-  proxy.position.set(X.eastCorridorEast - 0.03, STAIR.blackY, STAIR.blackZ);
+  proxy.position.set(STAIR.x0 + 0.045, 1.9, (STAIR.z0 + STAIR.z1) / 2);
   proxy.userData.hitId = 'transit.stair';
   return {
     proxy,
     item: {
       id: 'transit.stair',
-      label: '楼梯间黑屏',
+      label: '楼梯间',
       choice: 'stair',
       locked: false,
       hitRoots: [proxy],
@@ -220,6 +277,5 @@ export function buildCore(builder, materials) {
 }
 
 export function coreColliders() {
-  // 楼梯间玻璃/墙体、电梯和门框的碰撞都在 room.js / scene 的连续墙体里。
   return [];
 }
