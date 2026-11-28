@@ -99,7 +99,7 @@ function buildStairFlight(builder, z0, z1, direction) {
     addFloor(builder, 'marbleWhite', flightEndX, STAIR.x1, z0, z1, lowerY + 0.001, 1.2);
   }
 
-  const handrailZ = [z0 - 0.035, z1 + 0.035];
+  const handrailZ = [z0 + 0.04, z1 - 0.04];
   for (const z of handrailZ) {
     railSegment(landingX, 0.92, flightEndX, endY + 0.92, z);
     for (let i = 0; i <= steps; i += 2) {
@@ -124,14 +124,16 @@ function buildStairShaft(builder) {
     lowerY, steps, run,
   } = STAIR;
 
-  // 北 / 东墙；南墙上半段由南走廊南墙承担，这里只补下半段。
-  addFace(builder, 'wallpaperDamp', { axis: 'x', at: z0, from: x0, to: x1, y0: lowerY - 0.1, y1: H, rotY: 0 });
-  addFace(builder, 'wallpaperDamp', { axis: 'x', at: z1, from: x0, to: x1, y0: lowerY - 0.1, y1: 0, rotY: Math.PI });
-  addFace(builder, 'black', { axis: 'z', at: x1, from: z0, to: z1, y0: lowerY - 0.1, y1: H, rotY: -Math.PI / 2 });
-  addCeiling(builder, 'ceiling', x0, x1, z0, z1, H, 1.8);
+  // 加长加高的楼梯井：南北墙贴梯，东墙 / 顶 / 底全部黑色，靠暗光渐变隐藏细节。
+  const shaftTop = STAIR.shaftTop;
+  const shaftBottom = STAIR.shaftBottom;
+  addFace(builder, 'wallpaperDamp', { axis: 'x', at: z0, from: x0, to: x1, y0: shaftBottom, y1: shaftTop, rotY: 0 });
+  addFace(builder, 'wallpaperDamp', { axis: 'x', at: z1, from: x0, to: x1, y0: shaftBottom, y1: shaftTop, rotY: Math.PI });
+  addFace(builder, 'black', { axis: 'z', at: x1, from: z0, to: z1, y0: shaftBottom, y1: shaftTop, rotY: -Math.PI / 2 });
+  addCeiling(builder, 'black', x0, x1, z0, z1, shaftTop, 1.6);
+  addFloor(builder, 'black', x0, x1, z0, z1, shaftBottom, 1.6);
 
-  addFloor(builder, 'marbleWhite', x0, x1, z0, z1, lowerY + 0.001, 1.2);
-  // 上行一侧保留平台；下行一侧做开井，站在梯口就能看见向下的梯段。
+  // 梯口平台只保留上行一侧；下行一侧留开井，能看见向下的梯段。
   addFloor(builder, 'marbleWhite', x0, landingX, z0, downZ0 - 0.15, 0.002, 1.2);
   builder.addBox('marbleTrim', 0.09, 0.02, downZ0 - 0.15 - z0, landingX - 0.045, 0.011, (z0 + downZ0 - 0.15) / 2);
 

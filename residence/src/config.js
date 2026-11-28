@@ -209,21 +209,23 @@ export const SUITES = Object.freeze({
 
 export const STAIR = Object.freeze({
   x0: X.stairWest,        // 51.9
-  x1: X.stairEast,        // 56.1
+  x1: 64.0,               // 向东加长，楼梯贴墙做到顶
   z0: Z.stairNorth,       // 21.3
   z1: Z.stairSouth,       // 24.5
   landingX: 52.95,        // 楼梯口平台边 / 第一级踏步
   landingDepth: 1.05,
-  upZ0: 21.55,
-  upZ1: 22.65,
-  downZ0: 23.15,
-  downZ1: 24.25,
-  steps: 8,
+  upZ0: Z.stairNorth,     // 贴北墙
+  upZ1: 22.7,
+  downZ0: 23.1,
+  downZ1: Z.stairSouth,   // 贴南墙
+  steps: 36,
   rise: 0.15,
-  run: 0.32,
-  lowerY: -1.2,
-  upperY: 1.2,
-  stairWidth: 1.1,
+  run: 0.305,
+  lowerY: -5.4,
+  upperY: 5.4,
+  shaftTop: 7.0,
+  shaftBottom: -7.0,
+  stairWidth: 1.4,
 });
 
 export const LIFT = Object.freeze({
@@ -328,26 +330,32 @@ export const LOUNGE_PORTALS = Object.freeze([
   Object.freeze({
     id: 'portal.lounge.boys',
     entrance: 'boys',
-    label: '休息室 · 男生区',
+    label: '男生区 · 宿管门',
+    kind: 'side',
+    side: 'male',
     x: 28.0,
     z: Z.innerNorth,        // 8.3
     wall: 'north',
-    width: 2.8,
-    height: 2.6,
+    width: 1.0,
+    height: 2.2,
     rotY: Math.PI,
     normal: Object.freeze({ x: 0, z: -1 }),
+    reader: Object.freeze({ x: 27.17, y: 1.32, z: Z.innerNorth - 0.06, rotY: Math.PI }),
   }),
   Object.freeze({
     id: 'portal.lounge.girls',
     entrance: 'girls',
-    label: '休息室 · 女生区',
+    label: '女生区 · 宿管门',
+    kind: 'side',
+    side: 'female',
     x: 28.0,
     z: Z.innerSouth,        // 22.1
     wall: 'south',
-    width: 2.8,
-    height: 2.6,
+    width: 1.0,
+    height: 2.2,
     rotY: 0,
     normal: Object.freeze({ x: 0, z: 1 }),
+    reader: Object.freeze({ x: 27.17, y: 1.32, z: Z.innerSouth + 0.06, rotY: 0 }),
   }),
 ]);
 export const TABLET = Object.freeze({

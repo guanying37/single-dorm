@@ -268,7 +268,13 @@ export class LoungeScene {
     const item = this.interactiveById.get(id);
     if (!item) return null;
     if (id === 'door.main') {
-      return { sceneId: 'residence', label: item.label, portal: true };
+      return { sceneId: 'residence', label: item.label, portal: true, entrance: 'main' };
+    }
+    if (id === 'door.supervisor.male' || id === 'reader.male') {
+      return { sceneId: 'residence', label: '返回男生区', portal: true, entrance: 'boys' };
+    }
+    if (id === 'door.supervisor.female' || id === 'reader.female') {
+      return { sceneId: 'residence', label: '返回女生区', portal: true, entrance: 'girls' };
     }
     if (item.locked) {
       if (item.flash !== undefined) {

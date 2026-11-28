@@ -79,6 +79,31 @@ export function createMaterials(textures) {
     name: 'lounge-door-frosted-warm',
   });
 
+  const frostedDoor = std({
+    color: 0xaab6b4,
+    roughness: 0.6,
+    metalness: 0.02,
+    emissive: new THREE.Color(0x0c1214),
+    emissiveIntensity: 0.25,
+    name: 'frosted-door',
+  });
+
+  // 与休息室内部宿管门同色的浅橡木 / 橡木阴影。
+  const oakPale = std({
+    color: 0xf4e8d4,
+    roughness: 0.6,
+    metalness: 0,
+    envMapIntensity: 0.4,
+    name: 'pale-oak',
+  });
+  const oakShadow = std({
+    color: 0xc9ab84,
+    roughness: 0.58,
+    metalness: 0,
+    envMapIntensity: 0.4,
+    name: 'oak-shadow',
+  });
+
   const plaster = std({
     color: 0xc8bda6,
     roughness: 0.94,
@@ -188,6 +213,9 @@ export function createMaterials(textures) {
     doorSuite,
     ceilingWhite,
     frostedWarm,
+    frostedDoor,
+    oakPale,
+    oakShadow,
     plaster,
     rug,
     blanket,

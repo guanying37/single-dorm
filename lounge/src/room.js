@@ -386,7 +386,7 @@ function buildDoors(builder, materials) {
     const item = {
       id: door.id,
       label: door.label,
-      locked: true,
+      locked: false, // 临时解除刷卡锁定
       open: false,
       target: 0,
       value: 0,
@@ -460,7 +460,7 @@ function buildReaders(builder, materials) {
     const item = {
       id: reader.id,
       label: reader.label,
-      locked: true,
+      locked: false, // 临时解除刷卡锁定
       open: false,
       target: 0,
       value: 0,

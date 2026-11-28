@@ -118,7 +118,16 @@ npx serve . -l 8123
 ```powershell
 # 先启动预览，并用 --remote-debugging-port=9222 打开浏览器
 node tools/pool-test.mjs 2     # 再跑一遍 node tools/pool-test.mjs 1 验证严格单场景
+
+# 帧率验收（CDP_PORT 可指向无头实例，如 9224）
+node tools/fps-scan.mjs http://127.0.0.1:8123/          # 十个房间逐个量 rAF 帧间隔
+node tools/fps-flow.mjs http://127.0.0.1:8123/          # 走真实黑屏切场，看读数与像素比
+node tools/fps-trace.mjs http://127.0.0.1:8123/ residence # 自适应降级状态机逐帧跟踪
+node tools/fps-probe.mjs http://127.0.0.1:8123/#infirmary # 单页读数 + draw calls + GPU 型号
+node tools/page-check.mjs http://127.0.0.1:8123/dining/ __DINING_READY__  # 独立房间页
 ```
+
+`tools/fps-scan.mjs` 的验收口径：每个房间 `p50 = 16.7 ms / dropped = 0 % / 像素比 1.00`。2026-11-27 干净环境实测（1600×900、GTX 1060 3GB、显卡占用 20 %）：宿舍 67 calls / 44 818 tris、餐厅 58 / 441 368、后厨 31 / 34 466、冷库 53 / 53 360、杂物间 74 / 32 212、垃圾处理场 88 / 37 664、阅览室 80 / 140 180、休息厅 51 / 233 990、医务室 70 / 116 734、住宿区 46 / 15 200 —— **全部 60 FPS、0 掉帧**；顶栏切场七连（含黑屏卡、构建、预热、预算淘汰）最差读数 59 FPS，像素比始终 1.00。
 
 `tools/pool-test.mjs` 走真实 UI 与门，检查：首屏只建 1 个场景；点标签先出黑屏卡且落点等于门口视角；十个标签轮转后池 ≤ 预算；久访场景确实被释放（贴图/几何/阴影贴图不累加）；`E` 门传送仍可用；释放后重进仍保持开灯状态；`#hash` 切换同样走黑屏卡；冷库会在后台把下一站后厨建好并预渲染。
 
@@ -135,7 +144,21 @@ node tools/pool-test.mjs 2     # 再跑一遍 node tools/pool-test.mjs 1 验证�
 - 全局只有一张静态阴影贴图；只有柜门/抽屉运动时才会重新烘焙阴影。
 - 除两张用户提供的参考画（本地 WebP，共约 56 KB）外，其余贴图均为 Canvas 程序生成；无字体文件、无网络请求。
 - 不包含 `TextGeometry` 或 3D 字体模型；DOM UI 使用系统字体。校徽参考图本身保留了原图的印字。
-- 自适应分辨率（仅在检测到持续低帧率时降低像素比）作为低端设备兜底。
+- 自适应分辨率（仅在检测到**持续**低帧率时降低像素比，恢复后自动还回去）作为低端设备兜底：连续两个 500 ms 窗口低于 44 FPS 才降一档（−0.14），连续六个窗口回到 57 FPS 以上再升一档；构建场景、`renderer.compile()`、160×90 预热渲染、释放显存、改窗口大小这些**一帧几百毫秒的停顿会被踢出统计窗口**，既不把读数打到 30，也不会把像素比永久压在 0.70。
+
+### 帧率排障
+
+整页（十个房间一起）掉到 30–50 FPS 时，先确认不是 GPU 被别的窗口占满，再怀疑代码：
+
+```powershell
+nvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total,power.draw --format=csv
+# 列出还在跑的调试用 Edge 实例（每个都会独立渲染一份 3D 预览）
+Get-CimInstance Win32_Process -Filter "Name='msedge.exe'" |
+  Where-Object { $_.CommandLine -notmatch '--type=' } |
+  Select-Object ProcessId, @{n='profile';e={ if ($_.CommandLine -match '--user-data-dir=([^" ]+)') { $Matches[1] } else { '(default)' } }}
+```
+
+本机 GTX 1060 3GB 的真实案例：历次自动化验收留下的 **13 个 `--user-data-dir=%TEMP%\dsh-*` 调试实例**一直开着，把 GPU 占到 **95 %、显存 2 446 / 3 072 MiB**，所有房间掉到 **19–53 FPS** 并持续触发自适应降级；关掉这些实例后 GPU 回落到 **20 % / 797 MiB**，同一天、同一份代码立刻恢复 **十个房间全部 60 FPS、0 掉帧、像素比 1.00**。所以验收测量前务必先清场。
 - 取景相机固定于 `(0.02, 1.855, 0.92)`，瞳孔高度约 1.86 m；俯仰角限幅，不会翻转。
 
 ### 截图 / 文档模式
@@ -210,6 +233,12 @@ single-dorm/
 │  └─ utils.js         # 几何缓存与小型建模工具
 ├─ tools/
 │  ├─ pool-test.mjs    # 场景池 / 切场 / 释放 / 预热验收（CDP 驱动）
+│  ├─ cdp-client.mjs   # 上面的工具共用：连 CDP、关缓存、固定视口、量 rAF
+│  ├─ fps-scan.mjs     # 十个房间逐个量帧间隔 / 掉帧率 / 像素比
+│  ├─ fps-flow.mjs     # 真实黑屏切场链上的读数与像素比
+│  ├─ fps-trace.mjs    # 自适应分辨率状态机跟踪
+│  ├─ fps-probe.mjs    # 单页帧率 + draw calls + GPU 型号
+│  ├─ page-check.mjs   # 独立房间页的启动与帧率验收
 │  └─ eval.mjs
 ├─ assets/art/
 │  ├─ crest.webp        # 用户提供的校徽参考画

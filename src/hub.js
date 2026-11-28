@@ -185,9 +185,16 @@ let fpsFrames = 0;
 let fpsWindowStart = performance.now();
 let smoothFps = 60;
 let quality = 1;
+/* 首屏的像素比，也是自适应降级后回升的目标值。 */
+let baseQuality = 1;
 let qualityReductions = 0;
 let qualityFloor = 0.7;
 let warmupUntil = performance.now() + 3200;
+/* 构建 / 编译 / 释放场景会占掉一帧的几百毫秒，这段时间的帧不能进
+ * FPS 统计，否则切一次场读数就掉到 30，还会把分辨率永久压低。 */
+let fpsSkipUntil = 0;
+let badFpsWindows = 0;
+let goodFpsWindows = 0;
 let hoverDirty = true;
 let lastPointerClient = { x: 0, y: 0 };
 let statsSnapshot = { calls: 0, triangles: 0 };
@@ -581,6 +588,7 @@ function updateProjection() {
   camera.updateProjectionMatrix();
   renderer.setPixelRatio(quality);
   renderer.setSize(width, height, false);
+  noteHeavyWork(150);
 }
 
 function applyDormCamera() {
@@ -723,6 +731,7 @@ function ensureScene(name) {
   markSceneReady(id);
   markHoverDirty();
   invalidateRenderTargetCache();
+  noteHeavyWork(300);
   return instance;
 }
 
@@ -778,6 +787,7 @@ function releaseScene(name) {
   if (prewarmTargetId === id) prewarmTargetId = null;
   invalidateRenderTargetCache();
   markHoverDirty();
+  noteHeavyWork(200);
   return true;
 }
 
@@ -880,6 +890,7 @@ function prewarmScene(name) {
   entry.lastUsed = performance.now();
   invalidateRenderTargetCache();
   enforceResidentBudget();
+  noteHeavyWork(300);
   return ok;
 }
 
@@ -946,6 +957,7 @@ function setScene(name, { updateHash = true, resetView = false } = {}) {
   } catch (error) {
     console.warn('Shader precompile skipped:', error);
   }
+  noteHeavyWork(300);
   markHoverDirty();
 
   if (updateHash) {
@@ -994,7 +1006,11 @@ const DOOR_SPAWNS = Object.freeze({
   corridor: { x: CORRIDOR_START.x, z: CORRIDOR_START.z, yaw: CORRIDOR_START.yaw, pitch: CORRIDOR_START.pitch },
   // North corridor of the residence floor, facing east.
   residence: { x: RESIDENCE_START.x, z: RESIDENCE_START.z, yaw: RESIDENCE_START.yaw, pitch: RESIDENCE_START.pitch },
-  // Enter the lounge directly in front of its own 2.8 m main door (inside).
+  // Enter the lounge in front of the matching door (main / boys side / girls side).
+  'loungeFromResidence.main': { x: -15.25, z: 0, yaw: -Math.PI / 2, pitch: (-1.2 * Math.PI) / 180 },
+  'loungeFromResidence.boys': { x: -12.55, z: -4.2, yaw: Math.PI, pitch: (-1.2 * Math.PI) / 180 },
+  'loungeFromResidence.girls': { x: -12.55, z: 4.2, yaw: 0, pitch: (-1.2 * Math.PI) / 180 },
+  // Backwards-compatible alias for the main door.
   loungeFromResidence: { x: -15.25, z: 0, yaw: -Math.PI / 2, pitch: (-1.2 * Math.PI) / 180 },
   // Return from the lounge main door to the corresponding residence entrance.
   'loungeReturn.main': { x: 50.7, z: 15.5, yaw: Math.PI / 2, pitch: (-1.2 * Math.PI) / 180 },
@@ -1284,6 +1300,14 @@ function setPromptItem(item) {
       interactionText.textContent = '返回住宿区';
       crosshair.classList.add('has-target');
       if (!state.isFullscreen) document.body.classList.add('can-interact');
+    } else if (state.active === 'lounge' && (item.id === 'door.supervisor.male' || item.id === 'reader.male')) {
+      interactionText.textContent = '返回男生区';
+      crosshair.classList.add('has-target');
+      if (!state.isFullscreen) document.body.classList.add('can-interact');
+    } else if (state.active === 'lounge' && (item.id === 'door.supervisor.female' || item.id === 'reader.female')) {
+      interactionText.textContent = '返回女生区';
+      crosshair.classList.add('has-target');
+      if (!state.isFullscreen) document.body.classList.add('can-interact');
     } else if (item.choice === 'stair') {
       interactionText.textContent = '进入礼堂 / 1F';
       crosshair.classList.add('has-target');
@@ -1367,7 +1391,8 @@ function toggleHovered() {
     const result = loungeScene.toggleInteractive(item.id);
     if (!result) return false;
     if (result.sceneId === 'residence') {
-      const spawn = DOOR_SPAWNS[`loungeReturn.${lastLoungeEntrance}`] || DOOR_SPAWNS['loungeReturn.main'];
+      const entrance = result.entrance || 'main';
+      const spawn = DOOR_SPAWNS[`loungeReturn.${entrance}`] || DOOR_SPAWNS['loungeReturn.main'];
       transitionToScene('residence', '住宿区 2F', spawn);
     } else if (result.locked) showToast(result.message || lockResultMessage(result), 2600);
     else showToast(`${result.open ? '已打开' : '已关闭'}${result.label}`, 1100);
@@ -1435,8 +1460,9 @@ function toggleHovered() {
     } else if (result.sceneId === 'storage') {
       transitionToScene('storage', '杂物间', DOOR_SPAWNS.storage);
     } else if (result.sceneId === 'lounge') {
-      lastLoungeEntrance = result.entrance || 'main';
-      transitionToScene('lounge', '生活区二层休息厅', DOOR_SPAWNS.loungeFromResidence);
+      const entrance = result.entrance || 'main';
+      const spawn = DOOR_SPAWNS[`loungeFromResidence.${entrance}`] || DOOR_SPAWNS.loungeFromResidence;
+      transitionToScene('lounge', '生活区二层休息厅', spawn);
     } else if (result.locked) {
       showToast(result.message || lockResultMessage(result), 2600);
     } else {
@@ -1709,7 +1735,28 @@ function onKeyDown(event) {
 
 /* --- FPS ----------------------------------------------------------- */
 
-function updateFps(now) {
+/**
+ * Marks a main-thread stall that is not a real frame: building a room,
+ * compiling shaders, a pre-warm render, releasing GPU memory, or a resize.
+ * `updateFps` throws those windows away instead of folding them into the
+ * on-screen readout and the adaptive-resolution decision.
+ */
+function noteHeavyWork(padding = 250) {
+  const now = performance.now();
+  fpsSkipUntil = Math.max(fpsSkipUntil, now + padding);
+  fpsWindowStart = now;
+  fpsFrames = 0;
+  badFpsWindows = 0;
+}
+
+function updateFps(now, frameMs = 0) {
+  // A stall (build, tab wake-up, resize) restarts the window instead of
+  // counting as a 2 fps frame.
+  if (now < fpsSkipUntil || frameMs > 250) {
+    fpsWindowStart = now;
+    fpsFrames = 0;
+    return;
+  }
   fpsFrames += 1;
   const elapsed = now - fpsWindowStart;
   if (elapsed < 500) return;
@@ -1721,22 +1768,38 @@ function updateFps(now) {
     fpsDot.classList.toggle('warn', display < 52 && display >= 30);
     fpsDot.classList.toggle('bad', display < 30);
   }
-  if (!captureMode && now > warmupUntil && smoothFps < 44 && qualityReductions < 4) {
-    quality = Math.max(qualityFloor, quality - 0.14);
-    qualityReductions += 1;
-    warmupUntil = now + 3000;
-    if (qualityLabel) qualityLabel.textContent = '自适应';
-    updateProjection();
-  }
   fpsFrames = 0;
   fpsWindowStart = now;
+  if (captureMode) return;
+
+  // Two bad windows in a row before pixels are dropped, six good ones
+  // before they are handed back: brief hitches never shrink the canvas,
+  // and a machine that recovers gets its sharpness back.
+  badFpsWindows = smoothFps < 44 ? badFpsWindows + 1 : 0;
+  goodFpsWindows = smoothFps >= 57 ? goodFpsWindows + 1 : 0;
+  if (now > warmupUntil && badFpsWindows >= 2 && qualityReductions < 4 && quality > qualityFloor) {
+    quality = Math.max(qualityFloor, quality - 0.14);
+    qualityReductions += 1;
+    badFpsWindows = 0;
+    warmupUntil = now + 3000;
+    updateProjection();
+    noteHeavyWork(400);
+  } else if (quality < baseQuality - 0.001 && goodFpsWindows >= 6) {
+    quality = Math.min(baseQuality, quality + 0.14);
+    qualityReductions = Math.max(0, qualityReductions - 1);
+    goodFpsWindows = 0;
+    updateProjection();
+    noteHeavyWork(400);
+  }
+  if (qualityLabel) qualityLabel.textContent = quality < baseQuality - 0.001 ? '自适应' : '实时';
 }
 
 /* --- Frame loop ---------------------------------------------------- */
 
 function animate(now) {
   rafId = requestAnimationFrame(animate);
-  const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
+  const frameMs = Math.max(0, now - lastFrameTime);
+  const dt = Math.min(0.05, frameMs / 1000);
   lastFrameTime = now;
   elapsedTime += dt;
 
@@ -1790,7 +1853,7 @@ function animate(now) {
 
   updateCoordHud();
   renderer.render(activeScene(), camera);
-  updateFps(now);
+  updateFps(now, frameMs);
 
   if (!statsSnapshot.calls || statsSnapshot.active !== state.active || elapsedTime - (statsSnapshot.at || 0) > 1) {
     statsSnapshot = {
@@ -2115,6 +2178,7 @@ async function boot() {
   quality = captureMode
     ? Math.min(1.25, window.devicePixelRatio || 1)
     : Math.min(1.5, Math.max(1, window.devicePixelRatio || 1));
+  baseQuality = quality;
   renderer.setPixelRatio(quality);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 
@@ -2264,6 +2328,19 @@ async function boot() {
     residentBudget: () => residentBudget,
     residentInfo,
     memory: memoryInfo,
+    /* 自适应分辨率 / FPS 统计的内部状态，验收与排障用。 */
+    fpsDiagnostics: () => ({
+      now: performance.now(),
+      smoothFps,
+      quality,
+      baseQuality,
+      qualityReductions,
+      skipUntil: fpsSkipUntil,
+      windowStart: fpsWindowStart,
+      framesInWindow: fpsFrames,
+      badWindows: badFpsWindows,
+      goodWindows: goodFpsWindows,
+    }),
     toggle: (id) => activeInstance()?.toggleInteractive?.(id) ?? null,
     interact: (id) => {
       const instance = activeInstance();
