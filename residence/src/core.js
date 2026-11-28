@@ -133,9 +133,26 @@ function buildStairShaft(builder) {
   addCeiling(builder, 'black', x0, x1, z0, z1, shaftTop, 1.6);
   addFloor(builder, 'black', x0, x1, z0, z1, shaftBottom, 1.6);
 
-  // 梯口平台只保留上行一侧；下行一侧留开井，能看见向下的梯段。
+  // 梯口平台只保留上行一侧；下行一侧的开井用烟色玻璃地板封住，不再是一口可走进去的黑洞。
   addFloor(builder, 'marbleWhite', x0, landingX, z0, downZ0 - 0.15, 0.002, 1.2);
   builder.addBox('marbleTrim', 0.09, 0.02, downZ0 - 0.15 - z0, landingX - 0.045, 0.011, (z0 + downZ0 - 0.15) / 2);
+  const wellZ0 = downZ0 - 0.15;
+  const wellZ1 = z1;
+  const wellW = landingX - x0;
+  const wellD = wellZ1 - wellZ0;
+  const wellCx = (x0 + landingX) / 2;
+  const wellCz = (wellZ0 + wellZ1) / 2;
+  builder.add(
+    'glassFloor',
+    planeGeometry(wellW, wellD),
+    trs(wellCx, 0.006, wellCz, -Math.PI / 2),
+    { cast: false, receive: false },
+  );
+  builder.addBox('metalDark', wellW, 0.03, 0.05, wellCx, 0.015, wellZ0);
+  builder.addBox('metalDark', wellW, 0.03, 0.05, wellCx, 0.015, wellZ1);
+  builder.addBox('metalDark', 0.05, 0.03, wellD, x0, 0.015, wellCz);
+  builder.addBox('metalDark', 0.05, 0.03, wellD, landingX, 0.015, wellCz);
+  builder.addBox('metalDark', wellW, 0.018, 0.028, wellCx, 0.012, wellCz);
 
   buildStairFlight(builder, upZ0, upZ1, 'up');
   buildStairFlight(builder, downZ0, downZ1, 'down');
