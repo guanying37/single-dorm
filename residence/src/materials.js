@@ -88,19 +88,6 @@ export function createMaterials(textures) {
     name: 'frosted-door',
   });
 
-  // 楼梯下行开井上方的烟色玻璃地板：能看见下方梯段，但不再是一口黑洞。
-  const glassFloor = new THREE.MeshStandardMaterial({
-    color: 0x2a3436,
-    roughness: 0.08,
-    metalness: 0.22,
-    transparent: true,
-    opacity: 0.82,
-    side: THREE.DoubleSide,
-    depthWrite: false,
-    envMapIntensity: 1.2,
-  });
-  glassFloor.name = 'stair-glass-floor';
-
   // 与休息室内部宿管门同色的浅橡木 / 橡木阴影。
   const oakPale = std({
     color: 0xf4e8d4,
@@ -227,7 +214,6 @@ export function createMaterials(textures) {
     ceilingWhite,
     frostedWarm,
     frostedDoor,
-    glassFloor,
     oakPale,
     oakShadow,
     plaster,

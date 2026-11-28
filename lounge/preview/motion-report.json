@@ -55,8 +55,8 @@
         "z": 0.7
       },
       "to": {
-        "x": -4.4,
-        "z": 4.23
+        "x": -3.55,
+        "z": 4.7
       },
       "inside": true
     },
@@ -67,8 +67,8 @@
         "z": 0.7
       },
       "to": {
-        "x": -4.4,
-        "z": -4.23
+        "x": -3.55,
+        "z": -4.7
       },
       "inside": true
     },
@@ -141,15 +141,24 @@
       "blocked": true
     },
     {
-      "test": "supervisor-locked",
+      "test": "supervisor-portals",
       "supervisor": {
-        "locked": true,
-        "message": "男生宿管处 · 需刷学生平板"
+        "sceneId": "residence",
+        "entrance": "boys",
+        "portal": true
       },
       "reader": {
-        "locked": true,
-        "message": "检测器 · 请刷学生平板（平板尚未接入）"
-      }
+        "sceneId": "residence",
+        "entrance": "boys",
+        "portal": true
+      },
+      "femaleReader": {
+        "sceneId": "residence",
+        "entrance": "girls",
+        "portal": true
+      },
+      "boyDoor": true,
+      "girlDoor": true
     },
     {
       "test": "clock",
@@ -172,10 +181,10 @@
     }
   ],
   "stats": {
-    "calls": 51,
-    "triangles": 235020,
+    "calls": 77,
+    "triangles": 233112,
     "textures": 14,
-    "fps": 60
+    "fps": 57
   },
   "errors": []
 }

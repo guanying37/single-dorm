@@ -30,15 +30,17 @@ connections:
     type: single
     width: 1.0
     height: 2.2
-    locked: true
-    access: "学生平板（暂未接入，仅保留检测机）"
+    position_x: -4.4
+    locked: false
+    access: "临时解锁；E 返回住宿区男生区（原门进原门出）"
   - id: supervisor.female
     door: south
     type: single
     width: 1.0
     height: 2.2
-    locked: true
-    access: "学生平板（暂未接入，仅保留检测机）"
+    position_x: -4.4
+    locked: false
+    access: "临时解锁；E 返回住宿区女生区（原门进原门出）"
 
 cameraModes:
   fixed:
@@ -77,24 +79,24 @@ interactables:
     openAngle: 100
   - id: door.supervisor.male
     label: 男生宿管处
-    type: locked-door
-    behavior: "锁定提示，不切场"
-    message: "男生宿管处 · 需刷学生平板"
+    type: portal-door
+    position_x: -4.4
+    behavior: "临时解锁；E 返回住宿区男生区（原门进原门出）"
   - id: door.supervisor.female
     label: 女生宿管处
-    type: locked-door
-    behavior: "锁定提示，不切场"
-    message: "女生宿管处 · 需刷学生平板"
+    type: portal-door
+    position_x: -4.4
+    behavior: "临时解锁；E 返回住宿区女生区（原门进原门出）"
   - id: reader.male
     label: 男生宿管检测器
     type: card-reader
-    behavior: "红灯闪烁 + 提示，平板暂不接入"
-    message: "检测器 · 请刷学生平板（平板尚未接入）"
+    position_x: -3.55
+    behavior: "临时解锁；E 返回住宿区男生区；平板暂不接入"
   - id: reader.female
     label: 女生宿管检测器
     type: card-reader
-    behavior: "红灯闪烁 + 提示，平板暂不接入"
-    message: "检测器 · 请刷学生平板（平板尚未接入）"
+    position_x: -3.55
+    behavior: "临时解锁；E 返回住宿区女生区；平板暂不接入"
 
 clock:
   position: [15.85, 2.55, 0]
@@ -179,13 +181,13 @@ budget:
     triangles: 235000
     drawCalls: 84
     textures: 23
-  staticBatches: 37
+  staticBatches: 39
   shadow: "1 × 2048²，只烘焙一次"
   measured:
     resolution: 1600x900
     fps: "58–60（可见 Edge，硬件渲染）"
-    drawCalls: "51–84（随视角）"
-    triangles: "164k–236k"
+    drawCalls: "26–84（主视角 79–84）"
+    triangles: "161k–233k"
 
 validation:
   moving:
@@ -195,11 +197,11 @@ validation:
     - "椅子 / 沙发 / 条案独立碰撞"
     - "键盘输入链路实测位移 3.91 m"
   interaction:
-    - "大门开合、动态碰撞同步"
-    - "宿管门与检测机均返回锁定提示"
+    - "大门开合、动态碰撞同步（API / 同页门户）"
+    - "宿管门与检测机移至 x=-4.4 / x=-3.55，临时解锁，E 返回住宿区对应宿管门前"
     - "挂钟 setClock 后继续走秒"
   console: "0 error / 0 404"
-  screenshots: "preview/*.jpg（14 张）"
+  screenshots: "preview/*.jpg（15 张）"
 
 references:
   - skills/danganronpa-adv-3d/references/art-direction.md

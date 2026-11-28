@@ -191,6 +191,8 @@ function toggleHovered() {
   const result = lounge.toggleInteractive(item.id);
   if (result?.locked) {
     showToast(result.message || `${item.label} · 暂未开放`, 2600);
+  } else if (result?.portal) {
+    showToast(`${result.label} · 请在多场景同页预览中进入住宿区`, 2600);
   } else if (result) {
     showToast(`${result.open ? '已打开' : '已关闭'}${result.label}`, 1100);
   }

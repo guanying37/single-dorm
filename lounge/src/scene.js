@@ -165,8 +165,13 @@ export class LoungeScene {
       fanLights.push(light);
     }
 
-    // 门外楼梯厅已删除，不再补光。
-    this.lights = { hemisphere, ambient, key, chandelierSpots, fanLights };
+    // 门外楼梯厅暖光（保持原状）。
+    const landing = new THREE.PointLight(0xffc07c, 3.3, 6.2, 2);
+    landing.position.copy(this.room.landing.center);
+    landing.castShadow = false;
+    lights.add(landing);
+
+    this.lights = { hemisphere, ambient, key, chandelierSpots, fanLights, landing };
     this.scene.add(lights);
   }
 

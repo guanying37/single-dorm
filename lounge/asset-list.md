@@ -27,9 +27,9 @@
 | `prop.chair.highback.cover` | 高背沙发椅 | 0.55 × 1.04 × 0.56 | linen / linenSeam | OBB 0.58 | 14 | 座高 0.46，卷头高背，包脚椅套，环形 r=2.92 |
 | `prop.sofa.3seat` | 三人沙发 | 2.3 × 0.98 × 0.92 | sofaFabric / sofaSeam / walnutDark | OBB | 17 | 南北各 8、东 1 |
 | `prop.sofa.2seat` | 双人沙发 | 1.7 × 0.98 × 0.92 | 同上 | OBB | 2 | 西墙大门两侧 |
-| `prop.console.carved` | 胡桃木条案 | 1.1 × 0.80 × 0.42 | walnut / walnutDark / brass | OBB | 16 | 沙发之间 14 + 东墙 2 |
+| `prop.console.carved` | 胡桃木条案 | 1.1 × 0.80 × 0.42 | walnut / walnutDark / brass | OBB | 14 | 沙发之间 10 + 原门口 2 + 东墙 2 |
 | `prop.carving.bust` | 木雕胸像 | 0.26 × 0.42 × 0.24 | walnut / walnutDark | 无（在条案上） | 3 | 变体 0 |
-| `prop.carving.horse` | 木雕马 | 0.48 × 0.42 × 0.22 | walnut / walnutDark | 无 | 4 | 变体 1 |
+| `prop.carving.horse` | 木雕马 | 0.48 × 0.42 × 0.22 | walnut / walnutDark | 无 | 3 | 变体 1 |
 | `prop.carving.bird` | 木雕鸟 | 0.34 × 0.40 × 0.20 | walnut / walnutDark / brassDark | 无 | 3 | 变体 2 |
 | `prop.carving.lion` | 木雕狮 | 0.44 × 0.36 × 0.22 | walnut / walnutDark | 无 | 3 | 变体 3 |
 | `prop.carving.knot` | 抽象三环结 | 0.34 × 0.44 × 0.26 | walnut / walnutDark | 无 | 2 + 桌面 1 大件 | 变体 4；桌面中心放大到 0.7 m |
@@ -62,11 +62,11 @@
 
 | 项 | 数量 |
 |---|---|
-| 静态合批（材质组） | **37** |
+| 静态合批（材质组） | **39** |
 | 三角面（全场景） | **约 23.5 万** |
 | 动态小组 | 门扇 ×2、宿管门 ×2、检测机 ×2、吊扇转子 ×2、钟针 ×3 |
-| 家具件数 | 圆桌 1、椅 14、沙发 19、条案 16 |
-| 木雕件数 | 条案 15 + 桌面 3 + 挂板 10 + 门头 1 |
+| 家具件数 | 圆桌 1、椅 14、沙发 19、条案 14 |
+| 木雕件数 | 条案 14 + 桌面 3 + 挂板 10 + 门头 1 |
 | 灯具 | 吊灯 5、吊扇 2、壁灯 2（门外）、吸顶灯 1（门外） |
 | 设备 | 空调 4、监控 4、检测机 2、挂钟 1 |
 | 纹理 | 12 张程序化贴图（独立页 14 个纹理对象） |

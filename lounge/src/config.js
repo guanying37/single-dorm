@@ -85,8 +85,8 @@ export const SOFA = Object.freeze({
   seatHeight: 0.44,
 });
 
-const LONG_SOFA_X = [-9.55, -6.25, -2.95, 0.35, 3.65, 6.95, 10.25, 13.55];
-const LONG_CONSOLE_X = [-7.9, -4.6, -1.3, 2.0, 5.3, 8.6, 11.9];
+const LONG_SOFA_X = [-9.55, -6.85, -2.1, 1.2, 4.5, 7.8, 11.1, 14.4];
+const LONG_CONSOLE_X = [-12.55, -0.45, 2.85, 6.15, 9.45, 12.75];
 const WALL_GAP = 0.05;
 
 export const SOFAS = Object.freeze([
@@ -200,7 +200,7 @@ export const DOORS = Object.freeze({
     width: 1.0,
     height: 2.2,
     thickness: 0.05,
-    centerX: -12.55,
+    centerX: -4.4,
     locked: true,
     readerId: 'reader.male',
     message: '男生宿管处 · 需刷学生平板',
@@ -212,7 +212,7 @@ export const DOORS = Object.freeze({
     width: 1.0,
     height: 2.2,
     thickness: 0.05,
-    centerX: -12.55,
+    centerX: -4.4,
     locked: true,
     readerId: 'reader.female',
     message: '女生宿管处 · 需刷学生平板',
@@ -223,7 +223,7 @@ export const READERS = Object.freeze([
   Object.freeze({
     id: 'reader.male',
     label: '男生宿管检测器',
-    x: -11.72,
+    x: -3.55,
     y: 1.32,
     z: -(ROOM.depth / 2 - 0.02),
     rotY: 0,
@@ -233,7 +233,7 @@ export const READERS = Object.freeze([
   Object.freeze({
     id: 'reader.female',
     label: '女生宿管检测器',
-    x: -11.72,
+    x: -3.55,
     y: 1.32,
     z: ROOM.depth / 2 - 0.02,
     rotY: Math.PI,
@@ -284,7 +284,7 @@ export const CLOCK_WALL = Object.freeze({
 });
 
 export const RELIEF_PANELS = Object.freeze([
-  ...[ -10.5, -5.25, 0, 5.25, 10.5 ].map((x, index) => Object.freeze({
+  ...[ -10.5, -7.5, 0, 5.25, 10.5 ].map((x, index) => Object.freeze({
     id: `relief.n${index + 1}`,
     wall: 'north',
     x,
@@ -292,7 +292,7 @@ export const RELIEF_PANELS = Object.freeze([
     z: -(ROOM.depth / 2),
     variant: index % 3,
   })),
-  ...[ -10.5, -5.25, 0, 5.25, 10.5 ].map((x, index) => Object.freeze({
+  ...[ -10.5, -7.5, 0, 5.25, 10.5 ].map((x, index) => Object.freeze({
     id: `relief.s${index + 1}`,
     wall: 'south',
     x,

@@ -40,7 +40,7 @@ const WALLS = [
     axis: 'x',
     rotY: 0,
     length: ROOM.length,
-    openings: [{ from: -13.05, to: -12.05, height: 2.2, door: 'male' }],
+    openings: [{ from: -4.9, to: -3.9, height: 2.2, door: 'male' }],
   },
   {
     id: 'south',
@@ -48,7 +48,7 @@ const WALLS = [
     axis: 'x',
     rotY: Math.PI,
     length: ROOM.length,
-    openings: [{ from: -13.05, to: -12.05, height: 2.2, door: 'female' }],
+    openings: [{ from: -4.9, to: -3.9, height: 2.2, door: 'female' }],
   },
   {
     id: 'west',
@@ -632,6 +632,11 @@ export function roomColliders() {
   box(HALF_L + WALL_T / 2, 0, WALL_T / 2, HALF_D);
   box(-HALF_L - WALL_T / 2, -(HALF_D + 1.4) / 2, WALL_T / 2, (HALF_D - 1.4) / 2);
   box(-HALF_L - WALL_T / 2, (HALF_D + 1.4) / 2, WALL_T / 2, (HALF_D - 1.4) / 2);
+  // 大门外的楼梯厅预留段（保持原状，不参与本次宿管门调整）。
+  box(LANDING.farX - WALL_T / 2, 0, WALL_T / 2, LANDING.halfDepth);
+  box((LANDING.farX + LANDING.nearX) / 2, -LANDING.halfDepth - WALL_T / 2, (LANDING.nearX - LANDING.farX) / 2, WALL_T / 2);
+  box((LANDING.farX + LANDING.nearX) / 2, LANDING.halfDepth + WALL_T / 2, (LANDING.nearX - LANDING.farX) / 2, WALL_T / 2);
+  box(LANDING.farX + 0.2, 0, 0.22, 1.1);
 
   return colliders;
 }
@@ -648,6 +653,8 @@ export function buildRoom(builder, materials, textures) {
   const doors = buildDoors(builder, materials);
   const readers = buildReaders(builder, materials);
   buildReliefs(builder);
+  // 大门外的楼梯厅预留段保持原样（本次只移动两扇宿管门）。
+  const landing = buildLanding(builder);
 
   root.add(doors.doorGroups.main.left, doors.doorGroups.main.right);
   root.add(doors.doorGroups.male.group, doors.doorGroups.female.group);
@@ -658,5 +665,6 @@ export function buildRoom(builder, materials, textures) {
     doorGroups: doors.doorGroups,
     interactables: [...doors.interactables, ...readers.interactables],
     readerGroups: readers.groups,
+    landing,
   };
 }

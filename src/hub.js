@@ -1008,8 +1008,8 @@ const DOOR_SPAWNS = Object.freeze({
   residence: { x: RESIDENCE_START.x, z: RESIDENCE_START.z, yaw: RESIDENCE_START.yaw, pitch: RESIDENCE_START.pitch },
   // Enter the lounge in front of the matching door (main / boys side / girls side).
   'loungeFromResidence.main': { x: -15.25, z: 0, yaw: -Math.PI / 2, pitch: (-1.2 * Math.PI) / 180 },
-  'loungeFromResidence.boys': { x: -12.55, z: -4.2, yaw: Math.PI, pitch: (-1.2 * Math.PI) / 180 },
-  'loungeFromResidence.girls': { x: -12.55, z: 4.2, yaw: 0, pitch: (-1.2 * Math.PI) / 180 },
+  'loungeFromResidence.boys': { x: -4.4, z: -4.2, yaw: Math.PI, pitch: (-1.2 * Math.PI) / 180 },
+  'loungeFromResidence.girls': { x: -4.4, z: 4.2, yaw: 0, pitch: (-1.2 * Math.PI) / 180 },
   // Backwards-compatible alias for the main door.
   loungeFromResidence: { x: -15.25, z: 0, yaw: -Math.PI / 2, pitch: (-1.2 * Math.PI) / 180 },
   // Return from the lounge main door to the corresponding residence entrance.

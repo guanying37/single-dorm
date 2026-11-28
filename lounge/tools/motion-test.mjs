@@ -144,7 +144,7 @@ results.push({ test: 'closed-door-blocks', to: { x: +after.x.toFixed(2), z: +aft
 
 /* --- 3. 大门开合与楼梯厅 -------------------------------------------- */
 const doorBefore = await evaluate("window.__LOUNGE__.lounge.getInteractiveState().find((i) => i.id === 'door.main')");
-await evaluate("(() => { window.__LOUNGE__.toggle('door.main'); return true; })()");
+await evaluate("(() => { window.__LOUNGE__.lounge.setInteractive('door.main', true); return true; })()");
 await step(1.6);
 const doorOpen = await evaluate("(() => { const i = window.__LOUNGE__.lounge.getInteractiveState().find((x) => x.id === 'door.main'); return { open: i.open, value: i.value }; })()");
 await setView({ x: -13.0, z: 0.0, yaw: Math.PI / 2, pitch: 0 });
@@ -152,16 +152,24 @@ after = await hold(['KeyW'], 4.0);
 const inLanding = after.x < -16.11;
 results.push({ test: 'door-open-enter-landing', before: doorBefore, open: doorOpen, to: { x: +after.x.toFixed(2), z: +after.z.toFixed(2) }, inLanding });
 
-await evaluate("(() => { window.__LOUNGE__.toggle('door.main'); return true; })()");
+await evaluate("(() => { window.__LOUNGE__.lounge.setInteractive('door.main', false); return true; })()");
 await step(1.6);
 await setView({ x: -13.0, z: 0.0, yaw: Math.PI / 2, pitch: 0 });
 after = await hold(['KeyW'], 2.4);
 results.push({ test: 'door-closed-again', to: { x: +after.x.toFixed(2), z: +after.z.toFixed(2) }, blocked: after.x > -16.0 });
 
-/* --- 4. 宿管门与检测机 ---------------------------------------------- */
-const supervisor = await evaluate("(() => { const r = window.__LOUNGE__.toggle('door.supervisor.male'); return { locked: !!r.locked, message: r.message }; })()");
-const reader = await evaluate("(() => { const r = window.__LOUNGE__.toggle('reader.male'); return { locked: !!r.locked, message: r.message }; })()");
-results.push({ test: 'supervisor-locked', supervisor, reader });
+/* --- 4. 宿管门与检测机（当前为住宿区门户） ---------------------------- */
+const supervisor = await evaluate("(() => { const r = window.__LOUNGE__.toggle('door.supervisor.male'); return { sceneId: r.sceneId, entrance: r.entrance, portal: !!r.portal }; })()");
+const reader = await evaluate("(() => { const r = window.__LOUNGE__.toggle('reader.male'); return { sceneId: r.sceneId, entrance: r.entrance, portal: !!r.portal }; })()");
+const femaleReader = await evaluate("(() => { const r = window.__LOUNGE__.toggle('reader.female'); return { sceneId: r.sceneId, entrance: r.entrance, portal: !!r.portal }; })()");
+results.push({
+  test: 'supervisor-portals',
+  supervisor,
+  reader,
+  femaleReader,
+  boyDoor: supervisor.sceneId === 'residence' && supervisor.entrance === 'boys',
+  girlDoor: femaleReader.sceneId === 'residence' && femaleReader.entrance === 'girls',
+});
 
 /* --- 5. 挂钟可调 ---------------------------------------------------- */
 await evaluate("(() => { window.__LOUNGE__.setClock(3, 45, 10); return true; })()");
@@ -194,6 +202,7 @@ const failures = results.filter((r) => {
   if (r.test === 'closed-door-blocks') return !r.blocked;
   if (r.test === 'door-open-enter-landing') return !r.inLanding;
   if (r.test === 'door-closed-again') return !r.blocked;
+  if (r.test === 'supervisor-portals') return !(r.boyDoor && r.girlDoor && r.reader.portal);
   if (r.test === 'clock') return !r.secondsAdvanced;
   if (r.test === 'keyboard-input') return !r.moved;
   return false;
