@@ -54,6 +54,31 @@ export class SingleDormScene {
       entry.apply(entry.value);
     }
 
+    // The brown door is also the return hook to Residence 2F (B10).
+    const doorProxy = new THREE.Mesh(
+      new THREE.BoxGeometry(1.2, 2.1, 0.16),
+      new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false }),
+    );
+    doorProxy.position.set(-1.35, 1.05, ROOM.halfDepth - 0.02);
+    doorProxy.name = 'hit:door.main';
+    doorProxy.userData.interactiveId = 'door.main';
+    this.root.add(doorProxy);
+    const doorItem = {
+      id: 'door.main',
+      label: '宿舍门',
+      locked: false,
+      portal: true,
+      sceneId: 'residence',
+      open: false,
+      target: 0,
+      value: 0,
+      hitRoots: [doorProxy],
+      apply() {},
+    };
+    this.interactives.push(doorItem);
+    this.interactiveById.set(doorItem.id, doorItem);
+    this.interactiveMeshes.push(doorProxy);
+
     this.environmentTarget = null;
     this._setupEnvironment();
     this._setupLights();
@@ -224,6 +249,9 @@ export class SingleDormScene {
   toggleInteractive(id) {
     const item = this.interactiveById.get(id);
     if (!item) return null;
+    if (id === 'door.main') {
+      return { sceneId: 'residence', label: item.label, portal: true };
+    }
     item.open = !item.open;
     item.target = item.open ? 1 : 0;
     this._shadowDirty = true;

@@ -81,13 +81,13 @@ http://127.0.0.1:8123/#kitchen
 
 ## 接入同页系统
 
-`single-dorm/src/hub.js` 同时持有宿舍、餐厅、后厨三个场景，同一时刻只渲染当前场景：
+`single-dorm/src/hub.js` 用**场景池**接入同页十个房间：同一时刻只保留当前画面，另外至多一个后台预热的下一站；其余房间在切场黑屏期间构建，超出预算即释放（默认 `?resident=2`，`?resident=1` 强制单场景）：
 
 - 顶部第三个标签：**餐厅后厨**。
 - `/#kitchen`：直达后厨；`/#dining`：餐厅；`/#dorm` 或 `/`：宿舍。
-- 两个门通过 `transitionToScene()` 黑屏切场，使用门内落点；切场后视角朝房间内部、pitch 归零。
-- 切走保存当前第一人称位置/朝向，清空按键，重置 frozen。
-- `window.__PREVIEW__.setScene('kitchen')`、`.setView({x,z,yaw,pitch})`、`.getView()`、`.transitionToScene()`、`.getStats()` 可用于测试/截图。
+- 顶部标签与两个门共用 `transitionToScene()`：黑屏卡显示目的地 → 位移 → 加载 → 淡入；标签落点是房间**门口朝内**的默认视角，走门则用该扇门自己的门内落点。
+- 切走保存当前第一人称位置/朝向（房间被释放后不再保留，重进回到门口），清空按键，重置 frozen。
+- `window.__PREVIEW__.setScene('kitchen')`、`.setView({x,z,yaw,pitch})`、`.getView()`、`.transitionToScene()`、`.getStats()`、`.residentScenes()`、`.prewarm('dining')` 可用于测试/截图。
 
 ## 餐厅侧同步改动
 

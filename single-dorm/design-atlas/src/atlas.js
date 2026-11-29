@@ -154,7 +154,8 @@
 
   /* ---------- canvas ---------- */
   function prepare(canvas) {
-    const dpr = window.__ATLAS_EXPORT__ ? 1 : Math.min(2, window.devicePixelRatio || 1);
+    const forced = window.__ATLAS_FORCE_SCALE__;
+    const dpr = forced || (window.__ATLAS_EXPORT__ ? 1 : Math.min(2, window.devicePixelRatio || 1));
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
     canvas.style.aspectRatio = `${W} / ${H}`;
@@ -2013,11 +2014,11 @@
       notes: [
         ['主厅', 'F 礼堂 35.40 × 23.40 m，10 排 × 44 座 = 440 座；中央 1.60 m 走道，两侧 1.20 m 走道。'],
         ['舞台', '舞台 14.00 × 5.00 m，台口 14.00 m；B/C 准备室分列两侧，A 电力调控 / D 舞台总控在后区。'],
-        ['环廊', '四周 3.00 m 环形走廊连续；南侧门厅 3.00 m，主入口 3.00 m 双开门，东西各设疏散门。'],
+        ['环廊', '四周 3.00 m 环形走廊连续；外侧墙无门、窗全部封死，仅通过四角电梯 / 楼梯进入环廊。'],
         ['四角核心', 'K/L/M/N 为客梯，G/H/I/J 为楼梯；楼梯只向下、无向上，符合原图“向下层，无向上”注记。'],
         ['补齐', '原图无座席与卫生间：补 440 座、后区无障碍座、男女卫生间、后台准备室与舞台飞塔。'],
         ['结构', '礼堂楼板由 9.0 m 柱网 + 600×900 楼面梁承托；舞台飞塔独立落柱，见 A-06 剖面。'],
-        ['疏散', '440 座按 0.5 m/座、4 个出口控制；环廊净宽 3.00 m，满足 3F 独立疏散。'],
+        ['疏散', '440 座按 0.5 m/座控制；4 个出口即四角核心筒，环廊净宽 3.00 m，满足 3F 独立疏散。'],
         ['比例', '本图 1:150；座席为方案排布，施工图阶段按消防性能化复核。'],
       ],
       stats: '主要面积：F 礼堂 828.4 ㎡ · 舞台 70.0 ㎡ · B/C 准备室各 30.0 ㎡ · 环廊约 330 ㎡ · 3F 建筑面积约 1 400 ㎡（含四角核心）。',
@@ -2084,11 +2085,7 @@
       w.v(x + 6, y, y + 6, .30);
     }
 
-    // doors: main entrance / side exits
-    w.doorH(23.5, 34, 3.0, { th: .40, double: true, swing: -1 });
-    w.doorV(4, 20.0, 2.0, { th: .40, double: true, hinge: 'top', swing: 1 });
-    w.doorV(46, 20.0, 2.0, { th: .40, double: true, hinge: 'top', swing: -1 });
-
+    // outer ring wall: solid, no doors, windows sealed
     // ring to hall doors
     w.doorV(7.3, 16.0, 2.0, { th: .20, double: true, hinge: 'top', swing: 1 });
     w.doorV(42.7, 16.0, 2.0, { th: .20, double: true, hinge: 'top', swing: -1 });
@@ -2113,15 +2110,6 @@
     w.doorH(5.0, 32.0, 1.2, { th: .30, hinge: 'left', swing: -1 });
     w.doorH(44.0, 32.0, 1.2, { th: .30, hinge: 'right', swing: -1 });
 
-    // high clerestory windows in the ring
-    for (const x of [10, 16, 22, 28, 34, 40]) {
-      w.windowH(x, 4, 2.0, { th: .40 });
-      w.windowH(x, 34, 2.0, { th: .40 });
-    }
-    for (const y of [10, 16, 22, 28]) {
-      w.windowV(4, y, 2.0, { th: .40 });
-      w.windowV(46, y, 2.0, { th: .40 });
-    }
     w.draw();
 
     // stage steps at center front
@@ -2216,7 +2204,7 @@
     text(ctx, '环形走廊 3.00', 0, 0, { size: 6.8, weight: 600, color: C.muted, align: 'center', bg: C.paper2 });
     ctx.restore();
 
-    text(ctx, '主入口', t.X(25.0), t.Y(35.3), { size: 6.8, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
+    text(ctx, '环廊外墙：无门 · 窗全部封死', t.X(25.0), t.Y(35.1), { size: 6.8, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
     text(ctx, '后台 / 舞台飞塔', t.X(25.0), t.Y(6.1), { size: 6.2, weight: 600, color: C.faint, align: 'center', bg: C.paper2 });
 
     // section mark
@@ -2235,49 +2223,55 @@
   }
 
   /* ===================================================================
-   * A-06 · AUDITORIUM SIDE SECTION / 礼堂侧视剖面
-   * Rebuilt to follow hand sketch 4: 3F hall sits on a 1F/2F podium,
-   * carried by a row of columns, with an elevator/stair tower at each end.
-   * Overall 50.0 m, hall span 38.0 m, clear hall 35.4 m — matching A-05.
+   * A-06 · SOUTH ELEVATION / 礼堂南面视图
+   * Per the user's explanation of hand sketch 4:
+   *  - the 3F hall is a large square volume above an otherwise EMPTY space;
+   *  - only five columns stand below it: four small 1x1 columns near the
+   *    four corners, one 2x2 center column (4x area);
+   *  - a hidden lift sits inside the center column, marked but not built;
+   *  - the two side stairs belong to recreation / teaching, with their
+   *    lifts shown beside the stairs;
+   *  - the ring corridor around the hall has a solid outer wall: no doors,
+   *    windows sealed.
    * =================================================================== */
   function drawA06(canvas) {
     const meta = {
       num: 'A-06',
-      level: 'SECTION',
-      title: '礼堂侧视剖面 A–A',
-      subtitle: 'AUDITORIUM SIDE SECTION · 3F HALL ON 1F/2F PODIUM · 1:200',
-      scale: '1:200',
+      level: 'SOUTH VIEW',
+      title: '礼堂南面视图',
+      subtitle: 'SOUTH ELEVATION · 3F HALL ON FIVE COLUMNS · 1:150',
+      scale: '1:150',
       noNorth: true,
       notes: [
-        ['原图关系', '按手绘第四张重绘：3F 礼堂整体坐在 1F/2F 基座上，由一排“支撑柱”托起；两端为“电梯楼梯间”。'],
-        ['竖向', '1F ±0.000（净高 4.20）→ 2F +4.800（净高 3.60）→ 3F 礼堂 +9.000（净高 8.40）→ 屋面 +17.400。'],
-        ['支撑', '支撑柱 600×600，9.00 m 柱网；3F 楼面设 600×900 楼面梁，把礼堂荷载传到基座柱与两端核心筒。'],
-        ['两端核心', '左右 6.00 m 宽电梯楼梯间从基础通至 +19.800，出屋面 2.40 m；楼梯只向下，电梯停 1F/2F/3F。'],
-        ['舞台', '中部虚线为舞台飞塔投影，塔顶 +20.400；台面 +10.200，台口高 7.00 m。'],
-        ['基座', '基座为 1F/2F 四个翼楼（生活 / 休憩 / 研究 / 未开放）；剖面只表达结构关系，不重复画房间家具。'],
-        ['索引', '右下“总体关系索引”对应原图底部的 生活区 / 未开放区 / 休憩区 / 研究区 与中央礼堂，非按比例。'],
-        ['比例', '主剖面 1:200；索引图与支撑柱示意图为关系图，不按比例。'],
+        ['空腔', '礼堂下方除五根支撑柱外无任何物品：无楼板、无墙体、无设备；南面视图直接看到柱子之间的空腔。'],
+        ['支撑柱', '四根 1.00×1.00 m 小柱靠近礼堂大正方形的四角；正中心一根 2.00×2.00 m 大柱，面积正好为小柱的 4 倍。'],
+        ['隐藏电梯', '中心大柱下方藏一部电梯，仅在柱内用虚线标出；不制作，也不在礼堂上层地板标注，后续另行说明。'],
+        ['两侧楼梯', '左右楼梯分别属于休闲区与教学区；每侧楼梯立面 8 格，下 4 格为 1F、上 4 格为 2F，中间楼板分层。'],
+        ['电梯位置', '按其他图纸修正：电梯在楼梯间旁边，不再画在楼梯正后方；每侧楼梯旁各设一部电梯。'],
+        ['环廊', '礼堂四周一圈环廊，是生活区 / 休闲区 / 教学区 / 损毁区四区 1F/2F 的分界；环廊外侧墙无门、窗全部封死。'],
+        ['比例', '南面视图 1:150；右下支撑柱示意图与四区索引为关系图，不按比例。'],
+        ['说明', '图中“隐藏电梯”仅示意位置，不进入 3D 模型；礼堂上层平面不重复表达。'],
       ],
-      stats: '控制尺寸：基座总宽 50.00 m · 礼堂跨度 38.00 m · 净跨 35.40 m · 柱网 9.00 m · 总高 19.80 m · 舞台飞塔 20.40 m。',
-      footer: 'A-06 · 礼堂侧视剖面 A–A · 1:200 · 标高单位 m',
+      stats: '控制尺寸：礼堂大正方形 50.00 × 38.00 m · 柱距 34.00 m · 小柱 1.00×1.00 · 中柱 2.00×2.00 · 环廊高 3.00 m。',
+      footer: 'A-06 · 礼堂南面视图 · 1:150 · 尺寸单位 m',
     };
 
     const ctx = sheet(canvas, meta);
-    const S = PXM(200);
-    const OX = 190;
+    const S = PXM(150);
+    const OX = 90;
     const OY = 820;
     const X = (x) => OX + x * S;
     const Y = (y) => OY - y * S;
     const L = (v) => v * S;
 
-    // light 2m grid behind section
+    // light 2m grid behind elevation
     ctx.save();
     ctx.strokeStyle = C.grid;
     ctx.lineWidth = .45;
     for (let x = 0; x <= 50; x += 2) {
-      ctx.beginPath(); ctx.moveTo(X(x), Y(0)); ctx.lineTo(X(x), Y(21)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(x), Y(0)); ctx.lineTo(X(x), Y(20)); ctx.stroke();
     }
-    for (let y = 0; y <= 21; y += 2) {
+    for (let y = 0; y <= 20; y += 2) {
       ctx.beginPath(); ctx.moveTo(X(0), Y(y)); ctx.lineTo(X(50), Y(y)); ctx.stroke();
     }
     ctx.restore();
@@ -2298,210 +2292,209 @@
     const sline = (x1, y1, x2, y2, color = C.wall, lw = .8, dash = null) => {
       line(ctx, X(x1), Y(y1), X(x2), Y(y2), color, lw, dash);
     };
-    const slab = (x, y, w, h = .35, fill = '#ded2bf') => srect(x, y, w, h, fill, C.wall, .8);
-    const column = (x, y0, y1, w = .6) => {
-      srect(x - w / 2, y0, w, y1 - y0, '#cdbda7', C.wall, .8);
-      hatchRect(ctx, { X, Y, W: L }, x - w / 2, y0, w, y1 - y0, 'rgba(90,78,62,.28)', 6);
-    };
-    const glassBay = (x, y, w, h) => {
-      srect(x, y, w, h, C.blueSoft, C.blue, .55);
-      for (let i = 1; i < 4; i++) sline(x + w * i / 4, y + .1, x + w * i / 4, y + h - .1, 'rgba(79,111,120,.35)', .4);
-      sline(x + .1, y + h / 2, x + w - .1, y + h / 2, 'rgba(79,111,120,.35)', .4);
+    const column = (x, y0, y1, w, h = w, dash = null) => {
+      srect(x - w / 2, y0, w, y1 - y0, '#cdbda7', dash ? C.red : C.wall, .9, dash);
+      hatchRect(ctx, { X, Y, W: L }, x - w / 2, y0, w, y1 - y0, 'rgba(90,78,62,.28)', 7);
     };
 
-    /* ---- 1F / 2F podium ---- */
-    slab(0, 0, 50, .4);
-    slab(0, 4.8, 50, .35);
-    slab(0, 9.0, 50, .4);
-    // outer end walls
-    srect(0, 0, .5, 9.4, '#d8cbb8', C.wall, .8);
-    srect(49.5, 0, .5, 9.4, '#d8cbb8', C.wall, .8);
-    // 1F glazing between columns
-    for (const [a, b] of [[6.4, 15.8], [16.2, 24.8], [25.2, 33.8], [34.2, 43.6]]) {
-      glassBay(a, .9, b - a, 3.2);
-    }
-    // 2F ribbon glazing
-    for (const [a, b] of [[6.4, 15.8], [16.2, 24.8], [25.2, 33.8], [34.2, 43.6]]) {
-      glassBay(a, 5.8, b - a, 2.4);
-    }
-    // base columns
-    for (const cx of [6, 16, 25, 34, 44]) {
-      srect(cx - .3, 0, .6, 8.4, '#cdbda7', C.wall, .8);
-      hatchRect(ctx, { X, Y, W: L }, cx - .3, 0, .6, 8.4, 'rgba(90,78,62,.25)', 6);
-    }
-    // 3F floor beam under hall slab
-    srect(5.4, 8.4, 39.2, .6, '#c9b598', C.wall, .85);
-    hatchRect(ctx, { X, Y, W: L }, 5.4, 8.4, 39.2, .6, 'rgba(90,78,62,.26)', 6);
-    text(ctx, '3F 楼面梁 600×900', X(20.0), Y(8.7), { size: 6.2, weight: 700, color: C.ink2, bg: C.paper2 });
-    text(ctx, '1F / 2F 基座', X(7.0), Y(2.55), { size: 7.2, weight: 700, color: C.muted, bg: C.paper2 });
-    text(ctx, '生活 / 休憩 / 研究 / 未开放', X(7.0), Y(1.85), { size: 6.0, weight: 500, color: C.faint, bg: C.paper2 });
+    // empty space under the hall (paper only; no floor, no wall)
+    srect(8, 0, 34, 9.0, null, null, 0);
 
-    // support column labels
-    for (const cx of [16, 34]) {
-      column(cx, 0, 8.4, .6);
-      sline(cx + .5, 4.0, cx + 2.2, 4.0, C.red, .7);
-      text(ctx, '支撑柱', X(cx + 2.3), Y(4.0), { size: 6.2, weight: 700, color: C.red, bg: C.paper2 });
-    }
-    column(25, 0, 8.4, .6);
+    /* ---- four small columns + one large centre column ---- */
+    // front pair visible (solid); rear pair dashed behind
+    column(11.0, 0, 9.0, 1.0);
+    column(39.0, 0, 9.0, 1.0);
+    column(13.0, 0, 9.0, 1.0, 1.0, [5, 4]);
+    column(37.0, 0, 9.0, 1.0, 1.0, [5, 4]);
+    // centre 2x2 column
+    column(25.0, 0, 9.0, 2.0, 2.0);
+    // hidden lift inside centre column
+    srect(24.35, 0.15, 1.3, 8.7, null, C.red, .85, [5, 4]);
+    sline(24.35, 4.8, 25.65, 4.8, C.red, .6);
+    text(ctx, '隐藏电梯', X(25.0), Y(5.35), { size: 5.2, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
+    text(ctx, '不制作', X(25.0), Y(4.65), { size: 5.0, weight: 600, color: C.red, align: 'center', bg: C.paper2 });
 
-    /* ---- 3F auditorium ---- */
-    // floor slab / overhang
-    srect(5.0, 9.0, 40.0, .45, '#ded2bf', C.wall, .9);
-    // side walls
-    srect(5.0, 9.45, .6, 8.0, '#d8cbb8', C.wall, .8);
-    srect(44.4, 9.45, .6, 8.0, '#d8cbb8', C.wall, .8);
-    // roof with overhang
-    srect(4.0, 17.4, 42.0, .5, '#d6c9b6', C.wall, .9);
-    srect(4.0, 17.9, 42.0, .15, '#c8b9a2', C.wall, .5);
-    // roof trusses
-    for (let i = 0; i < 7; i++) {
-      const x0 = 6 + i * 5.4;
-      sline(x0, 17.35, x0 + 2.7, 16.55, 'rgba(90,78,62,.45)', .45);
-      sline(x0 + 2.7, 16.55, x0 + 5.4, 17.35, 'rgba(90,78,62,.45)', .45);
-    }
-    // auditorium side wall acoustic panels
-    for (const [a, b] of [[6.6, 16.0], [16.2, 24.8], [31.2, 43.4]]) {
-      srect(a, 13.0, b - a, 2.6, 'rgba(164,50,63,.08)', 'rgba(164,50,63,.35)', .5, [3, 2]);
-    }
-    // seating steps (two blocks)
-    for (const [x0, x1] of [[9.0, 18.5], [32.0, 42.0]]) {
-      for (let i = 0; i < 7; i++) {
-        srect(x0 + i * 1.35, 9.45, 1.35, .28 + i * .16, i % 2 ? '#d8c4b0' : '#cdb69f', C.wall, .4);
-      }
-      text(ctx, '观众席', X(x0 + 3.0), Y(11.55), { size: 5.6, weight: 600, color: C.muted, bg: C.paper2 });
-    }
+    // labels for columns
+    text(ctx, '四角小柱 1×1', X(9.3), Y(2.1), { size: 5.8, weight: 700, color: C.red, bg: C.paper2 });
+    text(ctx, '中柱 2×2（4 倍面积）', X(25.0), Y(1.2), { size: 5.8, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
+    text(ctx, '礼堂下方净空 / 除柱外无物', X(25.0), Y(7.7), { size: 6.2, weight: 700, color: C.muted, align: 'center', bg: C.paper2 });
 
-    // central stage tower (dashed projection, matching sketch centre)
-    srect(19.0, 9.45, 12.0, 10.95, 'rgba(164,50,63,.04)', C.red, .8, [6, 4]);
-    srect(19.0, 9.45, 12.0, .8, '#cbb79a', C.wall, .7);
-    sline(19.0, 10.25, 31.0, 10.25, C.wall, .7);
-    sline(19.0, 9.45, 19.0, 20.4, C.red, .8, [6, 4]);
-    sline(31.0, 9.45, 31.0, 20.4, C.red, .8, [6, 4]);
-    srect(19.0, 20.2, 12.0, .4, 'rgba(214,201,182,.7)', C.red, .7, [6, 4]);
-    text(ctx, '舞台飞塔（投影）', X(19.4), Y(19.2), { size: 6.0, weight: 700, color: C.red, bg: C.paper2 });
-    text(ctx, '台面 +10.200', X(19.5), Y(10.9), { size: 5.8, weight: 600, color: C.ink2, bg: C.paper2 });
+    /* ---- 3F ring corridor ---- */
+    srect(8, 9.0, 34, .4, '#ded2bf', C.wall, .9);
+    srect(8, 9.4, 34, 3.0, '#e7d9c6', C.wall, .9);
+    // solid panel joints, no windows or doors
+    for (let i = 1; i < 12; i++) sline(8 + i * 34 / 12, 9.5, 8 + i * 34 / 12, 12.3, 'rgba(90,78,62,.35)', .45);
+    sline(8.1, 10.9, 41.9, 10.9, 'rgba(90,78,62,.35)', .45);
+    sline(8.1, 11.9, 41.9, 11.9, 'rgba(90,78,62,.35)', .45);
+    // side returns of the ring
+    srect(7.0, 9.0, 1.0, 3.4, '#d8cbb8', C.wall, .8);
+    srect(42.0, 9.0, 1.0, 3.4, '#d8cbb8', C.wall, .8);
 
-    // main hall label
-    text(ctx, '3F 礼堂', X(11.5), Y(15.3), { size: 13, weight: 700, color: C.red, bg: C.paper2 });
-    text(ctx, '净高 8.40 / 440 座', X(11.5), Y(14.4), { size: 6.4, weight: 600, color: C.muted, bg: C.paper2 });
+    /* ---- hall facade above ring ---- */
+    srect(8, 12.4, 34, 5.0, '#f1e3d5', C.wall, .9);
+    for (let i = 1; i < 10; i++) sline(8 + i * 34 / 10, 12.55, 8 + i * 34 / 10, 17.3, 'rgba(90,78,62,.22)', .5);
+    sline(8.1, 15.0, 41.9, 15.0, 'rgba(90,78,62,.22)', .5);
+    // roof + parapet
+    srect(7.4, 17.4, 35.2, .5, '#d6c9b6', C.wall, .9);
+    srect(7.4, 17.9, 35.2, .2, '#c8b9a2', C.wall, .5);
 
-    /* ---- end towers ---- */
-    for (const side of [0, 44]) {
-      const x0 = side;
-      const x1 = side + 6;
-      // walls
-      srect(x0, 0, .45, 19.8, '#d8cbb8', C.wall, .8);
-      srect(x1 - .45, 0, .45, 19.8, '#d8cbb8', C.wall, .8);
-      srect(x0, 19.8, 6, .45, '#d6c9b6', C.wall, .8);
-      // floors
-      for (const yy of [4.8, 9.0]) srect(x0 + .4, yy, 5.2, .3, '#ded2bf', C.wall, .6);
-      // elevator car at 3F
-      srect(x0 + 1.2, 9.45, 2.2, 2.6, '#e5d8c4', C.wall, .65);
-      sline(x0 + 1.2, 11.0, x0 + 3.4, 11.0, C.ink2, .5);
-      // stair zigzag
-      let px = x0 + .8, py = 0.35;
-      for (let i = 0; i < 22; i++) {
-        const nx = px + (i % 2 ? .22 : -.22);
-        const ny = py + .22;
-        sline(px, py, nx, ny, C.ink2, .5);
-        px = nx; py = ny;
-      }
-      // tower label (vertical)
-      ctx.save(); ctx.translate(X(x0 + 3.0), Y(13.6)); ctx.rotate(-Math.PI / 2);
-      text(ctx, '电梯楼梯间', 0, 0, { size: 6.6, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
-      ctx.restore();
+    // hall label
+    text(ctx, '3F 礼堂', X(25.0), Y(15.9), { size: 13, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
+    text(ctx, '大正方形 50.00 × 38.00', X(25.0), Y(14.9), { size: 6.4, weight: 600, color: C.muted, align: 'center', bg: C.paper2 });
+
+    /* ---- ring corridor annotation ---- */
+    text(ctx, '环形走廊', X(25.0), Y(11.35), { size: 8.0, weight: 700, color: C.ink2, align: 'center', bg: C.paper2 });
+    text(ctx, '外侧墙无门 · 窗全部封死', X(25.0), Y(10.45), { size: 6.0, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
+    text(ctx, '四区 1F/2F 分界', X(25.0), Y(9.7), { size: 5.6, weight: 500, color: C.faint, align: 'center', bg: C.paper2 });
+
+    /* ---- two side stairs + adjacent lifts ---- */
+    // side core walls
+    for (const [x0, x1] of [[0, 8], [42, 50]]) {
+      srect(x0, 0, .4, 9.0, '#d8cbb8', C.wall, .8);
+      srect(x1 - .4, 0, .4, 9.0, '#d8cbb8', C.wall, .8);
+      srect(x0, 8.6, 8, .4, '#d6c9b6', C.wall, .8);
     }
+    // left recreation stair: 2 x 4 cells, lower 4 / upper 4
+    drawStairElevation(ctx, X, Y, L, 0.8, 4.0, 0.0, 9.0);
+    // right teaching stair
+    drawStairElevation(ctx, X, Y, L, 45.4, 4.0, 0.0, 9.0);
+    // lifts beside stairs (left: 5.2..7.4; right: 42.6..44.8)
+    drawLiftElevation(ctx, X, Y, L, 5.2, 2.2, 9.0, 0.0);
+    drawLiftElevation(ctx, X, Y, L, 42.6, 2.2, 9.0, 0.0);
+
+    // stair / lift labels
+    text(ctx, '休闲区楼梯', X(2.9), Y(9.35), { size: 6.0, weight: 700, color: C.ink2, align: 'center', bg: C.paper2 });
+    text(ctx, '教学区楼梯', X(47.1), Y(9.35), { size: 6.0, weight: 700, color: C.ink2, align: 'center', bg: C.paper2 });
+    text(ctx, '下四格 1F', X(2.9), Y(3.1), { size: 4.8, weight: 600, color: C.faint, align: 'center', bg: C.paper2 });
+    text(ctx, '上四格 2F', X(2.9), Y(6.9), { size: 4.8, weight: 600, color: C.faint, align: 'center', bg: C.paper2 });
+    text(ctx, '电梯', X(6.3), Y(3.6), { size: 5.4, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
+    text(ctx, '电梯', X(43.7), Y(3.6), { size: 5.4, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
 
     // level lines + labels
-    for (const [yy, label] of [[0, '±0.000'], [4.8, '+4.800'], [9.0, '+9.000'], [17.4, '+17.400'], [19.8, '+19.800'], [20.4, '+20.400']]) {
+    for (const [yy, label] of [[0, '±0.000'], [4.8, '+4.800'], [9.0, '+9.000'], [12.4, '+12.400'], [17.4, '+17.400'], [17.9, '+17.900']]) {
       sline(-1.0, yy, 51.0, yy, C.lineSoft, .55, [4, 4]);
-      text(ctx, label, X(-1.2), Y(yy) - 8, { size: 6.4, weight: 600, color: C.muted, align: 'right', mono: true, bg: C.paper });
+      text(ctx, label, X(-1.2), Y(yy) - 8, { size: 6.2, weight: 600, color: C.muted, align: 'right', mono: true, bg: C.paper });
     }
 
     /* ---- level table ---- */
     const lx = 100, ly = 148;
-    rect(ctx, lx, ly, 348, 208, 'rgba(251,246,236,.55)', C.line, .7);
+    rect(ctx, lx, ly, 348, 202, 'rgba(251,246,236,.55)', C.line, .7);
     text(ctx, '竖向标高 / LEVELS', lx + 14, ly + 17, { size: 7.8, weight: 700, color: C.red, mono: true });
     line(ctx, lx + 13, ly + 28, lx + 335, ly + 28, C.lineSoft, .6);
     const levels = [
-      ['+20.400', '舞台飞塔顶'],
-      ['+19.800', '电梯楼梯间顶'],
+      ['+17.900', '礼堂女儿墙'],
       ['+17.400', '礼堂屋面'],
-      ['+9.000', '3F 礼堂楼面'],
+      ['+12.400', '环廊顶'],
+      ['+9.000', '3F 环廊 / 礼堂楼面'],
       ['+4.800', '2F 楼面'],
       ['±0.000', '1F 地面'],
     ];
     levels.forEach(([lv, name], i) => {
-      const yy = ly + 46 + i * 26;
-      text(ctx, lv, lx + 14, yy, { size: 8.0, weight: 700, color: C.ink, mono: true });
-      text(ctx, name, lx + 112, yy, { size: 6.8, weight: 500, color: C.muted });
-      line(ctx, lx + 13, yy + 12, lx + 335, yy + 12, C.lineSoft, .5);
+      const yy = ly + 44 + i * 25;
+      text(ctx, lv, lx + 14, yy, { size: 7.8, weight: 700, color: C.ink, mono: true });
+      text(ctx, name, lx + 110, yy, { size: 6.6, weight: 500, color: C.muted });
+      line(ctx, lx + 13, yy + 11, lx + 335, yy + 11, C.lineSoft, .5);
     });
 
-    /* ---- key plan: four zones round hall (not to scale) ---- */
-    const kx = 990, ky = 140, kw = 230, kh = 200;
+    /* ---- four-zone key plan ---- */
+    const kx = 1120, ky = 140, kw = 190, kh = 158;
     rect(ctx, kx, ky, kw, kh, 'rgba(251,246,236,.55)', C.line, .7);
-    text(ctx, '总体关系索引 / 剖面视图 · 非按比例', kx + 8, ky + 14, { size: 5.8, weight: 700, color: C.red });
-    // central hall
-    rect(ctx, kx + 72, ky + 58, 86, 76, C.rose, C.red, .8);
-    text(ctx, '礼堂', kx + 115, ky + 96, { size: 8.4, weight: 700, color: C.red, align: 'center' });
-    // four zones
-    rect(ctx, kx + 10, ky + 34, 56, 32, C.tan, C.line, .6);
-    text(ctx, '生活区', kx + 38, ky + 50, { size: 6.0, weight: 600, color: C.ink2, align: 'center' });
-    rect(ctx, kx + 164, ky + 34, 56, 32, '#e7e0d4', C.line, .6, [3, 2]);
-    text(ctx, '未开放区', kx + 192, ky + 50, { size: 5.6, weight: 600, color: C.muted, align: 'center' });
-    rect(ctx, kx + 10, ky + 126, 56, 32, C.greenSoft, C.line, .6);
-    text(ctx, '休憩区', kx + 38, ky + 142, { size: 6.0, weight: 600, color: C.ink2, align: 'center' });
-    rect(ctx, kx + 164, ky + 126, 56, 32, C.blueSoft, C.line, .6);
-    text(ctx, '研究区', kx + 192, ky + 142, { size: 6.0, weight: 600, color: C.ink2, align: 'center' });
-    text(ctx, 'N ↑', kx + 204, ky + 16, { size: 6.8, weight: 700, color: C.red, mono: true });
+    text(ctx, '四区关系索引 / 非按比例', kx + 7, ky + 13, { size: 5.8, weight: 700, color: C.red });
+    rect(ctx, kx + 60, ky + 48, 70, 60, C.rose, C.red, .7);
+    text(ctx, '礼堂', kx + 95, ky + 78, { size: 7.2, weight: 700, color: C.red, align: 'center' });
+    rect(ctx, kx + 7, ky + 28, 45, 28, C.tan, C.line, .5);
+    text(ctx, '生活区', kx + 29, ky + 42, { size: 5.4, weight: 600, color: C.ink2, align: 'center' });
+    rect(ctx, kx + 138, ky + 28, 45, 28, '#e7e0d4', C.line, .5, [3, 2]);
+    text(ctx, '损毁区', kx + 160, ky + 42, { size: 5.4, weight: 600, color: C.muted, align: 'center' });
+    rect(ctx, kx + 7, ky + 104, 45, 28, C.greenSoft, C.line, .5);
+    text(ctx, '休闲区', kx + 29, ky + 118, { size: 5.4, weight: 600, color: C.ink2, align: 'center' });
+    rect(ctx, kx + 138, ky + 104, 45, 28, C.blueSoft, C.line, .5);
+    text(ctx, '教学区', kx + 160, ky + 118, { size: 5.4, weight: 600, color: C.ink2, align: 'center' });
+    text(ctx, 'N ↑', kx + 168, ky + 15, { size: 6.2, weight: 700, color: C.red, mono: true });
 
-    /* ---- support column diagram (not to scale) ---- */
-    const cx0 = 990, cy0 = 360, cw = 230, ch = 206;
-    rect(ctx, cx0, cy0, cw, ch, 'rgba(251,246,236,.55)', C.line, .7);
-    text(ctx, '支撑柱示意图 / 非按比例', cx0 + 8, cy0 + 14, { size: 6.4, weight: 700, color: C.red });
-    const gx = cx0 + 50, gy = cy0 + 50, gap = 40;
-    ctx.save();
-    ctx.strokeStyle = C.line; ctx.setLineDash([4, 3]);
-    ctx.strokeRect(gx, gy, gap * 4, gap * 4);
-    ctx.restore();
-    for (const [ix, iy] of [[0, 0], [4, 0], [0, 4], [4, 4], [2, 2]]) {
-      rect(ctx, gx + ix * gap - 6, gy + iy * gap - 6, 12, 12, C.ink2);
+    /* ---- support-column diagram: 4 small + 1 large centre ---- */
+    const sx = 1120, sy = 310, sw = 190, sh = 206;
+    rect(ctx, sx, sy, sw, sh, 'rgba(251,246,236,.55)', C.line, .7);
+    text(ctx, '支撑柱示意图 / 非按比例', sx + 7, sy + 13, { size: 5.8, weight: 700, color: C.red });
+    // hall square in inset
+    const hx = sx + 25, hy = sy + 32, hw = 140, hh = 142;
+    ctx.save(); ctx.strokeStyle = C.ink2; ctx.lineWidth = .8; ctx.strokeRect(hx, hy, hw, hh);
+    ctx.strokeStyle = C.red; ctx.setLineDash([4, 3]); ctx.lineWidth = .6;
+    ctx.strokeRect(hx + 12, hy + 12, hw - 24, hh - 24); ctx.restore();
+    // four small 1x1 columns near corners
+    for (const [cx, cy] of [[hx + 16, hy + 16], [hx + hw - 16, hy + 16], [hx + 16, hy + hh - 16], [hx + hw - 16, hy + hh - 16]]) {
+      rect(ctx, cx - 5, cy - 5, 10, 10, C.ink2);
     }
-    // dashed hall outline
-    ctx.save();
-    ctx.strokeStyle = C.red; ctx.setLineDash([3, 3]); ctx.lineWidth = .7;
-    ctx.strokeRect(gx - 12, gy - 12, gap * 4 + 24, gap * 4 + 24);
-    ctx.restore();
-    text(ctx, '600×600', gx + gap * 4 + 10, gy + 12, { size: 5.6, weight: 500, color: C.muted, mono: true });
-    text(ctx, '9.0 × 9.0 m', gx + gap * 2 - 22, gy + gap * 4 + 18, { size: 5.6, weight: 500, color: C.muted, mono: true });
+    // central 2x2 column (twice the width, four times the area)
+    const ccx = hx + hw / 2, ccy = hy + hh / 2;
+    rect(ctx, ccx - 10, ccy - 10, 20, 20, C.ink2);
+    // hidden lift dashed inside
+    ctx.save(); ctx.strokeStyle = C.red; ctx.setLineDash([3, 2]); ctx.lineWidth = .7;
+    ctx.strokeRect(ccx - 4, ccy - 4, 8, 8); ctx.restore();
+    text(ctx, '隐藏电梯', ccx, ccy + 16, { size: 4.8, weight: 700, color: C.red, align: 'center', bg: C.paper2 });
+    text(ctx, '小柱 1×1', hx + 18, hy + hh - 8, { size: 4.8, weight: 600, color: C.muted, bg: C.paper2 });
+    text(ctx, '中柱 2×2 / 4 倍面积', ccx, hy + hh + 8, { size: 4.8, weight: 600, color: C.muted, align: 'center', bg: C.paper2 });
+    text(ctx, '礼堂大正方形', ccx, sy + 26, { size: 4.8, weight: 600, color: C.faint, align: 'center', bg: C.paper2 });
 
     /* ---- dimensions ---- */
     const dimY = -2.2;
     sline(0, dimY, 50, dimY, C.muted, .6);
-    for (const xx of [0, 6, 44, 50]) {
-      sline(xx, dimY - .5, xx, dimY + .5, C.muted, .6);
-    }
+    for (const xx of [0, 8, 42, 50]) sline(xx, dimY - .5, xx, dimY + .5, C.muted, .6);
     text(ctx, '50.00', X(25), Y(dimY) + 12, { size: 7.6, weight: 600, color: C.muted, align: 'center', mono: true, bg: C.paper });
-    text(ctx, '6.00', X(3), Y(dimY) + 26, { size: 6.2, weight: 600, color: C.muted, align: 'center', mono: true, bg: C.paper });
-    text(ctx, '38.00', X(25), Y(dimY) + 26, { size: 6.6, weight: 600, color: C.muted, align: 'center', mono: true, bg: C.paper });
-    text(ctx, '6.00', X(47), Y(dimY) + 26, { size: 6.2, weight: 600, color: C.muted, align: 'center', mono: true, bg: C.paper });
+    text(ctx, '8.00', X(4), Y(dimY) + 26, { size: 6.2, weight: 600, color: C.muted, align: 'center', mono: true, bg: C.paper });
+    text(ctx, '34.00', X(25), Y(dimY) + 26, { size: 6.6, weight: 600, color: C.muted, align: 'center', mono: true, bg: C.paper });
+    text(ctx, '8.00', X(46), Y(dimY) + 26, { size: 6.2, weight: 600, color: C.muted, align: 'center', mono: true, bg: C.paper });
 
     // vertical dimension at right
     const dimX = 51.6;
-    sline(dimX, 0, dimX, 19.8, C.muted, .6);
-    for (const yy of [0, 4.8, 9.0, 17.4, 19.8]) sline(dimX - .4, yy, dimX + .4, yy, C.muted, .6);
-    for (const [a, b, label] of [[0, 4.8, '4.80'], [4.8, 9.0, '4.20'], [9.0, 17.4, '8.40'], [17.4, 19.8, '2.40']]) {
+    sline(dimX, 0, dimX, 17.9, C.muted, .6);
+    for (const yy of [0, 4.8, 9.0, 12.4, 17.4, 17.9]) sline(dimX - .4, yy, dimX + .4, yy, C.muted, .6);
+    for (const [a, b, label] of [[0, 4.8, '4.80'], [4.8, 9.0, '4.20'], [9.0, 12.4, '3.40'], [12.4, 17.4, '5.00']]) {
       ctx.save(); ctx.translate(X(dimX) + 12, (Y(a) + Y(b)) / 2); ctx.rotate(-Math.PI / 2);
       text(ctx, label, 0, 0, { size: 6.0, weight: 600, color: C.muted, align: 'center', mono: true, bg: C.paper });
       ctx.restore();
     }
 
-    // section marker
-    text(ctx, 'A–A', X(-1.4), Y(21.2), { size: 10, weight: 700, color: C.red, align: 'center', mono: true });
+    text(ctx, '南', X(-1.6), Y(19.4), { size: 10, weight: 700, color: C.red, align: 'center' });
 
-    const t = { W: L, denom: 200, mw: 50, mh: 21, X, Y };
+    const t = { W: L, denom: 150, mw: 50, mh: 18, X, Y };
     planFooter(ctx, t, meta);
+  }
+
+  /* 8-cell stair elevation: lower 4 / upper 4, split at mid-floor. */
+  function drawStairElevation(ctx, X, Y, L, x, w, y0, y1) {
+    rect(ctx, X(x), Y(y1), L(w), L(y1 - y0), '#e7dcc9', C.wall, .7);
+    const mid = (y0 + y1) / 2;
+    const cols = 2, rows = 4;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const cw = w / cols, ch = (y1 - y0) / rows;
+        const cx = x + c * cw, cy = y0 + r * ch;
+        rect(ctx, X(cx + .12), Y(cy + ch - .12), L(cw - .24), L(ch - .24), r < 2 ? '#d6e4e1' : '#efe5d4', C.ink2, .45);
+        // stair zig-zag behind each opening
+        const midY = cy + ch / 2;
+        for (let k = 0; k < 3; k++) {
+          line(ctx, X(cx + .2 + k * (cw - .4) / 3), Y(midY), X(cx + .2 + (k + 1) * (cw - .4) / 3), Y(midY), 'rgba(90,78,62,.28)', .4);
+        }
+      }
+    }
+    // floor split line
+    line(ctx, X(x), Y(mid), X(x + w), Y(mid), C.red, 1.0);
+    text(ctx, '1F', X(x + w + .2), Y(y0 + (y1 - y0) * .25), { size: 4.6, weight: 700, color: C.faint, mono: true, bg: C.paper2 });
+    text(ctx, '2F', X(x + w + .2), Y(y0 + (y1 - y0) * .78), { size: 4.6, weight: 700, color: C.faint, mono: true, bg: C.paper2 });
+  }
+
+  /* Adjacent lift elevation with doors on both floors. */
+  function drawLiftElevation(ctx, X, Y, L, x, w, yTop, yBot) {
+    rect(ctx, X(x), Y(yTop), L(w), L(yTop - yBot), '#eadfc9', C.wall, .7);
+    // doors at each floor
+    for (const [d0, d1] of [[0.6, 4.1], [5.3, 8.4]]) {
+      rect(ctx, X(x + .3), Y(d1), L(w - .6), L(d1 - d0), '#d9e6e3', C.blue, .55);
+      line(ctx, X(x + w / 2), Y(d1), X(x + w / 2), Y(d0), C.blue, .7);
+      line(ctx, X(x + .3), Y((d0 + d1) / 2), X(x + w - .3), Y((d0 + d1) / 2), C.blue, .4);
+    }
+    // shaft top
+    rect(ctx, X(x), Y(yTop), L(w), L(.35), '#c8b9a2', C.wall, .5);
   }
 
   /* ---------- registry ---------- */
@@ -2514,14 +2507,22 @@
     a06: drawA06,
   };
 
-  function drawSheet(id) {
-    const canvas = document.getElementById(id);
-    if (!canvas || !SHEETS[id]) return;
-    SHEETS[id](canvas);
+  function drawSheet(id, targetCanvas = null, forcedScale = null) {
+    const canvas = targetCanvas || document.getElementById(id);
+    if (!canvas || !SHEETS[id]) return null;
+    if (forcedScale) {
+      const prev = window.__ATLAS_FORCE_SCALE__;
+      window.__ATLAS_FORCE_SCALE__ = forcedScale;
+      SHEETS[id](canvas);
+      window.__ATLAS_FORCE_SCALE__ = prev;
+    } else {
+      SHEETS[id](canvas);
+    }
+    return canvas;
   }
 
   function drawAll() {
-    Object.keys(SHEETS).forEach(drawSheet);
+    Object.keys(SHEETS).forEach((id) => drawSheet(id));
   }
 
   /* ---------- downloads ---------- */
@@ -2547,26 +2548,26 @@
   function initLightbox() {
     const lb = document.getElementById('lightbox');
     const stage = document.getElementById('lightboxStage');
-    const img = document.getElementById('lightboxImage');
+    const zoomCanvas = document.getElementById('lightboxCanvas');
     const title = document.getElementById('lightboxTitle');
     const zl = document.getElementById('zoomLevel');
-    if (!lb || !stage || !img) return;
+    if (!lb || !stage || !zoomCanvas) return;
 
     let zoom = 1, panX = 0, panY = 0, dragging = false, start = null;
+    const RENDER_SCALE = 4;
 
     const apply = () => {
-      img.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`;
+      zoomCanvas.style.transform = `translate(${panX}px,${panY}px) scale(${zoom})`;
       if (zl) zl.textContent = `${Math.round(zoom * 100)}%`;
     };
-    const setZoom = (v) => { zoom = clamp(v, .4, 6); apply(); };
+    const setZoom = (v) => { zoom = clamp(v, .4, 4); apply(); };
     const reset = () => { zoom = 1; panX = 0; panY = 0; apply(); };
 
     window.__openAtlasLightbox = (id) => {
-      const c = document.getElementById(id);
-      if (!c) return;
-      img.src = c.toDataURL('image/png');
-      img.alt = c.getAttribute('aria-label') || '图纸';
-      if (title) title.textContent = `${id.toUpperCase()} · ${c.getAttribute('aria-label') || ''}`;
+      const source = document.getElementById(id);
+      if (!source) return;
+      drawSheet(id, zoomCanvas, RENDER_SCALE);
+      if (title) title.textContent = `${id.toUpperCase()} · 4× 高清 · ${source.getAttribute('aria-label') || ''}`;
       reset();
       lb.hidden = false;
       lb.setAttribute('aria-hidden', 'false');
@@ -2578,7 +2579,11 @@
       lb.setAttribute('aria-hidden', 'true');
       document.body.style.overflow = '';
       dragging = false;
+      start = null;
       stage.classList.remove('is-dragging');
+      // Release the 4x bitmap while the lightbox is closed.
+      zoomCanvas.width = 1800;
+      zoomCanvas.height = 1273;
     };
 
     document.getElementById('lightboxClose')?.addEventListener('click', close);
@@ -2590,7 +2595,7 @@
       setZoom(zoom * (e.deltaY < 0 ? 1.12 : .9));
     }, { passive: false });
     stage.addEventListener('pointerdown', (e) => {
-      if (e.target !== img) return;
+      if (e.target !== zoomCanvas) return;
       dragging = true;
       start = { x: e.clientX - panX, y: e.clientY - panY };
       stage.classList.add('is-dragging');
@@ -2605,7 +2610,7 @@
     const end = () => { dragging = false; start = null; stage.classList.remove('is-dragging'); };
     stage.addEventListener('pointerup', end);
     stage.addEventListener('pointercancel', end);
-    img.addEventListener('dblclick', () => setZoom(zoom > 1.4 ? 1 : 2));
+    zoomCanvas.addEventListener('dblclick', () => setZoom(zoom > 1.4 ? 1 : 2));
     lb.addEventListener('click', (e) => { if (e.target === stage) close(); });
     window.addEventListener('keydown', (e) => {
       if (lb.hidden) return;
@@ -2623,6 +2628,9 @@
 
     document.querySelectorAll('[data-zoom]').forEach((btn) => {
       btn.addEventListener('click', () => window.__openAtlasLightbox?.(btn.dataset.zoom));
+    });
+    document.querySelectorAll('.sheet-card canvas').forEach((canvas) => {
+      canvas.addEventListener('click', () => window.__openAtlasLightbox?.(canvas.id));
     });
     document.querySelectorAll('[data-download]').forEach((btn) => {
       btn.addEventListener('click', () => { downloadCanvas(btn.dataset.download); toast('PNG 已生成'); });

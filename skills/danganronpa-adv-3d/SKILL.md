@@ -11,6 +11,8 @@ description: Use when planning, briefing, reviewing, or producing additional Dan
 
 当前餐厅/宿舍只是 reference case，放在 `references/examples/`；不要把它们的桌数、速度、验收数字当成所有新场景的硬规则。
 
+**2D 图纸不是 3D 场景**：手绘平面、南面视图、A-06 五柱/隐藏电梯/封闭环廊、A2 出图与 4× 高清放大，读姊妹 skill `danganronpa-plan-drawing`。建 3D 前先看它给出的尺寸与竖向关系，避免模型和图纸互相打架。
+
 ## 已确定的制作方向
 
 | 项 | 决定 |
@@ -37,6 +39,25 @@ description: Use when planning, briefing, reviewing, or producing additional Dan
 9. **本地必须通过 HTTP 打开**；`file://` 下显示明确提示，不能白屏。
 10. **不能出现门后套门、漂浮叶片、整块桌位碰撞盒、明显穿模、黑洞和接缝**。
 11. **单场景必须可独立验收**：资产清单、截图、碰撞、交互、性能数据缺一不可。
+12. **F1 实时坐标是验收工具，不是可选调试**：运行页必须能按 F1 显示当前相机/玩家坐标，坐标可复制；切换场景后继续有效。
+
+## 测试方式优化：F1 实时坐标
+
+每个可运行场景（固定机位或移动机位）都必须提供同一套坐标 HUD：
+
+| 项 | 要求 |
+|---|---|
+| 开关 | `F1` 切换显示/隐藏；阻止浏览器帮助 |
+| 实时 | 每帧更新，不靠 console |
+| 字段 | `scene`、`x`、`y`、`z`、`yaw`、`pitch` |
+| 精度 | 位置 2 位小数；角度 1 位小数 |
+| 复制 | 「复制坐标」按钮 + `Ctrl/Cmd+C` |
+| 复制格式 | `scene=dining x=3.50 y=1.80 z=7.40 yaw=90.0° pitch=0.0°` |
+| 场景切换 | HUD 保持显示，自动读新场景 |
+| 固定/移动 | 固定机位显示当前 shot 的相机位；移动机位显示玩家眼位 |
+| 不依赖 | 不依赖外部库、console、网络 |
+
+坐标字符串用于截图标注、碰撞记录、回归对比和 bug 复现；验收时必须至少复制一次并写入报告。
 
 ## 固定机位 vs 移动机位
 
@@ -75,6 +96,7 @@ description: Use when planning, briefing, reviewing, or producing additional Dan
 | 控预算、合批、LOD、纹理 | `references/performance.md` |
 | 做资产/场景验收 | `references/validation.md` |
 | 看当前餐厅/宿舍怎样当示例 | `references/examples/dining-hall.md` / `dormitory.md` |
+| 把 2D 手绘草图转成米制平面 / 南面视图 / 设计图集 | 姊妹 skill：`../danganronpa-plan-drawing/SKILL.md` |
 
 不要一次加载全部。先读 `production-plan.md` 和 `scene-brief.md`，再按当前任务读专项。机位设计一定先分清固定还是移动。
 

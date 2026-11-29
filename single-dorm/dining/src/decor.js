@@ -686,118 +686,6 @@ function buildPendulumClock(materials) {
   return { group, hourHand, minuteHand, secondHand, pendulum, faceY };
 }
 
-function buildSwanClock(materials) {
-  const group = new THREE.Group();
-  group.name = 'swan-clock';
-  group.position.set(CLOCKS.swan.x, CLOCKS.swan.y, CLOCKS.swan.z);
-  group.rotation.y = -Math.PI / 2;
-  group.scale.setScalar(1.05);
-
-  const builder = new StaticBuilder();
-
-  // Oval backplate and gilt frame.
-  const backplate = new THREE.CircleGeometry(0.5, 48);
-  backplate.scale(1, 1.32, 1);
-  builder.add('swanBack', backplate, trs(0, 0, 0.004), { cast: false, receive: false });
-  builder.add('brass', torusGeometry(0.5, 0.02, 8, 48), trs(0, 0, 0.018, 0, 1, 1.32), { cast: false });
-  builder.add('brass', torusGeometry(0.465, 0.006, 6, 48), trs(0, 0, 0.012, 0, 1, 1.32), { cast: false });
-
-  // Dial.
-  const dialY = 0.17;
-  builder.add('clockFace', cylinderGeometry(0.2, 0.2, 0.01, 40), trs(0, dialY, 0.03, 0, 1, 1, 1, Math.PI / 2), {
-    cast: false,
-  });
-  builder.add('brass', torusGeometry(0.205, 0.009, 6, 40), trs(0, dialY, 0.037), { cast: false });
-  for (let i = 0; i < 12; i += 1) {
-    const angle = (i / 12) * Math.PI * 2;
-    builder.add(
-      'clockInk',
-      boxGeometry(0.008, i % 3 === 0 ? 0.03 : 0.018, 0.004),
-      trs(Math.sin(angle) * 0.172, dialY + Math.cos(angle) * 0.172, 0.038, 0, 1, 1, 1, 0, -angle),
-      { cast: false },
-    );
-  }
-
-  // Swan body.
-  const bodyY = -0.36;
-  builder.add('swan', sphereGeometry(1, 24, 16), trs(0, bodyY, 0.075, 0, 0.3, 0.125, 0.1), { cast: false });
-  // Raised wings with a scalloped feather edge.
-  builder.add('swan', sphereGeometry(1, 20, 12), trs(-0.01, bodyY + 0.055, 0.12, 0, 0.23, 0.075, 0.035, 0, -0.12), {
-    cast: false,
-  });
-  for (let i = -1; i <= 1; i += 1) {
-    builder.add(
-      'swan',
-      sphereGeometry(1, 14, 8),
-      trs(-0.13 + (i + 1) * 0.08, bodyY + 0.03, 0.143, 0, 0.075, 0.028, 0.012, 0, -0.25),
-      { cast: false },
-    );
-  }
-  // Tail feathers.
-  for (let i = 0; i < 3; i += 1) {
-    builder.add(
-      'swan',
-      new THREE.ConeGeometry(0.032, 0.16, 8),
-      trs(-0.34, bodyY - 0.02 + i * 0.022, 0.075, 0, 1, 1, 0.55, 0, Math.PI / 2 + i * 0.12),
-      { cast: false },
-    );
-  }
-
-  // S-curved neck, head, beak, eye.
-  builder.add(
-    'swan',
-    tubeGeometry(
-      [
-        [0.18, bodyY + 0.04, 0.07],
-        [0.3, bodyY + 0.2, 0.07],
-        [0.3, bodyY + 0.52, 0.075],
-        [0.19, bodyY + 0.72, 0.08],
-        [0.12, bodyY + 0.8, 0.085],
-      ],
-      0.032,
-      28,
-      8,
-    ),
-    trs(0, 0, 0),
-    { cast: false },
-  );
-  builder.add('swan', sphereGeometry(1, 20, 14), trs(0.1, bodyY + 0.84, 0.09, 0, 0.06, 0.055, 0.058), { cast: false });
-  builder.add(
-    'fruitOrange',
-    new THREE.ConeGeometry(0.028, 0.11, 10),
-    trs(0.055, bodyY + 0.845, 0.095, 0, 1, 1, 0.8, 0, Math.PI / 2),
-    { cast: false },
-  );
-  builder.add('black', sphereGeometry(0.009, 8, 6), trs(0.142, bodyY + 0.862, 0.142), { cast: false });
-
-  // Small brass collar.
-  builder.add('brass', torusGeometry(0.04, 0.006, 5, 20), trs(0.27, bodyY + 0.22, 0.075, 0, 1, 1, 1, Math.PI / 2, 0.2), {
-    cast: false,
-  });
-
-  builder.flush(group, materials, 'swan-clock-static');
-
-  const handPivot = new THREE.Group();
-  handPivot.position.set(0, dialY, 0.042);
-  const makeHand = (length, width, material) => {
-    const geometry = boxGeometry(width, length, 0.004);
-    geometry.translate(0, length / 2, 0);
-    const mesh = new THREE.Mesh(geometry, material);
-    mesh.castShadow = false;
-    return mesh;
-  };
-  const hourHand = makeHand(0.09, 0.009, materials.clockInk);
-  const minuteHand = makeHand(0.135, 0.006, materials.clockInk);
-  const cap = new THREE.Mesh(cylinderGeometry(0.011, 0.011, 0.012, 12), materials.brass);
-  cap.rotation.x = Math.PI / 2;
-  handPivot.add(hourHand, minuteHand);
-  group.add(handPivot);
-  group.add(cap);
-  cap.position.set(0, dialY, 0.045);
-
-  return { group, hourHand, minuteHand };
-}
-
 /* --- Public API ---------------------------------------------------- */
 
 export function buildDecor(builder, materials, root) {
@@ -807,8 +695,7 @@ export function buildDecor(builder, materials, root) {
   buildSpeakers(builder);
 
   const pendulum = buildPendulumClock(materials);
-  const swan = buildSwanClock(materials);
-  root.add(pendulum.group, swan.group);
+  root.add(pendulum.group);
 
   let seconds = 10 * 3600 + 10 * 60 + 32;
 
@@ -819,14 +706,11 @@ export function buildDecor(builder, materials, root) {
     pendulum.hourHand.rotation.z = -hourAngle;
     pendulum.minuteHand.rotation.z = -minuteAngle;
     pendulum.secondHand.rotation.z = -secondAngle;
-    swan.hourHand.rotation.z = -hourAngle;
-    swan.minuteHand.rotation.z = -minuteAngle;
   };
   applyTime();
 
   return {
     pendulum,
-    swan,
     plants: PLANT_POSITIONS,
     setTime(hour, minute, second = 0) {
       seconds = hour * 3600 + minute * 60 + second;
@@ -847,8 +731,6 @@ export function buildDecor(builder, materials, root) {
       pendulum.hourHand.rotation.z = -hourAngle;
       pendulum.minuteHand.rotation.z = -minuteAngle;
       pendulum.secondHand.rotation.z = -secondAngle;
-      swan.hourHand.rotation.z = -hourAngle;
-      swan.minuteHand.rotation.z = -minuteAngle;
       pendulum.pendulum.rotation.z = Math.sin((elapsed / 2) * Math.PI * 2) * 5 * DEG;
     },
   };

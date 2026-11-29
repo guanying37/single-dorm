@@ -4,7 +4,7 @@ sceneId: scene.lounge
 name: 生活区二层休息厅
 locationType: lounge
 chapter: "日常 / 自由探索"
-function: "宿舍区公共休息厅：棋牌、交谈、审判前的情报交换；三扇门分别接楼梯厅（大门）、男生宿管处、女生宿管处"
+function: "宿舍区公共休息厅：棋牌、交谈、审判前的情报交换；两扇宿管门分别接男生宿管处、女生宿管处；主入口由住宿区 2F 走廊的休息室门进入"
 mood: "体面、明亮、略被管理；紫红地毯与水晶灯下的日常感"
 timeOfDay: "白天（全人工照明，无窗）"
 weather: "无"
@@ -19,26 +19,24 @@ dimensions:
   grid: 0.25
 
 connections:
-  - id: stair-hall
-    door: west
-    type: double
-    width: 2.8
-    height: 2.6
-    note: "门外 2.6 m 深楼梯厅预留段，不放第二道门"
+  # 西墙原 2.8 × 2.6 m 双开大门与门外楼梯厅已删除；
+  # 进入休息室统一走住宿区 2F 走廊的休息室门（落点 x=-15.25, z=0）。
   - id: supervisor.male
     door: north
     type: single
     width: 1.0
     height: 2.2
-    locked: true
-    access: "学生平板（暂未接入，仅保留检测机）"
+    position_x: -4.4
+    locked: false
+    access: "临时解锁；E 返回住宿区男生区（原门进原门出）"
   - id: supervisor.female
     door: south
     type: single
     width: 1.0
     height: 2.2
-    locked: true
-    access: "学生平板（暂未接入，仅保留检测机）"
+    position_x: -4.4
+    locked: false
+    access: "临时解锁；E 返回住宿区女生区（原门进原门出）"
 
 cameraModes:
   fixed:
@@ -66,35 +64,29 @@ cameraModes:
       roll: true
     collision: true
     substep: 0.075
-    dynamicDoors:
-      - door.main
+    dynamicDoors: []
 
 interactables:
-  - id: door.main
-    label: 大门
-    type: double-door
-    behavior: "开 / 合，双扇联动，动态碰撞"
-    openAngle: 100
   - id: door.supervisor.male
     label: 男生宿管处
-    type: locked-door
-    behavior: "锁定提示，不切场"
-    message: "男生宿管处 · 需刷学生平板"
+    type: portal-door
+    position_x: -4.4
+    behavior: "临时解锁；E 返回住宿区男生区（原门进原门出）"
   - id: door.supervisor.female
     label: 女生宿管处
-    type: locked-door
-    behavior: "锁定提示，不切场"
-    message: "女生宿管处 · 需刷学生平板"
+    type: portal-door
+    position_x: -4.4
+    behavior: "临时解锁；E 返回住宿区女生区（原门进原门出）"
   - id: reader.male
     label: 男生宿管检测器
     type: card-reader
-    behavior: "红灯闪烁 + 提示，平板暂不接入"
-    message: "检测器 · 请刷学生平板（平板尚未接入）"
+    position_x: -3.55
+    behavior: "临时解锁；E 返回住宿区男生区；平板暂不接入"
   - id: reader.female
     label: 女生宿管检测器
     type: card-reader
-    behavior: "红灯闪烁 + 提示，平板暂不接入"
-    message: "检测器 · 请刷学生平板（平板尚未接入）"
+    position_x: -3.55
+    behavior: "临时解锁；E 返回住宿区女生区；平板暂不接入"
 
 clock:
   position: [15.85, 2.55, 0]
@@ -112,7 +104,6 @@ assets:
     - mat.brass
     - mat.linen
     - mat.sofa
-    - kit.door.double
     - kit.trim.baseboard
     - kit.trim.crown
   new:
@@ -161,11 +152,6 @@ lighting:
       castShadow: false
       color: "#ffbf76"
       intensity: 5.8
-    - id: landing
-      type: point
-      castShadow: false
-      color: "#ffc07c"
-      intensity: 3.3
   ambient:
     hemisphere: 0.56
     ambient: 0.2
@@ -177,26 +163,26 @@ lighting:
 budget:
   moving:
     triangles: 235000
-    drawCalls: 84
-    textures: 23
-  staticBatches: 37
+    drawCalls: 79
+    textures: 35
+  staticBatches: 38
   shadow: "1 × 2048²，只烘焙一次"
   measured:
     resolution: 1600x900
-    fps: "58–60（可见 Edge，硬件渲染）"
-    drawCalls: "51–84（随视角）"
-    triangles: "164k–236k"
+    fps: "59–60（可见 Edge，硬件渲染）"
+    drawCalls: "25–79"
+    triangles: "160k–232k"
 
 validation:
   moving:
     - "8 方向行走均留在墙内"
     - "圆桌圆形碰撞，桌前停在 x=-2.8"
-    - "关闭大门 x=-15.65 阻挡；开门后可进入楼梯厅 x=-17.99"
+    - "西墙封实：x=-15.55 阻挡；原 door.main 与 landing 已删除"
     - "椅子 / 沙发 / 条案独立碰撞"
     - "键盘输入链路实测位移 3.91 m"
   interaction:
-    - "大门开合、动态碰撞同步"
-    - "宿管门与检测机均返回锁定提示"
+    - "主入口由住宿区走廊休息室门进入，休息室侧不再建主门"
+    - "宿管门与检测机移至 x=-4.4 / x=-3.55，临时解锁，E 返回住宿区对应宿管门前"
     - "挂钟 setClock 后继续走秒"
   console: "0 error / 0 404"
   screenshots: "preview/*.jpg（14 张）"

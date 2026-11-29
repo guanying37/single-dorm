@@ -34,7 +34,7 @@ await call('Page.enable');
 await call('Network.setCacheDisabled', { cacheDisabled: true });
 await call('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
 await call('Page.bringToFront');
-await call('Page.navigate', { url: `http://127.0.0.1:8123/?scene=storage&v=${Date.now()}` });
+await call('Page.navigate', { url: `http://127.0.0.1:8123/?v=${Date.now()}#storage` });
 for (let i = 0; i < 60; i += 1) {
   await sleep(500);
   if (await evaluate('Boolean(window.__PREVIEW_READY__)').catch(() => false)) break;

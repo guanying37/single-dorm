@@ -58,7 +58,7 @@ await call('Emulation.setFocusEmulationEnabled', { enabled: true });
 await call('Emulation.setDeviceMetricsOverride', { width: 1600, height: 900, deviceScaleFactor: 1, mobile: false });
 await call('Page.bringToFront');
 events = [];
-await call('Page.navigate', { url: `http://127.0.0.1:8123/?scene=storage&v=${Date.now()}` });
+await call('Page.navigate', { url: `http://127.0.0.1:8123/?v=${Date.now()}#storage` });
 for (let attempt = 0; attempt < 60; attempt += 1) {
   await sleep(600);
   const ok = await evaluate('Boolean(window.__PREVIEW_READY__)').catch(() => false);
@@ -68,9 +68,18 @@ const ready = await evaluate(
   '({ ready: Boolean(window.__PREVIEW_READY__), storage: Boolean(window.__STORAGE_READY__), scene: window.__PREVIEW__?.getScene?.() })',
 );
 console.log('READY', ready);
-if (!ready.ready || !ready.storage) process.exit(3);
+if (!ready.ready) process.exit(3);
 if (ready.scene !== 'storage') await evaluate("window.__PREVIEW__.setScene('storage')");
-await sleep(800);
+let storageReady = ready.storage;
+for (let attempt = 0; attempt < 20 && !storageReady; attempt += 1) {
+  await sleep(400);
+  storageReady = await evaluate("window.__PREVIEW__?.getScene?.() === 'storage' && Boolean(window.__STORAGE_READY__)");
+}
+if (!storageReady) {
+  console.log('STORAGE NOT RESIDENT', await evaluate("window.__PREVIEW__?.getScene?.()"));
+  process.exit(3);
+}
+await sleep(500);
 
 // Real key events must feed the storage controller and not the others.
 await key('keyDown', 'w', 'KeyW', 87);

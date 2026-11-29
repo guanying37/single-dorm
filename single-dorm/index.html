@@ -3,58 +3,127 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#17120f" />
-  <meta name="description" content="弹丸论破同人 3D 场景预览：单人宿舍、学生餐厅、餐厅后厨、冷库储藏室、杂物间与生活区二层休息厅，同一页面切换，纯静态 Three.js。" />
-  <title>场景预览 · 单人宿舍 / 学生餐厅 / 餐厅后厨 / 冷库储藏室 / 杂物间 / 二层休息厅</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23721f26'/%3E%3Cpath d='M16 6l8 10-8 10-8-10z' fill='none' stroke='%23f2ddb4' stroke-width='1.4'/%3E%3Cpath d='M16 10v12M10 16h12' stroke='%23f2ddb4' stroke-opacity='.45' stroke-width='1'/%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0B0A0C" />
+  <meta name="description" content="弹丸论破同人 3D 场景预览：单人宿舍、学生餐厅、餐厅后厨、冷库储藏室、杂物间、垃圾处理场、阅览室、二层休息厅、医务室与住宿区 2F，同一页面切换，纯静态 Three.js。" />
+  <title>希望之峰学园 · 课外调查终端</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230B0A0C'/%3E%3Cpath d='M16 4l10 12-10 12L6 16z' fill='%23F3EFE6'/%3E%3Cpath d='M16 4l10 12H16z' fill='%230B0A0C'/%3E%3Ccircle cx='20.5' cy='15' r='1.6' fill='%23FF3D8B'/%3E%3C/svg%3E" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
   <main id="app">
-    <canvas id="stage" tabindex="0" aria-label="可切换的单人宿舍、学生餐厅、餐厅后厨、冷库储藏室、杂物间与生活区二层休息厅三维场景"></canvas>
+    <canvas id="stage" tabindex="0" aria-label="可切换的单人宿舍、学生餐厅、餐厅后厨、冷库储藏室、杂物间、垃圾处理场、阅览室、二层休息厅、医务室与住宿区 2F 三维场景"></canvas>
 
     <div class="ui-layer">
-      <div class="top-bar chrome">
-        <div class="identity">
-          <div class="crest-mark" aria-hidden="true"></div>
-          <div class="identity-body">
-            <span class="eyebrow" id="sceneEyebrow">Hope's Peak · Dormitory</span>
+      <header class="top-bar chrome">
+        <section class="scene-file" aria-label="当前场景档案">
+          <div class="scene-file-index" aria-hidden="true">
+            <span class="file-word">FILE</span>
+            <strong id="sceneFileNumber">01</strong>
+          </div>
+          <div class="scene-file-body">
+            <p class="scene-file-top">HOPE'S PEAK ACADEMY <span class="sf-slash">/</span> 课外调查记录</p>
             <h1 id="sceneTitle">单人宿舍</h1>
-            <div class="status-row">
+            <p class="scene-file-en" id="sceneEyebrow">DORMITORY</p>
+            <div class="scene-file-status">
               <span class="fps-dot" id="fpsDot" aria-hidden="true"></span>
               <span class="fps-readout"><span>FPS</span><strong id="fpsValue">--</strong></span>
-              <span class="rule" aria-hidden="true"></span>
-              <span class="fps-readout" id="qualityLabel" style="opacity:.62">实时</span>
+              <span class="status-divider status-optional" aria-hidden="true"></span>
+              <span class="fps-readout status-quality" id="qualityLabel">实时</span>
+              <span class="status-divider" aria-hidden="true"></span>
+              <span class="fps-readout status-tablet" id="tabletStatus" title="学生平板门禁状态">平板 · 已解锁</span>
             </div>
           </div>
-        </div>
+        </section>
 
-        <div class="scene-switch chrome" role="tablist" aria-label="场景切换">
-          <button class="scene-tab is-active" type="button" role="tab" aria-selected="true" data-scene="dorm">单人宿舍</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="dining">学生餐厅</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="kitchen">餐厅后厨</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="coldstore">冷库储藏室</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="storage">杂物间</button>
-          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="lounge">二层休息厅</button>
-        </div>
+        <nav class="scene-switch chrome" role="tablist" aria-label="场景切换">
+          <button class="scene-tab is-active" type="button" role="tab" aria-selected="true" data-scene="dorm">
+            <span class="tab-top"><span class="tab-no">01</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">单人宿舍</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="dining">
+            <span class="tab-top"><span class="tab-no">02</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">学生餐厅</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="kitchen">
+            <span class="tab-top"><span class="tab-no">03</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">餐厅后厨</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="coldstore">
+            <span class="tab-top"><span class="tab-no">04</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">冷库储藏室</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="storage">
+            <span class="tab-top"><span class="tab-no">05</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">杂物间</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="garbage">
+            <span class="tab-top"><span class="tab-no">06</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">垃圾处理场</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="readingroom">
+            <span class="tab-top"><span class="tab-no">07</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">阅览室</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="lounge">
+            <span class="tab-top"><span class="tab-no">08</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">二层休息厅</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="infirmary">
+            <span class="tab-top"><span class="tab-no">09</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">医务室</span>
+          </button>
+          <button class="scene-tab" type="button" role="tab" aria-selected="false" data-scene="residence">
+            <span class="tab-top"><span class="tab-no">10</span><span class="tab-selected" aria-hidden="true">SELECTED</span></span>
+            <span class="tab-name">住宿区 2F</span>
+          </button>
+        </nav>
 
         <div class="top-actions">
-          <button class="fullscreen-button" id="fullscreenButton" type="button" title="进入全屏预览（可用 F11）">
-            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
-              <path d="M3.5 7V3.5H7M13 3.5h3.5V7M16.5 13v3.5H13M7 16.5H3.5V13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-            <span>全屏预览</span>
-            <span class="key">F11</span>
-          </button>
+          <div class="net-status" aria-hidden="true">
+            <span class="rec-dot"></span>
+            <span>ACADEMY NETWORK</span>
+          </div>
+          <div class="system-buttons">
+            <button class="sys-button" id="helpButton" type="button" title="操作手册（H）" aria-label="打开操作手册">
+              <span class="sys-symbol">?</span>
+              <span class="sys-key">H</span>
+            </button>
+            <button class="sys-button" id="coordButton" type="button" title="显示/隐藏实时坐标（F1）" aria-label="显示或隐藏实时坐标">
+              <span class="sys-symbol">⌖</span>
+              <span class="sys-key">F1</span>
+            </button>
+            <button class="sys-button" id="fullscreenButton" type="button" title="进入全屏预览（可用 F11）" aria-label="全屏预览">
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                <path d="M3.5 7V3.5H7M13 3.5h3.5V7M16.5 13v3.5H13M7 16.5H3.5V13" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span class="sys-key">F11</span>
+            </button>
+          </div>
         </div>
+      </header>
+
+      <div id="crosshair" aria-hidden="true">
+        <span class="v3-cursor-ring"></span>
+        <span class="v3-cursor-bubble">
+          <svg viewBox="0 0 64 56" focusable="false">
+            <path class="v3-bubble-fill" d="M15 6H49C54 6 58 10 58 15V35C58 40 54 44 49 44H31L21 52L23 44H15C10 44 6 40 6 35V15C6 10 10 6 15 6Z"/>
+            <path class="v3-bubble-line" d="M15 6H49C54 6 58 10 58 15V35C58 40 54 44 49 44H31L21 52L23 44H15C10 44 6 40 6 35V15C6 10 10 6 15 6Z"/>
+            <circle class="v3-lens" cx="28" cy="23" r="8.5"/>
+            <path class="v3-lens-handle" d="M34.5 29.5L41 36"/>
+            <path class="v3-spark" d="M46 13L47.5 16L50.5 17.5L47.5 19L46 22L44.5 19L41.5 17.5L44.5 16Z"/>
+          </svg>
+        </span>
       </div>
 
-      <div id="crosshair" aria-hidden="true"></div>
-
       <div class="interaction-badge" id="interactionBadge" role="status">
-        <kbd>E</kbd>
-        <span id="interactionText">互动</span>
-        <span class="hint-mouse" id="interactionMouseHint">单击</span>
+        <div class="interaction-inner">
+          <kbd>E</kbd>
+          <span id="interactionText">互动</span>
+          <span class="interaction-side">
+            <span class="interaction-label">INTERACT</span>
+            <span class="hint-mouse" id="interactionMouseHint">单击</span>
+          </span>
+        </div>
       </div>
 
       <div class="toast" id="toast" role="status"></div>
@@ -64,68 +133,268 @@
       </div>
 
       <div class="bottom-bar chrome">
-        <div class="control-strip" id="dormControls" aria-label="宿舍操作说明">
-          <div class="control-item"><span class="keycap">LMB</span><span>拖拽环顾</span></div>
-          <div class="control-item"><span class="keycap">E</span><span>开关家具</span></div>
-          <div class="control-item"><span class="keycap">MMB</span><span>视野回正</span></div>
-          <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
-        </div>
-        <div class="control-strip is-hidden" id="diningControls" aria-label="餐厅操作说明">
-          <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
-          <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
-          <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
-          <div class="control-item"><span class="keycap">E</span><span>互动</span></div>
-          <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
-          <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
-        </div>
-        <div class="control-strip is-hidden" id="kitchenControls" aria-label="后厨操作说明">
-          <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
-          <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
-          <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
-          <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
-          <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
-        </div>
-        <div class="control-strip is-hidden" id="coldstoreControls" aria-label="冷库操作说明">
-          <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
-          <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
-          <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
-          <div class="control-item"><span class="keycap">E</span><span>进出冷库</span></div>
-          <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
-          <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
-        </div>
-        <div class="control-strip is-hidden" id="storageControls" aria-label="杂物间操作说明">
-          <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
-          <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
-          <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
-          <div class="control-item"><span class="keycap">E</span><span>开关灯 / 工具箱</span></div>
-          <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
-          <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
-        </div>
-        <div class="control-strip is-hidden" id="loungeControls" aria-label="休息厅操作说明">
-          <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
-          <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
-          <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
-          <div class="control-item"><span class="keycap">E</span><span>开关门 / 刷卡</span></div>
-          <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
-          <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+        <span class="operation-tag" aria-hidden="true">OPERATION</span>
+        <div class="control-deck">
+          <div class="control-strip" id="dormControls" aria-label="宿舍操作说明">
+            <div class="control-item"><span class="keycap">LMB</span><span>拖拽环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>开关家具</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>视野回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="diningControls" aria-label="餐厅操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>互动</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="kitchenControls" aria-label="后厨操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="coldstoreControls" aria-label="冷库操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>进出冷库</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="storageControls" aria-label="杂物间操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>开关灯 / 工具箱</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="garbageControls" aria-label="垃圾处理场操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>开关灯 / 垃圾桶盖</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="readingroomControls" aria-label="阅览室操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>开关灯 / 人字梯</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="loungeControls" aria-label="休息厅操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>开关门 / 刷卡</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="infirmaryControls" aria-label="医务室操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>隔帘 / 柜门 / 抽屉 / 桶盖</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
+          <div class="control-strip is-hidden" id="residenceControls" aria-label="住宿区操作说明">
+            <div class="control-item"><span class="keycap">WASD</span><span>移动</span></div>
+            <div class="control-item"><span class="keycap">Shift</span><span>加速</span></div>
+            <div class="control-item"><span class="keycap">鼠标</span><span>环顾</span></div>
+            <div class="control-item"><span class="keycap">E</span><span>开门 / 刷卡</span></div>
+            <div class="control-item"><span class="keycap">MMB</span><span>回正</span></div>
+            <div class="control-item"><span class="keycap">F11</span><span>全屏</span></div>
+          </div>
         </div>
       </div>
     </div>
 
+    <section class="coord-hud chrome" id="coordHud" hidden aria-label="实时坐标调试面板">
+      <div class="coord-head">
+        <div class="coord-title">
+          <span>OBSERVATION LOG</span>
+          <b>实时坐标</b>
+        </div>
+        <button class="coord-close" id="coordClose" type="button" aria-label="关闭坐标面板">×</button>
+      </div>
+      <div class="coord-scene-row">
+        <span class="coord-label">SCENE</span>
+        <code id="coordScene">dorm</code>
+      </div>
+      <div class="coord-scene-row">
+        <span class="coord-label">POOL</span>
+        <code id="coordResident">1 / 2</code>
+      </div>
+      <div class="coord-scene-row">
+        <span class="coord-label">VRAM</span>
+        <code id="coordMemory">--</code>
+      </div>
+      <div class="coord-grid">
+        <div class="coord-cell"><span class="coord-label">X</span><code id="coordX">0.00</code></div>
+        <div class="coord-cell"><span class="coord-label">Y</span><code id="coordY">0.00</code></div>
+        <div class="coord-cell"><span class="coord-label">Z</span><code id="coordZ">0.00</code></div>
+        <div class="coord-cell"><span class="coord-label">YAW</span><code id="coordYaw">0.0°</code></div>
+        <div class="coord-cell"><span class="coord-label">PITCH</span><code id="coordPitch">0.0°</code></div>
+      </div>
+      <div class="coord-actions">
+        <button class="coord-copy" id="coordCopy" type="button">复制坐标</button>
+        <span class="coord-hint">Ctrl+C 复制 · F1 关闭</span>
+      </div>
+    </section>
+
+    <section class="manual-overlay" id="howto" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="manualTitle">
+      <button class="manual-close" id="howtoClose" type="button" aria-label="关闭操作手册">×</button>
+      <div class="manual-card" role="document">
+        <header class="manual-head">
+          <div class="manual-heading">
+            <p class="manual-kicker">HOPE'S PEAK ACADEMY / FIELD MANUAL</p>
+            <h2 id="manualTitle">操作手册</h2>
+            <p class="manual-sub">FIELD OPERATION MANUAL · 课外调查终端</p>
+          </div>
+          <span class="manual-stamp" aria-hidden="true">MANUAL</span>
+        </header>
+
+        <div class="manual-grid">
+          <article class="manual-block">
+            <div class="manual-block-head">
+              <span class="manual-no">01</span>
+              <h3>移动 <em>MOVE</em></h3>
+            </div>
+            <div class="manual-rows">
+              <div class="manual-row"><span class="manual-keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>行走 / 靠近现场</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>Shift</kbd></span><span>加速移动</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>LMB</kbd></span><span>拖动环顾 · 点击调查</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>MMB</kbd></span><span>视野回正</span></div>
+            </div>
+          </article>
+
+          <article class="manual-block">
+            <div class="manual-block-head">
+              <span class="manual-no">02</span>
+              <h3>调查 <em>INVESTIGATE</em></h3>
+            </div>
+            <div class="manual-rows">
+              <div class="manual-row"><span class="manual-keys"><kbd>E</kbd></span><span>调查 / 开关家具与门锁</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>RMB</kbd></span><span>冻结 / 解除视野</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>准星</kbd></span><span>锁定可调查目标</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>提示</kbd></span><span>「调查 · 对象」出现后按 E</span></div>
+            </div>
+          </article>
+
+          <article class="manual-block">
+            <div class="manual-block-head">
+              <span class="manual-no">03</span>
+              <h3>场景 <em>SCENE</em></h3>
+            </div>
+            <div class="manual-rows">
+              <div class="manual-row"><span class="manual-keys"><kbd>01—10</kbd></span><span>顶部证据袋标签切换现场</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>门</kbd></span><span>相邻房间：后厨 / 冷库 / 住宿区</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>黑屏</kbd></span><span>转场期间保持原地等待</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>H</kbd></span><span>打开 / 关闭本手册</span></div>
+            </div>
+          </article>
+
+          <article class="manual-block">
+            <div class="manual-block-head">
+              <span class="manual-no">04</span>
+              <h3>系统 <em>SYSTEM</em></h3>
+            </div>
+            <div class="manual-rows">
+              <div class="manual-row"><span class="manual-keys"><kbd>F1</kbd></span><span>观测终端 / 实时坐标</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>Ctrl</kbd><kbd>C</kbd></span><span>复制当前坐标</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>F11</kbd></span><span>进入 / 退出全屏</span></div>
+              <div class="manual-row"><span class="manual-keys"><kbd>ESC</kbd></span><span>关闭手册 / 退出全屏</span></div>
+            </div>
+          </article>
+        </div>
+
+        <footer class="manual-foot">
+          <span>H / ESC 关闭</span>
+          <span>手册打开时已暂停场景键盘输入</span>
+        </footer>
+      </div>
+    </section>
+
     <div class="scene-transition" id="sceneTransition" aria-hidden="true">
-      <div class="scene-transition-inner">
-        <span class="scene-transition-kicker">前往</span>
-        <strong id="sceneTransitionTitle">学生餐厅</strong>
-        <span class="scene-transition-rule" aria-hidden="true"></span>
+      <div class="transition-scan" aria-hidden="true"></div>
+      <div class="transition-paper">
+        <div class="transition-paper-inner">
+          <p class="transition-file">SCENE TRANSFER <span>HOPE'S PEAK ACADEMY</span></p>
+          <strong class="transition-number" id="sceneTransitionNumber">02</strong>
+          <div class="transition-names">
+            <strong id="sceneTransitionTitle">学生餐厅</strong>
+            <span class="transition-en" id="sceneTransitionEn">DINING HALL</span>
+          </div>
+          <div class="transition-foot">
+            <span class="transition-status">正在接入现场…</span>
+            <div class="transition-bars" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stair-choice is-hidden" id="stairChoice" role="dialog" aria-modal="true" aria-label="楼梯间黑屏切入">
+      <div class="stair-choice-card">
+        <p class="stair-choice-eyebrow">RESIDENCE 2F · STAIR / PROJECTION CUT</p>
+        <h2>黑屏切入</h2>
+        <p class="stair-choice-copy">楼梯间上方的黑屏已经接通投影。选择要进入的目的地。</p>
+        <div class="stair-choice-actions">
+          <button type="button" data-stair-target="auditorium">礼堂</button>
+          <button type="button" data-stair-target="floor1">1F</button>
+          <button type="button" class="is-quiet" data-stair-cancel>取消</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="stair-blackout is-hidden" id="stairBlackout" role="dialog" aria-modal="true" aria-label="黑屏切入">
+      <div class="stair-blackout-inner">
+        <p class="stair-blackout-eyebrow">PROJECTION CUT</p>
+        <p class="stair-blackout-title" id="stairBlackoutTitle">礼堂</p>
+        <p class="stair-blackout-sub" id="stairBlackoutSub">正在切入……</p>
+        <button type="button" id="stairBlackoutBack">返回走廊</button>
       </div>
     </div>
 
     <div id="loader">
+      <p class="loader-student">HOPE'S PEAK ACADEMY<span>電子學生手冊</span></p>
       <div class="loader-inner">
-        <div class="loader-mark" aria-hidden="true"></div>
-        <p class="loader-title">正在布置场景</p>
-        <p class="loader-subtitle">HOPE'S PEAK · PROCEDURAL SETS</p>
+        <div class="loader-mark" aria-hidden="true">
+          <svg viewBox="0 0 140 140" role="img" aria-label="半黑半白熊头徽记" focusable="false">
+            <defs>
+              <clipPath id="dr-bear-head">
+                <path d="M70 30C92 30 110 46 116 68C121 86 118 104 108 116C98 128 85 133 70 133C55 133 42 128 32 116C22 104 19 86 24 68C30 46 48 30 70 30Z"/>
+              </clipPath>
+            </defs>
+            <circle cx="32" cy="36" r="17" fill="var(--dr-paper)" stroke="var(--dr-pink)" stroke-width="3"/>
+            <circle cx="108" cy="36" r="17" fill="var(--dr-ink)" stroke="var(--dr-pink)" stroke-width="3"/>
+            <g clip-path="url(#dr-bear-head)">
+              <rect width="70" height="140" fill="var(--dr-paper)"/>
+              <rect x="70" width="70" height="140" fill="var(--dr-ink)"/>
+              <path d="M70 22L66 42L73 58L67 80L72 100L68 122" fill="none" stroke="var(--dr-pink)" stroke-width="2" opacity=".45"/>
+            </g>
+            <path d="M70 30C92 30 110 46 116 68C121 86 118 104 108 116C98 128 85 133 70 133C55 133 42 128 32 116C22 104 19 86 24 68C30 46 48 30 70 30Z" fill="none" stroke="var(--dr-pink)" stroke-width="3"/>
+            <circle cx="52" cy="72" r="5" fill="var(--dr-ink)"/>
+            <circle cx="88" cy="72" r="7" fill="var(--dr-pink)"/>
+            <circle cx="88" cy="72" r="2.5" fill="var(--dr-ink)"/>
+            <ellipse cx="70" cy="97" rx="20" ry="15" fill="none" stroke="var(--dr-pink)" stroke-width="1.4" opacity=".28"/>
+            <path d="M64 91H76L70 99Z" fill="var(--dr-pink)"/>
+            <path d="M70 99V105M70 105C64 111 58 108 56 104M70 105C76 111 82 108 84 104" fill="none" stroke="var(--dr-pink)" stroke-width="2.4" stroke-linecap="square"/>
+          </svg>
+        </div>
+        <p class="loader-kicker">HOPE'S PEAK ACADEMY / INVESTIGATION TERMINAL</p>
+        <p class="loader-title">正在布置现场</p>
+        <p class="loader-subtitle">BUILDING THE INVESTIGATION SET</p>
         <div class="loader-line" aria-hidden="true"></div>
+        <p class="loader-hint">PLEASE STAND BY · 课外调查记录接入中</p>
       </div>
     </div>
 

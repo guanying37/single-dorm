@@ -16,7 +16,7 @@ import {
 /* ------------------------------------------------------------------ *
  * Dining furniture.
  *
- * Ten tables, sixty bentwood chairs, sixty full covers, forty flowers
+ * Twelve tables, ninety-six bentwood chairs, ninety-six full covers, forty-eight flowers
  * and one service sideboard. Everything static is added to the global
  * batch; only the sideboard's two doors and three drawers stay separate
  * because they animate.
@@ -29,15 +29,15 @@ const CLOTH_TOP = 0.764;
 
 function createChairGeometry() {
   const parts = [];
-  const seat = new THREE.CylinderGeometry(0.225, 0.235, 0.035, 24, 1);
+  const seat = new THREE.CylinderGeometry(TABLE.seatRadius, TABLE.seatRadius + 0.01, 0.035, 24, 1);
   seat.translate(0, TABLE.seatHeight, 0);
   parts.push(seat);
 
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       parts.push(rodGeometry(
-        [sx * 0.155, TABLE.seatHeight - 0.01, sz * 0.155],
-        [sx * 0.205, 0, sz * 0.205],
+        [sx * 0.16, TABLE.seatHeight - 0.01, sz * 0.16],
+        [sx * 0.21, 0, sz * 0.21],
         0.017,
         8,
       ));
@@ -66,7 +66,7 @@ function createChairGeometry() {
     parts.push(rodGeometry([x, 0.46, -0.16], [x * 0.92, 0.86, -0.18], 0.011, 6));
   }
 
-  const ring = torusGeometry(0.215, 0.012, 5, 24);
+  const ring = torusGeometry(TABLE.seatRadius - 0.01, 0.012, 5, 24);
   ring.rotateX(Math.PI / 2);
   ring.translate(0, TABLE.seatHeight - 0.018, 0);
   parts.push(ring);
@@ -76,30 +76,30 @@ function createChairGeometry() {
 
 function createTableGeometry() {
   const parts = [];
-  const top = boxGeometry(1.78, 0.06, 0.96);
+  const top = boxGeometry(TABLE.width - 0.02, 0.06, TABLE.depth - 0.04);
   top.translate(0, TABLE_TOP - 0.03, 0);
   parts.push(top);
 
   for (const sz of [-1, 1]) {
-    const apron = boxGeometry(1.58, 0.1, 0.04);
-    apron.translate(0, TABLE_TOP - 0.11, sz * 0.44);
+    const apron = boxGeometry(TABLE.width - 0.22, 0.1, 0.04);
+    apron.translate(0, TABLE_TOP - 0.11, sz * (TABLE.depth / 2 - 0.06));
     parts.push(apron);
   }
   for (const sx of [-1, 1]) {
-    const apron = boxGeometry(0.04, 0.1, 0.78);
-    apron.translate(sx * 0.79, TABLE_TOP - 0.11, 0);
+    const apron = boxGeometry(0.04, 0.1, TABLE.depth - 0.22);
+    apron.translate(sx * (TABLE.width / 2 - 0.01), TABLE_TOP - 0.11, 0);
     parts.push(apron);
   }
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
       const leg = boxGeometry(0.07, 0.7, 0.07);
-      leg.translate(sx * 0.78, 0.35, sz * 0.39);
+      leg.translate(sx * (TABLE.width / 2 - 0.02), 0.35, sz * (TABLE.depth / 2 - 0.11));
       parts.push(leg);
     }
   }
   for (const sz of [-1, 1]) {
-    const rail = boxGeometry(1.5, 0.045, 0.045);
-    rail.translate(0, 0.18, sz * 0.39);
+    const rail = boxGeometry(TABLE.width - 0.3, 0.045, 0.045);
+    rail.translate(0, 0.18, sz * (TABLE.depth / 2 - 0.11));
     parts.push(rail);
   }
   return mergeGeometries(parts);
@@ -510,32 +510,39 @@ export function buildFurniture(builder, materials, root) {
     builder.add('oak', tableGeometry, tableMatrix, { cast: true, receive: true });
 
     // Cloth. The top floats 14 mm over the timber; the skirt hangs 32 cm.
-    builder.add('clothTop', boxGeometry(1.88, 0.016, 1.08), tableMatrix.clone().multiply(trs(0, CLOTH_TOP - 0.008, 0)), {
+    const clothW = TABLE.width + 0.08;
+    const clothD = TABLE.depth + 0.08;
+    builder.add('clothTop', boxGeometry(clothW, 0.016, clothD), tableMatrix.clone().multiply(trs(0, CLOTH_TOP - 0.008, 0)), {
       cast: true,
       receive: true,
-    });    for (const side of [-1, 1]) {
+    });
+    for (const side of [-1, 1]) {
       builder.add(
         'clothLong',
-        boxGeometry(1.88, TABLE.clothDrop, 0.008),
-        tableMatrix.clone().multiply(trs(0, CLOTH_TOP - TABLE.clothDrop / 2, side * 0.54)),
+        boxGeometry(clothW, TABLE.clothDrop, 0.008),
+        tableMatrix.clone().multiply(trs(0, CLOTH_TOP - TABLE.clothDrop / 2, side * clothD / 2)),
         { cast: true, receive: true },
       );
       builder.add(
         'clothShort',
-        boxGeometry(0.008, TABLE.clothDrop, 1.08),
-        tableMatrix.clone().multiply(trs(side * 0.94, CLOTH_TOP - TABLE.clothDrop / 2, 0)),
+        boxGeometry(0.008, TABLE.clothDrop, clothD),
+        tableMatrix.clone().multiply(trs(side * clothW / 2, CLOTH_TOP - TABLE.clothDrop / 2, 0)),
         { cast: true, receive: true },
       );
     }
 
-    // Six chairs.
+    // Eight chairs per table: three on each long side, one at each end.
+    const sideZ = TABLE.depth / 2 + 0.22;
+    const endX = TABLE.width / 2 + 0.22;
     const chairs = [
-      { x: -0.45, z: -0.95, ry: 0 },
-      { x: 0.45, z: -0.95, ry: 0 },
-      { x: -0.45, z: 0.95, ry: Math.PI },
-      { x: 0.45, z: 0.95, ry: Math.PI },
-      { x: -1.25, z: 0, ry: Math.PI / 2 },
-      { x: 1.25, z: 0, ry: -Math.PI / 2 },
+      { x: -0.7, z: -sideZ, ry: 0 },
+      { x: 0, z: -sideZ, ry: 0 },
+      { x: 0.7, z: -sideZ, ry: 0 },
+      { x: -0.7, z: sideZ, ry: Math.PI },
+      { x: 0, z: sideZ, ry: Math.PI },
+      { x: 0.7, z: sideZ, ry: Math.PI },
+      { x: -endX, z: 0, ry: Math.PI / 2 },
+      { x: endX, z: 0, ry: -Math.PI / 2 },
     ];
     for (const chair of chairs) {
       const matrix = tableMatrix.clone().multiply(trs(chair.x, 0, chair.z, chair.ry));
@@ -544,12 +551,14 @@ export function buildFurniture(builder, materials, root) {
 
     // Covers.
     const covers = [
-      { x: -0.45, z: -0.3, ry: 0 },
-      { x: 0.45, z: -0.3, ry: 0 },
-      { x: -0.45, z: 0.3, ry: Math.PI },
-      { x: 0.45, z: 0.3, ry: Math.PI },
-      { x: -0.7, z: 0, ry: Math.PI / 2 },
-      { x: 0.7, z: 0, ry: -Math.PI / 2 },
+      { x: -0.7, z: -0.38, ry: 0 },
+      { x: 0, z: -0.38, ry: 0 },
+      { x: 0.7, z: -0.38, ry: 0 },
+      { x: -0.7, z: 0.38, ry: Math.PI },
+      { x: 0, z: 0.38, ry: Math.PI },
+      { x: 0.7, z: 0.38, ry: Math.PI },
+      { x: -0.9, z: 0, ry: Math.PI / 2 },
+      { x: 0.9, z: 0, ry: -Math.PI / 2 },
     ];
     for (const setting of covers) {
       const matrix = tableMatrix.clone().multiply(trs(setting.x, CLOTH_TOP, setting.z, setting.ry));
@@ -563,7 +572,7 @@ export function buildFurniture(builder, materials, root) {
     // Table + individual chairs. The four diagonal corners of a table
     // setting have no chairs, so they stay walkable instead of being
     // swallowed by one oversized cluster box.
-    colliders.push({ x: table.x, z: table.z, hx: 0.95, hz: 0.55 });
+    colliders.push({ x: table.x, z: table.z, hx: TABLE.width / 2 + 0.02, hz: TABLE.depth / 2 + 0.02 });
     for (const chair of chairs) {
       colliders.push({
         x: table.x + chair.x,

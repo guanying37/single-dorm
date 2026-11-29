@@ -55,8 +55,13 @@ let fpsWindowStart = performance.now();
 let smoothFps = 60;
 let warmupUntil = performance.now() + 2600;
 let quality = 1;
+/* 首屏像素比，也是自适应降级后回升的目标值。 */
+let baseQuality = 1;
 let qualityReductions = 0;
 let qualityFloor = 0.68;
+/* 一帧几百毫秒的停顿（着色器编译、标签页切回来）不算帧率。 */
+let badFpsWindows = 0;
+let goodFpsWindows = 0;
 let statsSnapshot = { calls: 0, triangles: 0 };
 
 const HOME = {
@@ -526,7 +531,13 @@ function onBeforeUnload() {
   if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
 }
 
-function updateFps(now) {
+function updateFps(now, frameMs = 0) {
+  // 几百毫秒的停顿（着色器编译、标签页切回来）重启窗口，不计入读数。
+  if (frameMs > 250) {
+    fpsWindowStart = now;
+    fpsFrames = 0;
+    return;
+  }
   fpsFrames += 1;
   const elapsed = now - fpsWindowStart;
   if (elapsed < 500) return;
@@ -536,26 +547,32 @@ function updateFps(now) {
   fpsValue.textContent = String(display);
   fpsDot.classList.toggle('warn', display < 52 && display >= 33);
   fpsDot.classList.toggle('bad', display < 33);
-
-  // Temporary, invisible-to-the-user resolution scaling when a slow GPU
-  // is detected. The scene itself never loses any geometry or interaction.
-  if (!captureMode && now > warmupUntil && smoothFps < 44 && qualityReductions < 4) {
-    quality = Math.max(qualityFloor, quality - 0.14);
-    qualityReductions += 1;
-    warmupUntil = now + 2600;
-    qualityLabel.textContent = '自适应';
-    updateProjection();
-  } else if (!captureMode && now > warmupUntil && smoothFps >= 58 && qualityLabel.textContent === '自适应') {
-    qualityLabel.textContent = '实时';
-  }
-
   fpsFrames = 0;
   fpsWindowStart = now;
+  if (captureMode) return;
+
+  // 连续两个坏窗口才降像素比，连续六个好窗口再还回去。
+  badFpsWindows = smoothFps < 44 ? badFpsWindows + 1 : 0;
+  goodFpsWindows = smoothFps >= 57 ? goodFpsWindows + 1 : 0;
+  if (now > warmupUntil && badFpsWindows >= 2 && qualityReductions < 4 && quality > qualityFloor) {
+    quality = Math.max(qualityFloor, quality - 0.14);
+    qualityReductions += 1;
+    badFpsWindows = 0;
+    warmupUntil = now + 2600;
+    updateProjection();
+  } else if (quality < baseQuality - 0.001 && goodFpsWindows >= 6) {
+    quality = Math.min(baseQuality, quality + 0.14);
+    qualityReductions = Math.max(0, qualityReductions - 1);
+    goodFpsWindows = 0;
+    updateProjection();
+  }
+  qualityLabel.textContent = quality < baseQuality - 0.001 ? '自适应' : '实时';
 }
 
 function animate(now) {
   rafId = requestAnimationFrame(animate);
-  const dt = Math.min(0.05, Math.max(0, (now - lastFrameTime) / 1000));
+  const frameMs = Math.max(0, now - lastFrameTime);
+  const dt = Math.min(0.05, frameMs / 1000);
   lastFrameTime = now;
   elapsedTime += dt;
 
@@ -567,7 +584,7 @@ function animate(now) {
   if (hoverDirty) refreshHover();
 
   renderer.render(dorm.scene, camera);
-  updateFps(now);
+  updateFps(now, frameMs);
 
   if (!statsSnapshot.calls && elapsedTime > 0.25) {
     statsSnapshot = {
@@ -664,6 +681,7 @@ async function boot() {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
   quality = captureMode ? Math.min(1.25, initialResolution()) : initialResolution();
+  baseQuality = quality;
   renderer.setPixelRatio(quality);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
 

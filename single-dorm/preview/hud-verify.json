@@ -1,0 +1,1461 @@
+{
+  "url": "http://127.0.0.1:8123/?hudverify=1795943982418",
+  "screenshots": [
+    "preview\\hud-01-dorm-1600.png",
+    "preview\\hud-02-interaction-1600.png",
+    "preview\\hud-03-coord-1600.png",
+    "preview\\hud-04-manual-1600.png",
+    "preview\\hud-05-transition-1600.png",
+    "preview\\hud-06-dining-1600.png",
+    "preview\\hud-07-fullscreen-1600.png",
+    "preview\\hud-13-crosshair-target.png",
+    "preview\\hud-14-crosshair-frozen.png",
+    "preview\\hud-08-1366x768.png",
+    "preview\\hud-09-1280x720.png",
+    "preview\\hud-10-mobile-390x844.png",
+    "preview\\hud-11-mobile-manual.png",
+    "preview\\hud-12-loader-1600.png"
+  ],
+  "checks": {
+    "consoleErrorsAtBoot": [],
+    "scene:dorm": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "dorm",
+        "title": "单人宿舍",
+        "fileNumber": "01",
+        "eyebrow": "DORMITORY",
+        "activeTab": "dorm",
+        "activeTabLabel": "单人宿舍",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "dormControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "dorm",
+          "code": "01",
+          "title": "单人宿舍",
+          "en": "DORMITORY",
+          "strip": "dormControls"
+        }
+      }
+    },
+    "layout:1600": {
+      "mode": "wide",
+      "failures": [],
+      "layout": {
+        "viewport": {
+          "width": 1600,
+          "height": 900,
+          "dpr": 1
+        },
+        "card": {
+          "left": 36,
+          "top": 21.59375,
+          "right": 372,
+          "bottom": 167.390625,
+          "width": 336,
+          "height": 145.796875
+        },
+        "tabsBar": {
+          "left": 540.828125,
+          "top": 21.59375,
+          "right": 1251.15625,
+          "bottom": 75.59375,
+          "width": 710.328125,
+          "height": 54
+        },
+        "actions": {
+          "left": 1420,
+          "top": 21.59375,
+          "right": 1564,
+          "bottom": 79.59375,
+          "width": 144,
+          "height": 58
+        },
+        "bottomBar": {
+          "left": 599.1875,
+          "top": 808.390625,
+          "right": 1000.8125,
+          "bottom": 880.203125,
+          "width": 401.625,
+          "height": 71.8125
+        },
+        "status": {
+          "left": 109,
+          "top": 129.890625,
+          "right": 357,
+          "bottom": 156.390625,
+          "width": 248,
+          "height": 26.5,
+          "scrollWidth": 246,
+          "clientWidth": 246
+        },
+        "coordHud": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        "toast": {
+          "left": 754,
+          "top": 76.796875,
+          "right": 846,
+          "bottom": 108.796875,
+          "width": 92,
+          "height": 32
+        },
+        "crosshair": {
+          "left": 800,
+          "top": 450,
+          "right": 800,
+          "bottom": 450,
+          "width": 0,
+          "height": 0
+        },
+        "tabs": [
+          {
+            "scene": "dorm",
+            "active": true,
+            "rect": {
+              "left": 547.828125,
+              "top": 27.59375,
+              "right": 613.375,
+              "bottom": 69.59375,
+              "width": 65.546875,
+              "height": 42
+            }
+          },
+          {
+            "scene": "dining",
+            "active": false,
+            "rect": {
+              "left": 617.375,
+              "top": 27.59375,
+              "right": 682.921875,
+              "bottom": 69.59375,
+              "width": 65.546875,
+              "height": 42
+            }
+          },
+          {
+            "scene": "kitchen",
+            "active": false,
+            "rect": {
+              "left": 686.921875,
+              "top": 27.59375,
+              "right": 752.46875,
+              "bottom": 69.59375,
+              "width": 65.546875,
+              "height": 42
+            }
+          },
+          {
+            "scene": "coldstore",
+            "active": false,
+            "rect": {
+              "left": 756.46875,
+              "top": 27.59375,
+              "right": 833.40625,
+              "bottom": 69.59375,
+              "width": 76.9375,
+              "height": 42
+            }
+          },
+          {
+            "scene": "storage",
+            "active": false,
+            "rect": {
+              "left": 837.40625,
+              "top": 27.59375,
+              "right": 891.5625,
+              "bottom": 69.59375,
+              "width": 54.15625,
+              "height": 42
+            }
+          },
+          {
+            "scene": "garbage",
+            "active": false,
+            "rect": {
+              "left": 895.5625,
+              "top": 27.59375,
+              "right": 972.5,
+              "bottom": 69.59375,
+              "width": 76.9375,
+              "height": 42
+            }
+          },
+          {
+            "scene": "readingroom",
+            "active": false,
+            "rect": {
+              "left": 976.5,
+              "top": 27.59375,
+              "right": 1030.65625,
+              "bottom": 69.59375,
+              "width": 54.15625,
+              "height": 42
+            }
+          },
+          {
+            "scene": "lounge",
+            "active": false,
+            "rect": {
+              "left": 1034.65625,
+              "top": 27.59375,
+              "right": 1111.59375,
+              "bottom": 69.59375,
+              "width": 76.9375,
+              "height": 42
+            }
+          },
+          {
+            "scene": "infirmary",
+            "active": false,
+            "rect": {
+              "left": 1115.59375,
+              "top": 27.59375,
+              "right": 1169.75,
+              "bottom": 69.59375,
+              "width": 54.15625,
+              "height": 42
+            }
+          },
+          {
+            "scene": "residence",
+            "active": false,
+            "rect": {
+              "left": 1173.75,
+              "top": 27.59375,
+              "right": 1244.15625,
+              "bottom": 69.59375,
+              "width": 70.40625,
+              "height": 42
+            }
+          }
+        ],
+        "tabRows": [
+          28
+        ],
+        "visibleStrip": "dormControls",
+        "bodyScroll": {
+          "width": 1600,
+          "height": 900
+        },
+        "docScroll": {
+          "width": 1600,
+          "height": 900
+        }
+      }
+    },
+    "interaction": {
+      "id": "wardrobe-door-left",
+      "x": 799.100872461408,
+      "y": 610.291479628064,
+      "d": 160.29400135901756,
+      "text": "打开衣橱 · 左门"
+    },
+    "coord": {
+      "hidden": false,
+      "visible": true,
+      "buttonActive": true,
+      "values": [
+        "0.02",
+        "1.85",
+        "0.92",
+        "349.1°",
+        "-3.2°"
+      ],
+      "text": "OBSERVATION LOG\n实时坐标\n×\nSCENE\ndorm\nPOOL\n1 / 2\nVRAM\n15 贴图 · 1 阴影 · 74 几何\nX\n0.02\nY\n1.85\nZ\n0.92\nYAW\n349.1°\nPITCH\n-3.2°\n复制坐标\nCtrl+C 复制 · F1 关闭"
+    },
+    "coordCopy": {
+      "toast": "坐标已复制"
+    },
+    "manual": {
+      "hidden": false,
+      "ariaHidden": "false",
+      "bodyClass": true,
+      "uiLayerInert": true,
+      "focus": "howtoClose",
+      "closeVisible": true,
+      "blocks": [
+        "01 移动",
+        "02 调查",
+        "03 场景",
+        "04 系统"
+      ]
+    },
+    "manualKeyboard": {
+      "closedByH": true,
+      "reopenedByH": true,
+      "closedByEsc": true
+    },
+    "transition": {
+      "active": true,
+      "number": "02",
+      "title": "学生餐厅",
+      "en": "DINING HALL"
+    },
+    "scene:dining": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "dining",
+        "title": "学生餐厅",
+        "fileNumber": "02",
+        "eyebrow": "DINING HALL",
+        "activeTab": "dining",
+        "activeTabLabel": "学生餐厅",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "diningControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "dining",
+          "code": "02",
+          "title": "学生餐厅",
+          "en": "DINING HALL",
+          "strip": "diningControls"
+        }
+      }
+    },
+    "manualInputPause": {
+      "before": {
+        "x": 3.5,
+        "z": 7.4,
+        "y": 1.8,
+        "yaw": 0.17453292519943295,
+        "pitch": -0.06981317007977318,
+        "frozen": false
+      },
+      "whilePaused": {
+        "x": 3.5,
+        "z": 7.4,
+        "y": 1.8,
+        "yaw": 0.17453292519943295,
+        "pitch": -0.06981317007977318,
+        "frozen": true
+      },
+      "delta": 0
+    },
+    "scene:kitchen": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "kitchen",
+        "title": "餐厅后厨",
+        "fileNumber": "03",
+        "eyebrow": "KITCHEN",
+        "activeTab": "kitchen",
+        "activeTabLabel": "餐厅后厨",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "kitchenControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "kitchen",
+          "code": "03",
+          "title": "餐厅后厨",
+          "en": "KITCHEN",
+          "strip": "kitchenControls"
+        }
+      }
+    },
+    "scene:coldstore": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "coldstore",
+        "title": "冷库储藏室",
+        "fileNumber": "04",
+        "eyebrow": "COLD STORAGE",
+        "activeTab": "coldstore",
+        "activeTabLabel": "冷库储藏室",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "coldstoreControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "coldstore",
+          "code": "04",
+          "title": "冷库储藏室",
+          "en": "COLD STORAGE",
+          "strip": "coldstoreControls"
+        }
+      }
+    },
+    "scene:storage": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "storage",
+        "title": "杂物间",
+        "fileNumber": "05",
+        "eyebrow": "STORAGE",
+        "activeTab": "storage",
+        "activeTabLabel": "杂物间",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "storageControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "storage",
+          "code": "05",
+          "title": "杂物间",
+          "en": "STORAGE",
+          "strip": "storageControls"
+        }
+      }
+    },
+    "scene:garbage": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "garbage",
+        "title": "垃圾处理场",
+        "fileNumber": "06",
+        "eyebrow": "REFUSE YARD",
+        "activeTab": "garbage",
+        "activeTabLabel": "垃圾处理场",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "garbageControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "garbage",
+          "code": "06",
+          "title": "垃圾处理场",
+          "en": "REFUSE YARD",
+          "strip": "garbageControls"
+        }
+      }
+    },
+    "scene:readingroom": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "readingroom",
+        "title": "阅览室",
+        "fileNumber": "07",
+        "eyebrow": "READING ROOM",
+        "activeTab": "readingroom",
+        "activeTabLabel": "阅览室",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "readingroomControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "readingroom",
+          "code": "07",
+          "title": "阅览室",
+          "en": "READING ROOM",
+          "strip": "readingroomControls"
+        }
+      }
+    },
+    "scene:lounge": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "lounge",
+        "title": "二层休息厅",
+        "fileNumber": "08",
+        "eyebrow": "LOUNGE 2F",
+        "activeTab": "lounge",
+        "activeTabLabel": "二层休息厅",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "loungeControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "lounge",
+          "code": "08",
+          "title": "二层休息厅",
+          "en": "LOUNGE 2F",
+          "strip": "loungeControls"
+        }
+      }
+    },
+    "scene:infirmary": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "infirmary",
+        "title": "医务室",
+        "fileNumber": "09",
+        "eyebrow": "INFIRMARY",
+        "activeTab": "infirmary",
+        "activeTabLabel": "医务室",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "infirmaryControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "infirmary",
+          "code": "09",
+          "title": "医务室",
+          "en": "INFIRMARY",
+          "strip": "infirmaryControls"
+        }
+      }
+    },
+    "scene:residence": {
+      "failures": [],
+      "snapshot": {
+        "previewScene": "residence",
+        "title": "住宿区 2F",
+        "fileNumber": "10",
+        "eyebrow": "RESIDENCE 2F",
+        "activeTab": "residence",
+        "activeTabLabel": "住宿区 2F",
+        "selectedStampVisible": true,
+        "visibleStrips": [
+          "residenceControls"
+        ],
+        "transitionActive": false,
+        "titleTarget": {
+          "id": "residence",
+          "code": "10",
+          "title": "住宿区 2F",
+          "en": "RESIDENCE 2F",
+          "strip": "residenceControls"
+        }
+      }
+    },
+    "fullscreen": {
+      "fullscreenElement": "HTML",
+      "bodyClass": true,
+      "topBar": {
+        "visibility": "hidden",
+        "opacity": "0",
+        "display": "grid"
+      },
+      "bottomBar": {
+        "visibility": "hidden",
+        "opacity": "0",
+        "display": "flex"
+      },
+      "coordHud": {
+        "visibility": "hidden",
+        "opacity": "0",
+        "display": "none"
+      },
+      "crosshair": {
+        "visibility": "visible",
+        "opacity": "1",
+        "display": "block"
+      },
+      "interaction": {
+        "visibility": "hidden",
+        "opacity": "0",
+        "display": "flex"
+      },
+      "toast": {
+        "visibility": "visible",
+        "opacity": "1",
+        "display": "flex"
+      },
+      "manualHidden": true
+    },
+    "crosshairTarget": {
+      "fullscreen": true,
+      "hasTarget": true,
+      "color": "rgb(72, 224, 255)",
+      "transform": "none",
+      "interaction": true
+    },
+    "crosshairFrozen": {
+      "bodyClass": true,
+      "ringBorderStyle": "dashed",
+      "ringShadow": "rgba(40, 160, 255, 0.22) 0px 0px 0px 4px, rgba(72, 224, 255, 0.9) 0px 0px 24px 0px, rgba(150, 245, 255, 0.4) 0px 0px 20px 0px inset",
+      "color": "rgb(72, 224, 255)"
+    },
+    "reducedMotion": {
+      "recPulse": "none",
+      "loaderBar": "none",
+      "badgeTransition": "1e-06s",
+      "sysTransition": "1e-06s"
+    },
+    "tabHover": {
+      "color": "rgb(255, 255, 255)",
+      "boxShadow": "rgb(72, 224, 255) 3px 0px 0px 0px inset",
+      "background": "rgba(13, 48, 74, 0.82)"
+    },
+    "layout:1366": {
+      "mode": "wide",
+      "failures": [],
+      "layout": {
+        "viewport": {
+          "width": 1366,
+          "height": 768,
+          "dpr": 1
+        },
+        "card": {
+          "left": 32.78125,
+          "top": 18.421875,
+          "right": 319.640625,
+          "bottom": 154.421875,
+          "width": 286.859375,
+          "height": 136
+        },
+        "tabsBar": {
+          "left": 432.71875,
+          "top": 18.421875,
+          "right": 1082.140625,
+          "bottom": 70.421875,
+          "width": 649.421875,
+          "height": 52
+        },
+        "actions": {
+          "left": 1195.21875,
+          "top": 18.421875,
+          "right": 1333.21875,
+          "bottom": 74.421875,
+          "width": 138,
+          "height": 56
+        },
+        "bottomBar": {
+          "left": 493.8515625,
+          "top": 679.296875,
+          "right": 872.1484375,
+          "bottom": 751.109375,
+          "width": 378.296875,
+          "height": 71.8125
+        },
+        "status": {
+          "left": 93.78125,
+          "top": 118.921875,
+          "right": 306.640625,
+          "bottom": 145.421875,
+          "width": 212.859375,
+          "height": 26.5,
+          "scrollWidth": 211,
+          "clientWidth": 211
+        },
+        "coordHud": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        "toast": {
+          "left": 612.1796875,
+          "top": 70,
+          "right": 753.8203125,
+          "bottom": 102,
+          "width": 141.640625,
+          "height": 32
+        },
+        "crosshair": {
+          "left": 650,
+          "top": 45,
+          "right": 650,
+          "bottom": 45,
+          "width": 0,
+          "height": 0
+        },
+        "tabs": [
+          {
+            "scene": "dorm",
+            "active": true,
+            "rect": {
+              "left": 439.71875,
+              "top": 24.421875,
+              "right": 499.203125,
+              "bottom": 64.421875,
+              "width": 59.484375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "dining",
+            "active": false,
+            "rect": {
+              "left": 503.203125,
+              "top": 24.421875,
+              "right": 562.6875,
+              "bottom": 64.421875,
+              "width": 59.484375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "kitchen",
+            "active": false,
+            "rect": {
+              "left": 566.6875,
+              "top": 24.421875,
+              "right": 626.171875,
+              "bottom": 64.421875,
+              "width": 59.484375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "coldstore",
+            "active": false,
+            "rect": {
+              "left": 630.171875,
+              "top": 24.421875,
+              "right": 700.515625,
+              "bottom": 64.421875,
+              "width": 70.34375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "storage",
+            "active": false,
+            "rect": {
+              "left": 704.515625,
+              "top": 24.421875,
+              "right": 753.125,
+              "bottom": 64.421875,
+              "width": 48.609375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "garbage",
+            "active": false,
+            "rect": {
+              "left": 757.125,
+              "top": 24.421875,
+              "right": 827.46875,
+              "bottom": 64.421875,
+              "width": 70.34375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "readingroom",
+            "active": false,
+            "rect": {
+              "left": 831.46875,
+              "top": 24.421875,
+              "right": 880.078125,
+              "bottom": 64.421875,
+              "width": 48.609375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "lounge",
+            "active": false,
+            "rect": {
+              "left": 884.078125,
+              "top": 24.421875,
+              "right": 954.421875,
+              "bottom": 64.421875,
+              "width": 70.34375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "infirmary",
+            "active": false,
+            "rect": {
+              "left": 958.421875,
+              "top": 24.421875,
+              "right": 1007.03125,
+              "bottom": 64.421875,
+              "width": 48.609375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "residence",
+            "active": false,
+            "rect": {
+              "left": 1011.03125,
+              "top": 24.421875,
+              "right": 1075.140625,
+              "bottom": 64.421875,
+              "width": 64.109375,
+              "height": 40
+            }
+          }
+        ],
+        "tabRows": [
+          24
+        ],
+        "visibleStrip": "dormControls",
+        "bodyScroll": {
+          "width": 1366,
+          "height": 768
+        },
+        "docScroll": {
+          "width": 1366,
+          "height": 768
+        }
+      }
+    },
+    "layout:1280": {
+      "mode": "wide",
+      "failures": [],
+      "layout": {
+        "viewport": {
+          "width": 1280,
+          "height": 720,
+          "dpr": 1
+        },
+        "card": {
+          "left": 30.71875,
+          "top": 17.265625,
+          "right": 299.515625,
+          "bottom": 145.265625,
+          "width": 268.796875,
+          "height": 128
+        },
+        "tabsBar": {
+          "left": 380.6875,
+          "top": 17.265625,
+          "right": 1030.109375,
+          "bottom": 69.265625,
+          "width": 649.421875,
+          "height": 52
+        },
+        "actions": {
+          "left": 1111.28125,
+          "top": 17.265625,
+          "right": 1249.28125,
+          "bottom": 73.265625,
+          "width": 138,
+          "height": 56
+        },
+        "bottomBar": {
+          "left": 450.8515625,
+          "top": 632.359375,
+          "right": 829.1484375,
+          "bottom": 704.171875,
+          "width": 378.296875,
+          "height": 71.8125
+        },
+        "status": {
+          "left": 91.71875,
+          "top": 109.765625,
+          "right": 286.515625,
+          "bottom": 136.265625,
+          "width": 194.796875,
+          "height": 26.5,
+          "scrollWidth": 193,
+          "clientWidth": 193
+        },
+        "coordHud": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        "toast": {
+          "left": 569.1796875,
+          "top": 70,
+          "right": 710.8203125,
+          "bottom": 102,
+          "width": 141.640625,
+          "height": 32
+        },
+        "crosshair": {
+          "left": 650,
+          "top": 45,
+          "right": 650,
+          "bottom": 45,
+          "width": 0,
+          "height": 0
+        },
+        "tabs": [
+          {
+            "scene": "dorm",
+            "active": true,
+            "rect": {
+              "left": 387.6875,
+              "top": 23.265625,
+              "right": 447.171875,
+              "bottom": 63.265625,
+              "width": 59.484375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "dining",
+            "active": false,
+            "rect": {
+              "left": 451.171875,
+              "top": 23.265625,
+              "right": 510.65625,
+              "bottom": 63.265625,
+              "width": 59.484375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "kitchen",
+            "active": false,
+            "rect": {
+              "left": 514.65625,
+              "top": 23.265625,
+              "right": 574.140625,
+              "bottom": 63.265625,
+              "width": 59.484375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "coldstore",
+            "active": false,
+            "rect": {
+              "left": 578.140625,
+              "top": 23.265625,
+              "right": 648.484375,
+              "bottom": 63.265625,
+              "width": 70.34375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "storage",
+            "active": false,
+            "rect": {
+              "left": 652.484375,
+              "top": 23.265625,
+              "right": 701.09375,
+              "bottom": 63.265625,
+              "width": 48.609375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "garbage",
+            "active": false,
+            "rect": {
+              "left": 705.09375,
+              "top": 23.265625,
+              "right": 775.4375,
+              "bottom": 63.265625,
+              "width": 70.34375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "readingroom",
+            "active": false,
+            "rect": {
+              "left": 779.4375,
+              "top": 23.265625,
+              "right": 828.046875,
+              "bottom": 63.265625,
+              "width": 48.609375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "lounge",
+            "active": false,
+            "rect": {
+              "left": 832.046875,
+              "top": 23.265625,
+              "right": 902.390625,
+              "bottom": 63.265625,
+              "width": 70.34375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "infirmary",
+            "active": false,
+            "rect": {
+              "left": 906.390625,
+              "top": 23.265625,
+              "right": 955,
+              "bottom": 63.265625,
+              "width": 48.609375,
+              "height": 40
+            }
+          },
+          {
+            "scene": "residence",
+            "active": false,
+            "rect": {
+              "left": 959,
+              "top": 23.265625,
+              "right": 1023.109375,
+              "bottom": 63.265625,
+              "width": 64.109375,
+              "height": 40
+            }
+          }
+        ],
+        "tabRows": [
+          23
+        ],
+        "visibleStrip": "dormControls",
+        "bodyScroll": {
+          "width": 1280,
+          "height": 720
+        },
+        "docScroll": {
+          "width": 1280,
+          "height": 720
+        }
+      }
+    },
+    "layout:390": {
+      "mode": "stacked",
+      "failures": [],
+      "layout": {
+        "viewport": {
+          "width": 390,
+          "height": 844,
+          "dpr": 1
+        },
+        "card": {
+          "left": 12,
+          "top": 12,
+          "right": 378,
+          "bottom": 118,
+          "width": 366,
+          "height": 106
+        },
+        "tabsBar": {
+          "left": 12,
+          "top": 126,
+          "right": 378,
+          "bottom": 174,
+          "width": 366,
+          "height": 48
+        },
+        "actions": {
+          "left": 12,
+          "top": 182,
+          "right": 378,
+          "bottom": 218,
+          "width": 366,
+          "height": 36
+        },
+        "bottomBar": {
+          "left": 51.1328125,
+          "top": 791,
+          "right": 338.8671875,
+          "bottom": 834,
+          "width": 287.734375,
+          "height": 43
+        },
+        "status": {
+          "left": 63,
+          "top": 82.5,
+          "right": 367,
+          "bottom": 109,
+          "width": 304,
+          "height": 26.5,
+          "scrollWidth": 302,
+          "clientWidth": 302
+        },
+        "coordHud": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        "toast": {
+          "left": 128.484375,
+          "top": 226,
+          "right": 261.515625,
+          "bottom": 258,
+          "width": 133.03125,
+          "height": 32
+        },
+        "crosshair": {
+          "left": 650,
+          "top": 45,
+          "right": 650,
+          "bottom": 45,
+          "width": 0,
+          "height": 0
+        },
+        "tabs": [
+          {
+            "scene": "dorm",
+            "active": true,
+            "rect": {
+              "left": 17,
+              "top": 131,
+              "right": 74.40625,
+              "bottom": 169,
+              "width": 57.40625,
+              "height": 38
+            }
+          },
+          {
+            "scene": "dining",
+            "active": false,
+            "rect": {
+              "left": 78.40625,
+              "top": 131,
+              "right": 135.8125,
+              "bottom": 169,
+              "width": 57.40625,
+              "height": 38
+            }
+          },
+          {
+            "scene": "kitchen",
+            "active": false,
+            "rect": {
+              "left": 139.8125,
+              "top": 131,
+              "right": 197.21875,
+              "bottom": 169,
+              "width": 57.40625,
+              "height": 38
+            }
+          },
+          {
+            "scene": "coldstore",
+            "active": false,
+            "rect": {
+              "left": 201.21875,
+              "top": 131,
+              "right": 268.96875,
+              "bottom": 169,
+              "width": 67.75,
+              "height": 38
+            }
+          },
+          {
+            "scene": "storage",
+            "active": false,
+            "rect": {
+              "left": 272.96875,
+              "top": 131,
+              "right": 320.03125,
+              "bottom": 169,
+              "width": 47.0625,
+              "height": 38
+            }
+          },
+          {
+            "scene": "garbage",
+            "active": false,
+            "rect": {
+              "left": 324.03125,
+              "top": 131,
+              "right": 391.78125,
+              "bottom": 169,
+              "width": 67.75,
+              "height": 38
+            }
+          },
+          {
+            "scene": "readingroom",
+            "active": false,
+            "rect": {
+              "left": 395.78125,
+              "top": 131,
+              "right": 442.84375,
+              "bottom": 169,
+              "width": 47.0625,
+              "height": 38
+            }
+          },
+          {
+            "scene": "lounge",
+            "active": false,
+            "rect": {
+              "left": 446.84375,
+              "top": 131,
+              "right": 514.59375,
+              "bottom": 169,
+              "width": 67.75,
+              "height": 38
+            }
+          },
+          {
+            "scene": "infirmary",
+            "active": false,
+            "rect": {
+              "left": 518.59375,
+              "top": 131,
+              "right": 565.65625,
+              "bottom": 169,
+              "width": 47.0625,
+              "height": 38
+            }
+          },
+          {
+            "scene": "residence",
+            "active": false,
+            "rect": {
+              "left": 569.65625,
+              "top": 131,
+              "right": 631.46875,
+              "bottom": 169,
+              "width": 61.8125,
+              "height": 38
+            }
+          }
+        ],
+        "tabRows": [
+          131
+        ],
+        "visibleStrip": "dormControls",
+        "bodyScroll": {
+          "width": 721,
+          "height": 844
+        },
+        "docScroll": {
+          "width": 390,
+          "height": 844
+        }
+      }
+    },
+    "mobileManual": {
+      "hidden": false,
+      "rect": {
+        "left": 10,
+        "top": 10,
+        "right": 380,
+        "bottom": 834
+      },
+      "scrollWidth": 368,
+      "clientWidth": 368
+    },
+    "layout:1600-final": {
+      "mode": "wide",
+      "failures": [],
+      "layout": {
+        "viewport": {
+          "width": 1600,
+          "height": 900,
+          "dpr": 1
+        },
+        "card": {
+          "left": 36,
+          "top": 21.59375,
+          "right": 372,
+          "bottom": 167.390625,
+          "width": 336,
+          "height": 145.796875
+        },
+        "tabsBar": {
+          "left": 540.828125,
+          "top": 21.59375,
+          "right": 1251.15625,
+          "bottom": 75.59375,
+          "width": 710.328125,
+          "height": 54
+        },
+        "actions": {
+          "left": 1420,
+          "top": 21.59375,
+          "right": 1564,
+          "bottom": 79.59375,
+          "width": 144,
+          "height": 58
+        },
+        "bottomBar": {
+          "left": 599.1875,
+          "top": 808.390625,
+          "right": 1000.8125,
+          "bottom": 880.203125,
+          "width": 401.625,
+          "height": 71.8125
+        },
+        "status": {
+          "left": 109,
+          "top": 129.890625,
+          "right": 357,
+          "bottom": 156.390625,
+          "width": 248,
+          "height": 26.5,
+          "scrollWidth": 246,
+          "clientWidth": 246
+        },
+        "coordHud": {
+          "left": 0,
+          "top": 0,
+          "right": 0,
+          "bottom": 0,
+          "width": 0,
+          "height": 0
+        },
+        "toast": {
+          "left": 729.1796875,
+          "top": 76.796875,
+          "right": 870.8203125,
+          "bottom": 108.796875,
+          "width": 141.640625,
+          "height": 32
+        },
+        "crosshair": {
+          "left": 280,
+          "top": 200,
+          "right": 280,
+          "bottom": 200,
+          "width": 0,
+          "height": 0
+        },
+        "tabs": [
+          {
+            "scene": "dorm",
+            "active": true,
+            "rect": {
+              "left": 547.828125,
+              "top": 27.59375,
+              "right": 613.375,
+              "bottom": 69.59375,
+              "width": 65.546875,
+              "height": 42
+            }
+          },
+          {
+            "scene": "dining",
+            "active": false,
+            "rect": {
+              "left": 617.375,
+              "top": 27.59375,
+              "right": 682.921875,
+              "bottom": 69.59375,
+              "width": 65.546875,
+              "height": 42
+            }
+          },
+          {
+            "scene": "kitchen",
+            "active": false,
+            "rect": {
+              "left": 686.921875,
+              "top": 27.59375,
+              "right": 752.46875,
+              "bottom": 69.59375,
+              "width": 65.546875,
+              "height": 42
+            }
+          },
+          {
+            "scene": "coldstore",
+            "active": false,
+            "rect": {
+              "left": 756.46875,
+              "top": 27.59375,
+              "right": 833.40625,
+              "bottom": 69.59375,
+              "width": 76.9375,
+              "height": 42
+            }
+          },
+          {
+            "scene": "storage",
+            "active": false,
+            "rect": {
+              "left": 837.40625,
+              "top": 27.59375,
+              "right": 891.5625,
+              "bottom": 69.59375,
+              "width": 54.15625,
+              "height": 42
+            }
+          },
+          {
+            "scene": "garbage",
+            "active": false,
+            "rect": {
+              "left": 895.5625,
+              "top": 27.59375,
+              "right": 972.5,
+              "bottom": 69.59375,
+              "width": 76.9375,
+              "height": 42
+            }
+          },
+          {
+            "scene": "readingroom",
+            "active": false,
+            "rect": {
+              "left": 976.5,
+              "top": 27.59375,
+              "right": 1030.65625,
+              "bottom": 69.59375,
+              "width": 54.15625,
+              "height": 42
+            }
+          },
+          {
+            "scene": "lounge",
+            "active": false,
+            "rect": {
+              "left": 1034.65625,
+              "top": 27.59375,
+              "right": 1111.59375,
+              "bottom": 69.59375,
+              "width": 76.9375,
+              "height": 42
+            }
+          },
+          {
+            "scene": "infirmary",
+            "active": false,
+            "rect": {
+              "left": 1115.59375,
+              "top": 27.59375,
+              "right": 1169.75,
+              "bottom": 69.59375,
+              "width": 54.15625,
+              "height": 42
+            }
+          },
+          {
+            "scene": "residence",
+            "active": false,
+            "rect": {
+              "left": 1173.75,
+              "top": 27.59375,
+              "right": 1244.15625,
+              "bottom": 69.59375,
+              "width": 70.40625,
+              "height": 42
+            }
+          }
+        ],
+        "tabRows": [
+          28
+        ],
+        "visibleStrip": "dormControls",
+        "bodyScroll": {
+          "width": 1600,
+          "height": 900
+        },
+        "docScroll": {
+          "width": 1600,
+          "height": 900
+        }
+      }
+    },
+    "loader": {
+      "visible": true,
+      "title": "正在布置现场",
+      "subtitle": "BUILDING THE INVESTIGATION SET",
+      "mark": true,
+      "line": true
+    },
+    "fps": {
+      "frames": 179,
+      "fps": 60,
+      "p50": 16.7,
+      "p95": 16.8,
+      "maxMs": 17,
+      "dropped": 0
+    },
+    "finalScene": "dorm"
+  },
+  "errors": []
+}

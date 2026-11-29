@@ -1,0 +1,85 @@
+# 一张平面图的控制规格
+# 复制后改名为 sheet-a01.yaml / sheet-a02.yaml ...
+# 单位 m；坐标原点在建筑外轮廓西北角，x 向东，y 向南。
+
+sheet:
+  id: A-01
+  title: 生活区 1F 平面
+  subtitle: LIVING WING · LEVEL 1
+  scale: "1:150"
+  sheet: A2-landscape
+  north: up
+  source: "手绘草图 2 + 已建 3D 模型"
+
+envelope:
+  width: 56.4
+  depth: 30.4
+  wall_exterior: 0.30
+  wall_interior: 0.12
+  corridor: 2.40
+
+levels:
+  - { id: 1F, elevation: 0.000, clear: 4.20 }
+  - { id: 2F, elevation: 4.800, clear: 3.60 }
+
+rooms:
+  - id: A
+    name: 垃圾场
+    x: 0.30
+    y: 0.30
+    w: 5.40
+    d: 5.40
+    fill: yard
+    note: 西墙铁栏封死
+  - id: B
+    name: 冷藏库
+    x: 5.82
+    y: 0.30
+    w: 6.48
+    d: 5.40
+    fill: cold
+    note: 收货 / 暂存
+  - id: C
+    name: 后厨
+    x: 0.30
+    y: 8.10
+    w: 12.00
+    d: 22.00
+    fill: kitchen
+    model: "12.0 × 22.0 / 净高 3.25"
+  - id: D
+    name: 学生餐厅
+    x: 12.42
+    y: 8.10
+    w: 36.00
+    d: 22.00
+    fill: dining
+    model: "36.0 × 22.0 / 净高 4.20"
+
+doors:
+  - { wall: north, at: 44.0, width: 2.40, type: double, swing: inward }
+  - { wall: east-of-C, at: 9.8, width: 2.40, type: pass, note: "C↔D 传菜口" }
+
+windows:
+  - { wall: south, from: 16.0, width: 3.00 }
+  - { wall: south, from: 23.0, width: 3.00 }
+
+labels:
+  - { room: C, letter: C, name: 后厨, area: "264.0 ㎡", sub: "已建模型 12.0 × 22.0" }
+  - { room: D, letter: D, name: 学生餐厅, area: "792.0 ㎡", sub: "10 桌 60 座" }
+
+dimensions:
+  top: [56.40]
+  top_segments: [5.40, 6.48, 10.32, 15.48, 12.36, 5.16]
+  left: [30.40]
+  left_segments: [5.40, 2.40, 22.00]
+
+notes:
+  - "C 内另设 2.7 × 5.6 已建冷库。"
+  - "北门厅补 3.0 × 2.4 无障碍卫生间。"
+  - "外墙 300，内墙 120；尺寸为净尺寸。"
+
+outputs:
+  png: "preview/A-01_living-1f.png"
+  print_pdf: "preview/special-school-design-atlas-A2.pdf"
+  zoom: "4x redraw"

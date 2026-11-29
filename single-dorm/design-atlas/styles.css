@@ -530,14 +530,17 @@ main {
   touch-action: none;
 }
 .lightbox-stage.is-dragging { cursor: grabbing; }
-.lightbox-stage img {
+.lightbox-stage canvas {
   max-width: 100%;
   max-height: calc(100vh - 90px);
+  width: auto;
+  height: auto;
   display: block;
   transform-origin: center;
   user-select: none;
   box-shadow: 0 30px 100px rgba(0,0,0,.5);
   background: var(--paper);
+  image-rendering: auto;
 }
 
 .toast {

@@ -19,7 +19,7 @@
         "z": 0.7
       },
       "to": {
-        "x": -15.65,
+        "x": -15.55,
         "z": 0.7
       },
       "inside": true
@@ -55,8 +55,8 @@
         "z": 0.7
       },
       "to": {
-        "x": -4.4,
-        "z": 4.23
+        "x": -3.55,
+        "z": 4.7
       },
       "inside": true
     },
@@ -67,8 +67,8 @@
         "z": 0.7
       },
       "to": {
-        "x": -4.4,
-        "z": -4.23
+        "x": -3.55,
+        "z": -4.7
       },
       "inside": true
     },
@@ -105,51 +105,42 @@
       "stoppedBeforeTable": true
     },
     {
-      "test": "closed-door-blocks",
+      "test": "main-door-blocks",
       "to": {
-        "x": -15.65,
-        "z": 0.16
-      },
-      "blocked": true
-    },
-    {
-      "test": "door-open-enter-landing",
-      "before": {
-        "id": "door.main",
-        "label": "大门",
-        "open": false,
-        "locked": false,
-        "message": null,
-        "value": 0
-      },
-      "open": {
-        "open": true,
-        "value": 1
-      },
-      "to": {
-        "x": -17.99,
-        "z": 0
-      },
-      "inLanding": true
-    },
-    {
-      "test": "door-closed-again",
-      "to": {
-        "x": -15.65,
+        "x": -15.55,
         "z": 0
       },
       "blocked": true
     },
     {
-      "test": "supervisor-locked",
+      "test": "main-door-portal",
+      "mainDoor": {
+        "sceneId": "residence",
+        "entrance": "main",
+        "portal": true
+      },
+      "landingRemoved": true,
+      "ok": true
+    },
+    {
+      "test": "supervisor-portals",
       "supervisor": {
-        "locked": true,
-        "message": "男生宿管处 · 需刷学生平板"
+        "sceneId": "residence",
+        "entrance": "boys",
+        "portal": true
       },
       "reader": {
-        "locked": true,
-        "message": "检测器 · 请刷学生平板（平板尚未接入）"
-      }
+        "sceneId": "residence",
+        "entrance": "boys",
+        "portal": true
+      },
+      "femaleReader": {
+        "sceneId": "residence",
+        "entrance": "girls",
+        "portal": true
+      },
+      "boyDoor": true,
+      "girlDoor": true
     },
     {
       "test": "clock",
@@ -172,9 +163,9 @@
     }
   ],
   "stats": {
-    "calls": 51,
-    "triangles": 235020,
-    "textures": 14,
+    "calls": 77,
+    "triangles": 232082,
+    "textures": 13,
     "fps": 60
   },
   "errors": []
