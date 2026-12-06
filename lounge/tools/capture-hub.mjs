@@ -73,7 +73,7 @@ const views = [
   { name: 'entry', x: -14.6, z: 0, yaw: -90, pitch: 0 },
   { name: 'table', x: -5.4, z: 1.3, yaw: -80, pitch: -24 },
   { name: 'tabletop', x: -2.4, z: 1.2, yaw: -72, pitch: -34 },
-  { name: 'door-main', x: -9.6, z: 0.4, yaw: 90, pitch: 2 },
+  { name: 'door-main', x: -9.6, z: 0.4, yaw: 90, pitch: 0 },
   { name: 'reader', x: -3.0, z: -2.2, yaw: 18, pitch: 2 },
   { name: 'sofa', x: -3.2, z: 1.4, yaw: 168, pitch: -4 },
   { name: 'door-male', x: -4.4, z: 0.9, yaw: 0, pitch: 0 },
@@ -106,21 +106,11 @@ for (const view of views) {
   console.log(view.name, snapshot);
 }
 
-/* 大门全开 */
-await evaluate("(() => { window.__PREVIEW__.lounge.setInteractive('door.main', true); return true; })()");
-await setView({ x: -10.4, z: 0.35, yaw: 90, pitch: 2 });
-await sleep(700);
-let shot = await call('Page.captureScreenshot', { format: 'png', fromSurface: true });
-await fs.writeFile(new URL('door-open.png', outDir), Buffer.from(shot.data, 'base64'));
-await evaluate("(() => { window.__PREVIEW__.lounge.setInteractive('door.main', false); return true; })()");
-
-/* 宿管门改成住宿区门户后，不再有“刷卡闪灯”状态，检测机特写由主视图 reader 承担。 */
-
 /* 带 HUD 的同页切换图 */
 await evaluate("document.body.classList.remove('hud-hidden')");
 await setView({ x: -10.6, z: 0.7, yaw: -87.5, pitch: -1.2 });
 await sleep(900);
-shot = await call('Page.captureScreenshot', { format: 'png', fromSurface: true });
+const shot = await call('Page.captureScreenshot', { format: 'png', fromSurface: true });
 await fs.writeFile(new URL('hero-ui.png', outDir), Buffer.from(shot.data, 'base64'));
 
 console.log('STATS', JSON.stringify(stats, null, 2));

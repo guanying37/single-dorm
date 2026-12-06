@@ -81,7 +81,6 @@ export class LoungeScene {
     this.shadowDirty = true;
     this.elapsed = 0;
     this.scene.updateMatrixWorld(true);
-    this.updateDynamicColliders();
 
     if (this.renderer) this.renderer.shadowMap.needsUpdate = true;
 
@@ -165,13 +164,7 @@ export class LoungeScene {
       fanLights.push(light);
     }
 
-    // 门外楼梯厅暖光（保持原状）。
-    const landing = new THREE.PointLight(0xffc07c, 3.3, 6.2, 2);
-    landing.position.copy(this.room.landing.center);
-    landing.castShadow = false;
-    lights.add(landing);
-
-    this.lights = { hemisphere, ambient, key, chandelierSpots, fanLights, landing };
+    this.lights = { hemisphere, ambient, key, chandelierSpots, fanLights };
     this.scene.add(lights);
   }
 
@@ -192,11 +185,6 @@ export class LoungeScene {
       }
     }
 
-    const box = (x, z, hx, hz, rot = 0) => this.collision.addBox({ x, z, hx, hz, rot });
-    this.dynamic = {
-      left: box(-15.28, -0.7, 0.7, 0.03),
-      right: box(-15.28, 0.7, 0.7, 0.03),
-    };
   }
 
   _setupContactShadows() {
@@ -247,28 +235,6 @@ export class LoungeScene {
     this.contactShadows = instanced;
   }
 
-  updateDynamicColliders() {
-    const main = this.room.doorGroups.main;
-    const leftAngle = main.left.rotation.y;
-    const rightAngle = main.right.rotation.y;
-
-    // 左扇：铰链 z=-1.4，几何沿 +Z 生长。
-    const left = this.dynamic.left;
-    left.x = main.hingeX + Math.sin(leftAngle) * main.halfLeaf;
-    left.z = -1.4 + Math.cos(leftAngle) * main.halfLeaf;
-    left.rot = Math.PI / 2 - leftAngle;
-    left.hx = main.halfLeaf;
-    left.hz = main.halfThickness;
-
-    // 右扇：铰链 z=+1.4，几何沿 -Z 生长。
-    const right = this.dynamic.right;
-    right.x = main.hingeX - Math.sin(rightAngle) * main.halfLeaf;
-    right.z = 1.4 - Math.cos(rightAngle) * main.halfLeaf;
-    right.rot = rightAngle - Math.PI / 2;
-    right.hx = main.halfLeaf;
-    right.hz = main.halfThickness;
-  }
-
   toggleInteractive(id) {
     const item = this.interactiveById.get(id);
     if (!item) return null;
@@ -300,7 +266,6 @@ export class LoungeScene {
     item.open = Boolean(open);
     item.target = item.open ? 1 : 0;
     if (item.apply) item.apply(item.target);
-    this.updateDynamicColliders();
     return item;
   }
 
@@ -353,8 +318,6 @@ export class LoungeScene {
         item.apply(item.value);
       }
     }
-
-    this.updateDynamicColliders();
 
     // 吊扇转子。
     for (const fan of this.decor.fans) fan.rotor.rotation.y += dt * 2.35;

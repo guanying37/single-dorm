@@ -178,7 +178,7 @@ export const CONSOLES = Object.freeze([
   }),
 ]);
 
-/* --- 三扇门 -------------------------------------------------------- */
+/* --- 三扇门（大门 + 两扇宿管门） -------------------------------------------------------- */
 
 export const DOORS = Object.freeze({
   main: Object.freeze({
@@ -313,16 +313,7 @@ export const DOOR_RELIEF = Object.freeze({
 
 export const RELIEF = Object.freeze({ width: 1.1, height: 0.7, depth: 0.07 });
 
-/* --- 门外楼梯厅预留段 --------------------------------------------- */
-
-export const LANDING = Object.freeze({
-  nearX: -(ROOM.length / 2 + ROOM.wallThickness),
-  farX: -(ROOM.length / 2 + ROOM.wallThickness + 2.6),
-  halfDepth: 3.7,
-  height: 3.0,
-});
-
-/* --- 地毯 ---------------------------------------------------------- */
+/* --- 地毯/* --- 地毯 ---------------------------------------------------------- */
 
 export const CARPET = Object.freeze({
   tile: 2.0,

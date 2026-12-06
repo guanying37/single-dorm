@@ -41,8 +41,8 @@
 - `gate.boys` / `gate.girls`：平板解锁时 E 开 / 关；锁定时返回 `{ locked: true, tablet: true }`；整扇门命中。
 - `door.room.b10`：E 切到 `dorm`，相机 `x=0.02, z=0.92, yaw=-0.19`；宿舍门 E 回 `residence`，相机 `x=46.98, z=7.1, yaw=0`。
 - `storage.n`：E 切到 `storage`；杂物间门 E 回 `residence`，相机 `x=54, z=7.1, yaw=0`。
-- `portal.lounge.boys` / `girls` / `main`：男生门 → 休息室 `x=-4.4, z=-4.2, yaw=π`；女生门 → `x=-4.4, z=4.2, yaw=0`；主门 → `x=-15.25, z=0, yaw=-π/2`。
-- 休息室返回：`door.supervisor.male` → 住宿区 `x=28, z=7.1, yaw=π`；`door.supervisor.female` → `x=28, z=23.3, yaw=0`；`door.main` → `x=50.7, z=15.5, yaw=π/2`；三个门均为原门返回。
+- `portal.lounge.boys` / `girls` / `main`：男生门 → 休息室 `x=-4.4, z=-4.2, yaw=π`；女生门 → `x=-4.4, z=4.2, yaw=0`；主门 → `x=-15.25, z=0, yaw=-π/2`（休息室侧主门已删除，仅保留落点）。
+- 休息室返回：`door.supervisor.male` → 住宿区 `x=28, z=7.1, yaw=π`；`door.supervisor.female` → `x=28, z=23.3, yaw=0`；两个门均为原门返回。**休息室 `door.main` 已随西墙主门区域删除，不再有该返回路径。**
 - `transit.stair`：返回 `{ choice: 'stair' }`；弹出选择；1F 黑屏后切到 `dining`（`x=3.5, z=7.4`，学生餐厅）；礼堂显示「场景尚未接入」；返回按钮恢复。
 - `gate.boys` 关闭时玩家停在 x≈49.1；打开后从 x=48.2 直走到 x≈55.0，碰撞体位于 `x=-1000, z=-1000`；无空气墙。
 - 旧 `gate.iron`、`door.stair`、`portal.lounge` 不再存在。

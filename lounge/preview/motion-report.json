@@ -19,7 +19,7 @@
         "z": 0.7
       },
       "to": {
-        "x": -15.65,
+        "x": -15.55,
         "z": 0.7
       },
       "inside": true
@@ -105,40 +105,22 @@
       "stoppedBeforeTable": true
     },
     {
-      "test": "closed-door-blocks",
+      "test": "main-door-blocks",
       "to": {
-        "x": -15.65,
-        "z": 0.16
+        "x": -15.55,
+        "z": 0
       },
       "blocked": true
     },
     {
-      "test": "door-open-enter-landing",
-      "before": {
-        "id": "door.main",
-        "label": "大门",
-        "open": false,
-        "locked": false,
-        "message": null,
-        "value": 0
+      "test": "main-door-portal",
+      "mainDoor": {
+        "sceneId": "residence",
+        "entrance": "main",
+        "portal": true
       },
-      "open": {
-        "open": true,
-        "value": 1
-      },
-      "to": {
-        "x": -17.99,
-        "z": 0
-      },
-      "inLanding": true
-    },
-    {
-      "test": "door-closed-again",
-      "to": {
-        "x": -15.65,
-        "z": 0
-      },
-      "blocked": true
+      "landingRemoved": true,
+      "ok": true
     },
     {
       "test": "supervisor-portals",
@@ -182,9 +164,9 @@
   ],
   "stats": {
     "calls": 77,
-    "triangles": 233112,
-    "textures": 14,
-    "fps": 57
+    "triangles": 232082,
+    "textures": 13,
+    "fps": 60
   },
   "errors": []
 }

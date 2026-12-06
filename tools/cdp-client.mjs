@@ -50,6 +50,7 @@ export async function prepare({ call }, width = 1600, height = 900) {
   await call('Network.enable');
   await call('Network.setCacheDisabled', { cacheDisabled: true });
   await call('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: false });
+  await call('Emulation.setFocusEmulationEnabled', { enabled: true }).catch(() => {});
   await call('Page.bringToFront');
 }
 

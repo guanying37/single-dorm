@@ -133,30 +133,19 @@ for (const [name, keys, direction] of directions) {
   results.push({ test: `walk-${name}`, from: { x: direction.x, z: direction.z }, to: { x: +after.x.toFixed(2), z: +after.z.toFixed(2) }, inside });
 }
 
-/* --- 2. 圆桌 / 关闭的大门阻挡 -------------------------------------- */
+/* --- 2. 圆桌 / 西墙阻挡 -------------------------------------------- */
 await setView({ x: -6.5, z: 0.0, yaw: -Math.PI / 2, pitch: 0 });
 let after = await hold(['KeyW'], 3.0);
 results.push({ test: 'table-blocks', to: { x: +after.x.toFixed(2), z: +after.z.toFixed(2) }, stoppedBeforeTable: after.x < -2.6 });
 
 await setView({ x: -13.0, z: 0.0, yaw: Math.PI / 2, pitch: 0 });
 after = await hold(['KeyW'], 3.0);
-results.push({ test: 'closed-door-blocks', to: { x: +after.x.toFixed(2), z: +after.z.toFixed(2) }, blocked: after.x > -16.0 });
+results.push({ test: 'main-door-blocks', to: { x: +after.x.toFixed(2), z: +after.z.toFixed(2) }, blocked: after.x > -15.6 });
 
-/* --- 3. 大门开合与楼梯厅 -------------------------------------------- */
-const doorBefore = await evaluate("window.__LOUNGE__.lounge.getInteractiveState().find((i) => i.id === 'door.main')");
-await evaluate("(() => { window.__LOUNGE__.lounge.setInteractive('door.main', true); return true; })()");
-await step(1.6);
-const doorOpen = await evaluate("(() => { const i = window.__LOUNGE__.lounge.getInteractiveState().find((x) => x.id === 'door.main'); return { open: i.open, value: i.value }; })()");
-await setView({ x: -13.0, z: 0.0, yaw: Math.PI / 2, pitch: 0 });
-after = await hold(['KeyW'], 4.0);
-const inLanding = after.x < -16.11;
-results.push({ test: 'door-open-enter-landing', before: doorBefore, open: doorOpen, to: { x: +after.x.toFixed(2), z: +after.z.toFixed(2) }, inLanding });
-
-await evaluate("(() => { window.__LOUNGE__.lounge.setInteractive('door.main', false); return true; })()");
-await step(1.6);
-await setView({ x: -13.0, z: 0.0, yaw: Math.PI / 2, pitch: 0 });
-after = await hold(['KeyW'], 2.4);
-results.push({ test: 'door-closed-again', to: { x: +after.x.toFixed(2), z: +after.z.toFixed(2) }, blocked: after.x > -16.0 });
+/* --- 3. 大门：门户保留、门后走廊已删除 ------------------------------ */
+const mainDoor = await evaluate("(() => { const r = window.__LOUNGE__.toggle('door.main'); return { sceneId: r.sceneId, entrance: r.entrance, portal: !!r.portal }; })()");
+const hasLanding = await evaluate("Boolean(window.__LOUNGE__.lounge.room.landing)");
+results.push({ test: 'main-door-portal', mainDoor, landingRemoved: hasLanding === false, ok: mainDoor.sceneId === 'residence' && mainDoor.entrance === 'main' && hasLanding === false });
 
 /* --- 4. 宿管门与检测机（当前为住宿区门户） ---------------------------- */
 const supervisor = await evaluate("(() => { const r = window.__LOUNGE__.toggle('door.supervisor.male'); return { sceneId: r.sceneId, entrance: r.entrance, portal: !!r.portal }; })()");
@@ -199,9 +188,8 @@ console.log(JSON.stringify({ results, stats, errors }, null, 2));
 const failures = results.filter((r) => {
   if (r.test.startsWith('walk-')) return !r.inside;
   if (r.test === 'table-blocks') return !r.stoppedBeforeTable;
-  if (r.test === 'closed-door-blocks') return !r.blocked;
-  if (r.test === 'door-open-enter-landing') return !r.inLanding;
-  if (r.test === 'door-closed-again') return !r.blocked;
+  if (r.test === 'main-door-blocks') return !r.blocked;
+  if (r.test === 'main-door-portal') return !r.ok;
   if (r.test === 'supervisor-portals') return !(r.boyDoor && r.girlDoor && r.reader.portal);
   if (r.test === 'clock') return !r.secondsAdvanced;
   if (r.test === 'keyboard-input') return !r.moved;

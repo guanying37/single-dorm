@@ -6,7 +6,6 @@ import {
   RELIEF_PANELS,
   DOOR_RELIEF,
   RELIEF,
-  LANDING,
   CARPET,
 } from './config.js';
 import {
@@ -20,7 +19,7 @@ import {
 } from './utils.js';
 
 /* ------------------------------------------------------------------ *
- * 房间壳：地毯、墙裙、跌级天花、三扇门、宿管检测机、门外楼梯厅预留段、
+ * 房间壳：地毯、墙裙、跌级天花、两扇宿管门、宿管检测机、封实的西墙、
  * 木雕挂板。家具在 furniture.js，灯具 / 挂钟 / 吊扇 / 监控在 decor.js，
  * 桌面棋牌在 games.js。
  * ------------------------------------------------------------------ */
@@ -131,7 +130,9 @@ function buildFloor(builder, materials, textures) {
     );
   }
 
+  // 大门门槛黄铜压条；门后不再建 2.6 m 楼梯厅，门口直接接住宿区 2F 走廊。
   builder.addBox('brass', 0.1, 0.014, 2.9, -HALF_L + 0.07, 0.007, 0);
+
   return floor;
 }
 
@@ -254,8 +255,6 @@ function buildDoorCasing(builder, wall, opening, { bar = 0.1, proud = 0.035 } = 
   );
 }
 
-/* --- 大门双扇 ------------------------------------------------------ */
-
 function buildMainLeaf(local, dir) {
   const w = DOORS.main.leaf;
   const t = DOORS.main.thickness;
@@ -299,6 +298,8 @@ function buildMainLeaf(local, dir) {
   }
 }
 
+/* --- 两扇宿管门 ---------------------------------------------------- */
+
 function buildDoors(builder, materials) {
   const interactables = [];
   const doorGroups = {};
@@ -317,30 +318,13 @@ function buildDoors(builder, materials) {
 
   const left = makeLeaf('door-main-left', -main.leaf, 1);
   const right = makeLeaf('door-main-right', main.leaf, -1);
-
   const mainItem = {
     id: main.id,
     label: main.label,
-    open: false,
-    value: 0,
-    target: 0,
     hitRoots: [left, right],
-    apply(value) {
-      const angle = value * main.openAngle;
-      left.rotation.y = angle;
-      right.rotation.y = -angle;
-    },
   };
-  mainItem.apply(0);
   interactables.push(mainItem);
-  doorGroups.main = {
-    left,
-    right,
-    item: mainItem,
-    hingeX,
-    halfLeaf: main.leaf / 2,
-    halfThickness: main.thickness / 2,
-  };
+  doorGroups.main = { left, right, item: mainItem };
 
   for (const key of ['male', 'female']) {
     const door = DOORS[key];
@@ -570,57 +554,6 @@ function buildReliefs(builder) {
   add('walnut', cylinderGeometry(0.03, 0.03, 0.034, 14), trs(-w * 0.4, 0.01, 0.05, 0, 1, 1, 1, Math.PI / 2));
 }
 
-/* --- 门外楼梯厅预留段 ---------------------------------------------- */
-
-function buildLanding(builder) {
-  const near = LANDING.nearX;
-  const far = LANDING.farX;
-  const depth = near - far;
-  const width = LANDING.halfDepth * 2;
-  const height = LANDING.height;
-  const midX = (near + far) / 2;
-
-  builder.add('stone', uvScaledPlane(depth, width, 1.2), trs(midX, 0.001, 0, 0, 1, 1, 1, -Math.PI / 2), { cast: false });
-  builder.add('ceiling', uvScaledPlane(depth, width, 1.5), trs(midX, height, 0, 0, 1, 1, 1, Math.PI / 2));
-
-  builder.add('wall', uvScaledPlane(depth, height, 1.5), trs(midX, height / 2, -LANDING.halfDepth, 0));
-  builder.add('wall', uvScaledPlane(depth, height, 1.5), trs(midX, height / 2, LANDING.halfDepth, Math.PI));
-  builder.add('wall', uvScaledPlane(width, height, 1.5), trs(far, height / 2, 0, Math.PI / 2));
-
-  const doorHalf = DOORS.main.width / 2;
-  builder.add('wall', uvScaledPlane(LANDING.halfDepth - doorHalf, height, 1.5), trs(near, height / 2, -(doorHalf + (LANDING.halfDepth - doorHalf) / 2), -Math.PI / 2));
-  builder.add('wall', uvScaledPlane(LANDING.halfDepth - doorHalf, height, 1.5), trs(near, height / 2, doorHalf + (LANDING.halfDepth - doorHalf) / 2, -Math.PI / 2));
-  builder.add('wall', uvScaledPlane(doorHalf * 2, height - DOORS.main.height, 1.5), trs(near, DOORS.main.height + (height - DOORS.main.height) / 2, 0, -Math.PI / 2));
-
-  const base = 0.12;
-  builder.addBox('oakDark', depth, base, 0.03, midX, base / 2, -LANDING.halfDepth + 0.015);
-  builder.addBox('oakDark', depth, base, 0.03, midX, base / 2, LANDING.halfDepth - 0.015);
-  builder.addBox('oakDark', 0.03, base, width, far + 0.015, base / 2, 0);
-
-  const consoleX = far + 0.21;
-  builder.add('walnut', boxGeometry(0.42, 0.06, 2.1), trs(consoleX, 0.78, 0));
-  builder.add('walnutDark', boxGeometry(0.36, 0.66, 2.0), trs(consoleX - 0.02, 0.42, 0));
-  for (const zz of [-0.86, 0.86]) {
-    builder.add('walnutDark', boxGeometry(0.34, 0.1, 0.1), trs(consoleX - 0.02, 0.06, zz));
-  }
-  builder.add('brassDark', boxGeometry(0.014, 0.05, 0.4), trs(consoleX + 0.2, 0.73, 0));
-
-  builder.add('brassDark', boxGeometry(0.02, 0.22, 1.1), trs(far + 0.03, 1.12, 0));
-  builder.add('brass', boxGeometry(0.012, 0.18, 1.02), trs(far + 0.045, 1.12, 0));
-
-  for (const zz of [-2.5, 2.5]) {
-    builder.add('brassDark', boxGeometry(0.05, 0.16, 0.1), trs(far + 0.03, 2.15, zz));
-    builder.add('brass', cylinderGeometry(0.012, 0.012, 0.24, 8), trs(far + 0.14, 2.2, zz, 0, 1, 1, 1, 0, Math.PI / 2));
-    builder.add('brassDark', cylinderGeometry(0.075, 0.055, 0.14, 14), trs(far + 0.25, 2.26, zz));
-    builder.add('bulbWarmWhite', sphereGeometry(0.045, 12, 8), trs(far + 0.25, 2.24, zz));
-  }
-
-  builder.add('brassDark', cylinderGeometry(0.16, 0.2, 0.06, 18), trs(midX, height - 0.03, 0));
-  builder.add('bulbWarmWhite', sphereGeometry(0.12, 16, 10), trs(midX, height - 0.12, 0, 0, 1, 0.6, 1));
-
-  return { center: new THREE.Vector3(midX, height - 0.35, 0) };
-}
-
 /* --- 碰撞体 -------------------------------------------------------- */
 
 export function roomColliders() {
@@ -630,13 +563,8 @@ export function roomColliders() {
   box(0, -HALF_D - WALL_T / 2, HALF_L, WALL_T / 2);
   box(0, HALF_D + WALL_T / 2, HALF_L, WALL_T / 2);
   box(HALF_L + WALL_T / 2, 0, WALL_T / 2, HALF_D);
-  box(-HALF_L - WALL_T / 2, -(HALF_D + 1.4) / 2, WALL_T / 2, (HALF_D - 1.4) / 2);
-  box(-HALF_L - WALL_T / 2, (HALF_D + 1.4) / 2, WALL_T / 2, (HALF_D - 1.4) / 2);
-  // 大门外的楼梯厅预留段（保持原状，不参与本次宿管门调整）。
-  box(LANDING.farX - WALL_T / 2, 0, WALL_T / 2, LANDING.halfDepth);
-  box((LANDING.farX + LANDING.nearX) / 2, -LANDING.halfDepth - WALL_T / 2, (LANDING.nearX - LANDING.farX) / 2, WALL_T / 2);
-  box((LANDING.farX + LANDING.nearX) / 2, LANDING.halfDepth + WALL_T / 2, (LANDING.nearX - LANDING.farX) / 2, WALL_T / 2);
-  box(LANDING.farX + 0.2, 0, 0.22, 1.1);
+  // 西墙整面封实：原大门口区域已删除，不再有门洞/楼梯厅。
+  box(-HALF_L - WALL_T / 2, 0, WALL_T / 2, HALF_D);
 
   return colliders;
 }
@@ -653,9 +581,6 @@ export function buildRoom(builder, materials, textures) {
   const doors = buildDoors(builder, materials);
   const readers = buildReaders(builder, materials);
   buildReliefs(builder);
-  // 大门外的楼梯厅预留段保持原样（本次只移动两扇宿管门）。
-  const landing = buildLanding(builder);
-
   root.add(doors.doorGroups.main.left, doors.doorGroups.main.right);
   root.add(doors.doorGroups.male.group, doors.doorGroups.female.group);
   for (const reader of readers.groups) root.add(reader.group);
@@ -665,6 +590,5 @@ export function buildRoom(builder, materials, textures) {
     doorGroups: doors.doorGroups,
     interactables: [...doors.interactables, ...readers.interactables],
     readerGroups: readers.groups,
-    landing,
   };
 }
