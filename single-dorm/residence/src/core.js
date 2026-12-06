@@ -261,9 +261,9 @@ function buildGates(builder, materials) {
 /* --- 楼梯黑屏交互 -------------------------------------------------- */
 
 function buildStairTransit(builder, materials) {
-  const proxy = new THREE.Mesh(boxGeometry(0.08, 2.8, 3.0), materials.hit);
+  const proxy = new THREE.Mesh(boxGeometry(0.5, 3.0, 3.4), materials.hit);
   proxy.name = 'hit:transit.stair';
-  proxy.position.set(STAIR.x0 + 0.045, 1.9, (STAIR.z0 + STAIR.z1) / 2);
+  proxy.position.set(STAIR.x0 + 0.045, 1.55, (STAIR.z0 + STAIR.z1) / 2);
   proxy.userData.hitId = 'transit.stair';
   return {
     proxy,

@@ -13,11 +13,12 @@
 | **生活区二层休息厅** | **https://guanying37.github.io/single-dorm/#lounge** | 31.7 × 10 m 长厅（19 : 6）：Ø5 m 圆桌 + 14 把高背椅、19 组灰沙发、水晶吊灯 ×5、黄光吊扇 + 监控 ×2、两扇宿管门与住宿区门户、刷卡检测机、Ø1.1 m 圆形挂钟 |
 | **住宿区 2F** | **https://guanying37.github.io/single-dorm/#residence** | 56.4 × 30.4 m 宿舍层：10 男宿 + 8 女宿门、北 / 东 / 南 2.4 m 走廊、男女淋浴 / 厕所门、两扇水平推拉铁门、主门 + 2 扇 1.0 m 宿管门、电梯右手边 36 级加长楼梯井与黑屏；B10 / N 杂物间接入现有场景，其余门后预留 |
 | **医务室** | **https://guanying37.github.io/single-dorm/#infirmary** | 5 × 8 m（5 : 8）白色诊疗室：五张可移动病床 + 五道淡蓝隔帘、2 m 药柜、单槽洗手池 + 无边框镜、手术台 + 无影灯 + 器械托盘、医疗废弃物桶、医生圆凳、墙角绿萝 |
+| **地下游戏厅** | **https://guanying37.github.io/single-dorm/#arcade** | 19.2 × 10.6 m 地下街机厅：15 台街机、2 台赛车模拟器、跳舞机、3 台抓娃娃机、复古点唱机、旧皮沙发休息区、四路监控、悬挂 LED 矩阵、封死旧窗与可走碰撞；WASD / Shift / 鼠标 |
 | **单人宿舍** | **https://guanying37.github.io/single-dorm/** | 黄色墙纸、封死的窗、可开启的衣橱与抽屉 |
 
-> `/dining/`、`/kitchen/`、`/coldstore/`、`/storage/`、`/garbage/`、`/readingroom/`、`/lounge/`、`/residence/`、`/infirmary/` 会分别跳转到对应 hash。页面使用 ES Modules，必须通过 HTTP(S) 访问；直接双击 `index.html`（`file://`）不会加载 Three.js 模块。
+> `/dining/`、`/kitchen/`、`/coldstore/`、`/storage/`、`/garbage/`、`/readingroom/`、`/lounge/`、`/residence/`、`/infirmary/`、`/arcade/` 会分别跳转到对应 hash。页面使用 ES Modules，必须通过 HTTP(S) 访问；直接双击 `index.html`（`file://`）不会加载 Three.js 模块。
 >
-> **渲染底层（场景池）**：十个场景不再常驻显存——只保留当前画面并后台预热"下一站"，其余在黑屏切场期间按需构建、超出预算立即释放（默认 `?resident=2`，`?resident=1` 可强制单场景）。顶部标签切换与走门完全一致：黑屏显示目的地 → 位移 → 加载画面 → 淡入到该房间的**门口视角**。详见 [单页渲染与切换](single-dorm/README.md#场景池与切场渲染底层)。
+> **渲染底层（场景池）**：十一个场景不再常驻显存——只保留当前画面并后台预热"下一站"，其余在黑屏切场期间按需构建、超出预算立即释放（默认 `?resident=2`，`?resident=1` 可强制单场景）。顶部标签切换与走门完全一致：黑屏显示目的地 → 位移 → 加载画面 → 淡入到该房间的**门口视角**。详见 [单页渲染与切换](single-dorm/README.md#场景池与切场渲染底层)。
 
 ![同一页面顶部切换多个场景](single-dorm/lounge/preview/hero-ui.jpg)
 
@@ -274,6 +275,20 @@
 
 更多：[医务室说明](single-dorm/infirmary/README.md) · [场景简报](single-dorm/infirmary/BRIEF.md) · [场景规格](single-dorm/infirmary/scene-spec.yaml) · [资产清单](single-dorm/infirmary/asset-list.md) · [验收记录](single-dorm/infirmary/VALIDATION.md)
 
+## 地下游戏厅
+
+19.2 × 10.6 × 3.9 m（约 203.5 ㎡）的地下街机厅，第 11 个同页场景。无人物、无文字、无音频、无 CDN；所有几何、贴图、街机/CRT 画面均由浏览器生成。
+
+![地下游戏厅](single-dorm/arcade/preview/hall.jpg)
+
+- **空间**：粗糙水泥墙 + 局部红砖、破损金属网、两扇木板/钢条封死的旧窗；黑色反光瓷砖，砖缝暗紫荧光；北墙完整，仅保留南墙正门。
+- **游戏设备**：15 台带街机凳和加大摇杆的街机柜（北 / 西 / 岛式三排）、2 台无横穿杆件的赛车模拟器、1 台前侧单出入口跳舞机、3 台磨砂玻璃抓娃娃机、1 台带可辨唱片/唱臂的复古点唱机。
+- **休息与收银**：2 张干净的新皮沙发、金属茶几（空易拉罐 / 杯垫 / 空瓶）、屏幕对齐的收银 CRT、兑币机、奖品格，以及墙角三台 CRT 的监控墙；无烟灰缸、无烟头。
+- **裸顶与光**：工字钢、锈蚀风管、管线、桥架、缠绕的粉/青/紫霓虹、4 台天花空调、悬挂 LED 矩阵；唯一投影主光垂直向下，共 1 张 2048² 阴影。
+- **交互 / 移动**：WASD 平移、Shift 加速、鼠标环顾，F1 实时坐标；眼高固定 1.80 m，毫米级步伐起伏；所有带座椅的街机柜、赛车、跳舞机两侧扶手/背屏、娃娃机、沙发、茶几、收银台和墙门均有碰撞；跳舞机正面唯一出入口可走进去。
+- **性能**：1600×900 实测 **86 draw calls / 180,042 三角面 / 60 FPS**；反光地砖使用受控镜像亮几何 + 半透明瓷砖 + PMREM 环境反射，不使用 SSR/Bloom。
+- **文件**：[场景说明](single-dorm/arcade/README.md) · [场景简报](single-dorm/arcade/BRIEF.md) · [资产清单](single-dorm/arcade/asset-list.md) · [验收记录](single-dorm/arcade/VALIDATION.md) · [独立预览](single-dorm/arcade/standalone.html)
+
 ## 单人宿舍
 
 温暖明亮的单人宿舍：黄色花纹墙纸、白色床品、红色门厅地毯，以及一扇被六块旧木板和铁钉彻底封死的窗。全部几何与程序化贴图在浏览器内实时生成，仅两张参考画使用本地 WebP。
@@ -297,15 +312,20 @@
 
 ```
 single-dorm/
-├─ index.html                # 同一页面：单人宿舍 / 学生餐厅 / 餐厅后厨 / 冷库储藏室 / 杂物间 / 二层休息厅
+├─ index.html                # 同一页面：单人宿舍 / 学生餐厅 / 餐厅后厨 / 冷库储藏室 / 杂物间 / 二层休息厅 / 地下游戏厅
 ├─ dorm.html                 # 单人宿舍独立页（备用）
-├─ styles.css                # 十个场景共用的预览 UI
+├─ styles.css                # 十一个场景共用的预览 UI
 ├─ serve.py                  # 本地预览服务器（自动开浏览器）
 ├─ start-preview.cmd         # Windows 一键启动
 ├─ src/
-│  ├─ hub.js                 # 十场景外壳、切换、输入、全屏、FPS、双向传送
+│  ├─ hub.js                 # 十一个场景外壳、切换、输入、全屏、FPS、双向传送
 │  ├─ main.js                # 独立宿舍页的入口（dorm.html 使用）
 │  └─ ...                    # 宿舍场景模块
+├─ arcade/                   # 地下游戏厅（第 11 个场景）
+│  ├─ README.md / BRIEF.md / scene-spec.yaml / asset-list.md / VALIDATION.md
+│  ├─ standalone.html        # 独立第一人称预览
+│  ├─ preview/               # 最终截图与 JSON 验收报告
+│  └─ src/                   # room / decor / machines / player / scene / main
 ├─ dining/                   # 学生餐厅
 │  ├─ index.html             # 自动跳转 /#dining
 │  ├─ standalone.html        # 餐厅独立页（备用）

@@ -1,0 +1,186 @@
+# 地下游戏厅 · 场景规格
+# 以移动机位为主；预览机位仅用于验收截图，不接入游戏固定机位系统。
+
+sceneId: scene.arcade
+name: 地下游戏厅
+chapter: ""
+function: 地下娱乐空间 / 自由探索与休息
+mood: 暗黑旧工业壳体、全新陈设与高饱和霓虹的冲突
+style:
+  furnishings: new with almost no use marks
+  wear: allowed only on architectural shell / ducts / sealed windows
+  smokeProps: forbidden
+
+dimensions:
+  width: 19.2
+  depth: 10.6
+  height: 3.9
+  wallThickness: 0.32
+  area: 203.5
+
+connections:
+  - id: door.main
+    wall: south
+    type: double
+    width: 2.6
+    height: 2.72
+    note: 厚重金属防爆门，关闭；门头为无字霓虹招牌
+  - id: north.solid-wall
+    wall: north
+    type: solid
+    note: 完整实墙，不设后门或卫生间门；只保留砖墙补丁与设备箱
+
+windows:
+  - id: window.south
+    wall: south
+    position: [x=-3.15, y=2.72]
+    size: [2.1, 1.0]
+    sealed: true
+    note: 木板、钢条与铆钉完全封死，无透光
+  - id: window.east
+    wall: east
+    position: [z=-4.32, y=2.76]
+    size: [1.8, 0.94]
+    sealed: true
+
+cameraModes:
+  fixed:
+    enabled: false
+    note: 无固定机位系统；preview 截图机位只作验收
+  moving:
+    enabled: true
+    start:
+      x: 4.80
+      z: 4.26
+      yaw: 0.3002
+      pitch: -0.0122
+      fov: 72
+    eyeHeight: 1.80
+    playerRadius: 0.30
+    walkSpeed: 3.6
+    runSpeed: 6.8
+    pitchLimit: 1.4312
+    bobHeight: 0.008
+    bobSway: 0.006
+    collision: true
+    input:
+      keyboard: WASD + Shift
+      mouse: pointer-lock / drag; no roll or inversion
+      recenter: MMB
+      coords: F1
+    budget:
+      triangles: 450000
+      drawCalls: 90
+
+interactables:
+  - id: arcade-row-north
+    label: 北墙街机排
+    type: hotspot
+  - id: arcade-row-center
+    label: 岛式街机排
+    type: hotspot
+  - id: arcade-row-west
+    label: 西墙街机
+    type: hotspot
+  - id: arcade-dance
+    label: 跳舞机（前侧唯一出入口）
+    type: hotspot
+  - id: arcade-racers
+    label: 赛车模拟器
+    type: hotspot
+  - id: arcade-claws
+    label: 抓娃娃机（磨砂玻璃）
+    type: hotspot
+  - id: arcade-jukebox
+    label: 点唱机（黑胶唱片与唱臂）
+    type: hotspot
+  - id: arcade-sofa
+    label: 新皮沙发
+    type: hotspot
+  - id: arcade-table
+    label: 金属茶几
+    type: hotspot
+  - id: arcade-cashier
+    label: 收银台
+    type: hotspot
+  - id: arcade-security
+    label: 监控墙
+    type: hotspot
+  - id: door.main
+    label: 正门
+    type: hotspot
+
+assets:
+  reuse:
+    - shared/utils.js
+    - shared/collision.js
+    - vendor/three.module.min.js
+    - vendor/RoundedBoxGeometry.js
+  new:
+    - arcade.cabinet (15 instances, 3 new-paint variants, each with seat and joystick)
+    - arcade.racer (2 instances, open cockpit with no cross-seat bars)
+    - arcade.dance
+    - arcade.claw (3 instances)
+    - arcade.jukebox
+    - arcade.sofa (2 instances)
+    - arcade.coffee-table
+    - arcade.cashier
+    - arcade.token-changer
+    - arcade.prize-shelf
+    - kit.crt (7 wall/hanging units plus 3 rack CRTs and 1 cashier CRT)
+    - kit.security-camera (4 units)
+    - kit.hvac (4 units)
+    - kit.led-sign
+    - kit.duct-pipe-cable
+    - kit.neon-art (pixel creature / orbit / burst / gate)
+    - kit.metal-mesh-wall
+    - kit.sealed-window
+  oneoff: []
+
+lighting:
+  recipe: underground.neon-industrial
+  keyShadow: vertical-down
+  key:
+    type: DirectionalLight
+    position: [0, 20, 0]
+    target: [0, 0, 0]
+    shadowMap: 2048
+  windowFill: none
+  fixtures:
+    - 3 linear cool-white LED battens
+    - 3 recessed ceiling spot fixtures (no shadow)
+    - 6 primary point lights (pink / cyan / violet / warm)
+    - 2 functional side-wall fill lights (no shadow)
+    - 4 ceiling AC cassettes
+    - wrapped pink, cyan, violet neon on exposed pipes
+    - suspended 3.6 x 0.86 m LED matrix sign
+  mirror:
+    floorOpacity: 0.74
+    reflectedGroups: 7
+    note: 霓虹、街机屏幕和 LED 矩阵沿地砖平面镜像，再通过半透明瓷砖叠合
+
+budget:
+  texturesMB: 16
+  singleTextureMax: 1024
+  shadowMap: 2048
+  measured:
+    triangles: 180042
+    drawCalls: 86
+    textures: 20
+    geometries: 68
+    fps: 60
+    viewport: 1600x900
+  hub:
+    drawCalls: 86
+    note: 含 12 块不可见调查代理；材质本身不进入渲染 pass
+
+validation:
+  fixed: false
+  moving: true
+  collision: true
+  interactions: true
+  offline: true
+  noPeople: true
+  noText: true
+  noAudio: true
+  noBloom: true

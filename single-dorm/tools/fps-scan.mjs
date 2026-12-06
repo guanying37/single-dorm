@@ -9,7 +9,7 @@
 import { connect, measureExpression, openScene, prepare, sleep } from './cdp-client.mjs';
 
 const base = process.argv[2] ?? 'http://127.0.0.1:8123/';
-const scenes = (process.argv[3] ?? 'dorm,dining,kitchen,coldstore,storage,garbage,readingroom,lounge,infirmary,residence')
+const scenes = (process.argv[3] ?? 'dorm,dining,kitchen,coldstore,storage,garbage,readingroom,lounge,infirmary,residence,arcade')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);

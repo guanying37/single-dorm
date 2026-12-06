@@ -19,7 +19,7 @@ const CDP_PORT = process.env.CDP_PORT ?? '9222';
 const BASE = 'http://127.0.0.1:8123/';
 const TABS = [
   'dining', 'kitchen', 'coldstore', 'storage', 'garbage',
-  'readingroom', 'lounge', 'infirmary', 'residence', 'dorm',
+  'readingroom', 'lounge', 'infirmary', 'residence', 'arcade', 'dorm',
 ];
 
 const list = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`)).json();

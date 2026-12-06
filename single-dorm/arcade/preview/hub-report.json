@@ -1,0 +1,199 @@
+{
+  "info": {
+    "scene": "arcade",
+    "view": {
+      "x": 4.8,
+      "y": 1.8,
+      "z": 4.26,
+      "yaw": 17.2,
+      "pitch": -0.7
+    },
+    "stats": {
+      "calls": 86,
+      "triangles": 200862,
+      "fps": 60,
+      "quality": 1,
+      "resident": 2
+    },
+    "tabs": [
+      {
+        "id": "dorm",
+        "title": "单人宿舍",
+        "active": false
+      },
+      {
+        "id": "dining",
+        "title": "学生餐厅",
+        "active": false
+      },
+      {
+        "id": "kitchen",
+        "title": "餐厅后厨",
+        "active": false
+      },
+      {
+        "id": "coldstore",
+        "title": "冷库储藏室",
+        "active": false
+      },
+      {
+        "id": "storage",
+        "title": "杂物间",
+        "active": false
+      },
+      {
+        "id": "garbage",
+        "title": "垃圾处理场",
+        "active": false
+      },
+      {
+        "id": "readingroom",
+        "title": "阅览室",
+        "active": false
+      },
+      {
+        "id": "lounge",
+        "title": "二层休息厅",
+        "active": false
+      },
+      {
+        "id": "infirmary",
+        "title": "医务室",
+        "active": false
+      },
+      {
+        "id": "residence",
+        "title": "住宿区 2F",
+        "active": false
+      },
+      {
+        "id": "arcade",
+        "title": "地下游戏厅",
+        "active": true
+      }
+    ],
+    "sceneTitle": "地下游戏厅",
+    "sceneFile": "11",
+    "instance": {
+      "cabinets": 15,
+      "racers": 2,
+      "claws": 3,
+      "hotspots": 12
+    },
+    "audio": 0
+  },
+  "input": {
+    "yBefore": 1.8,
+    "walking": {
+      "x": 3.0670315202426277,
+      "z": -1.3422159767707291,
+      "y": 1.7874517923528528,
+      "yaw": 0.3,
+      "pitch": 0,
+      "frozen": false
+    },
+    "stopped": {
+      "x": 2.957460019902257,
+      "z": -1.6965638249561235,
+      "y": 1.8000018240083497,
+      "yaw": 0.3,
+      "pitch": 0,
+      "frozen": false
+    },
+    "moved": 5.864128545847012
+  },
+  "collision": {
+    "northCabinets": {
+      "x": -4.2,
+      "z": -3.76,
+      "minY": 1.8,
+      "maxY": 1.813
+    },
+    "centralCabinets": {
+      "x": 0.8,
+      "z": 2.88,
+      "minY": 1.8,
+      "maxY": 1.813
+    },
+    "westCabinets": {
+      "x": -7.96,
+      "z": -1.4,
+      "minY": 1.8,
+      "maxY": 1.813
+    },
+    "racers": {
+      "x": 2,
+      "z": -1.77,
+      "minY": 1.8,
+      "maxY": 1.813
+    },
+    "dance": {
+      "x": -4.72,
+      "z": -2.32,
+      "minY": 1.8,
+      "maxY": 1.813
+    },
+    "claws": {
+      "x": 8.18,
+      "z": -1.3,
+      "minY": 1.8,
+      "maxY": 1.813
+    },
+    "jukebox": {
+      "x": -1.2,
+      "z": 3.74,
+      "minY": 1.8,
+      "maxY": 1.813
+    },
+    "northWall": {
+      "x": -1,
+      "z": -4.9,
+      "minY": 1.787,
+      "maxY": 1.813
+    },
+    "southWall": {
+      "x": 0.76,
+      "z": 4.9,
+      "minY": 1.787,
+      "maxY": 1.813
+    },
+    "westWall": {
+      "x": -9.2,
+      "z": 1.7,
+      "minY": 1.787,
+      "maxY": 1.813
+    },
+    "eastWall": {
+      "x": 8.5,
+      "z": 2,
+      "minY": 1.787,
+      "maxY": 1.813
+    }
+  },
+  "camera": {
+    "up": 82,
+    "down": -82,
+    "roll": 0
+  },
+  "hud": {
+    "hidden": false,
+    "scene": "arcade",
+    "x": "8.50",
+    "y": "1.80",
+    "z": "2.00",
+    "coords": ""
+  },
+  "hotspotRay": {
+    "hitCount": 1,
+    "ids": [
+      "manual:arcade:4"
+    ],
+    "materialVisible": false
+  },
+  "nav": {
+    "leftArcade": true,
+    "returned": true,
+    "activeTab": "arcade"
+  },
+  "errors": []
+}

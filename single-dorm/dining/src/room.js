@@ -476,7 +476,8 @@ export function buildRoom(builder, materials) {
     },
   });
 
-  /* Service doors (locked, reserved scene hooks) -------------------- */
+  /* Service door to the kitchen (unlocked; the kitchen has the mirrored
+   * return door at the matching doorway). --------------------------- */
   const kitchenDoor = buildServiceDoor(materials, { width: DOORS.kitchen.width, height: DOORS.kitchen.height, hingeDirection: 1 });
   kitchenDoor.group.position.set(
     HALF_W - 0.03,
@@ -489,7 +490,7 @@ export function buildRoom(builder, materials) {
     {
       id: DOORS.kitchen.id,
       label: DOORS.kitchen.label,
-      locked: true,
+      locked: false,
       portal: true,
       sceneId: DOORS.kitchen.sceneId,
       hitRoots: [kitchenDoor.group],

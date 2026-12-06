@@ -42,6 +42,7 @@ if __name__ == "__main__":
         print(f"Storage room     : http://127.0.0.1:{PORT}/#storage")
         print(f"Refuse yard      : http://127.0.0.1:{PORT}/#garbage")
         print(f"Reading room     : http://127.0.0.1:{PORT}/#readingroom")
+        print(f"Underground arcade: http://127.0.0.1:{PORT}/#arcade")
         print(f"Single dorm home : http://127.0.0.1:{PORT}/")
         print("Press Ctrl+C to stop.")
         try:

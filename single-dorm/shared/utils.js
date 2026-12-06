@@ -217,6 +217,14 @@ export class StaticBuilder {
 
   add(key, geometry, matrix = null, options = {}) {
     if (!geometry) return;
+    const sourcePosition = geometry.attributes?.position;
+    if (!sourcePosition || sourcePosition.count === 0) return;
+    for (let i = 0; i < sourcePosition.array.length; i += 1) {
+      if (!Number.isFinite(sourcePosition.array[i])) {
+        console.warn(`StaticBuilder: skipped an invalid ${geometry.type} (${sourcePosition.count} verts) under "${key}".`);
+        return;
+      }
+    }
     const copy = geometry.clone();
     if (matrix) copy.applyMatrix4(matrix);
     let bucket = this.buckets.get(key);

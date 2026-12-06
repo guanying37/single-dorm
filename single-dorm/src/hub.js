@@ -28,6 +28,9 @@ import { START as CORRIDOR_START } from '../residence/src/config.js';
 import { ResidenceScene } from '../residence/src/scene.js';
 import { ResidenceControls } from '../residence/src/player.js';
 import { START as RESIDENCE_START } from '../residence/src/config.js';
+import { ArcadeScene } from '../arcade/src/scene.js';
+import { ArcadeControls } from '../arcade/src/player.js';
+import { START as ARCADE_START } from '../arcade/src/config.js';
 import {
   getTabletInfo,
   installTabletApi,
@@ -44,7 +47,7 @@ import {
 import { clamp } from '../dining/src/utils.js';
 
 /* ------------------------------------------------------------------ *
- * One page, ten scenes — a small pool instead of ten resident rooms.
+ * One page, eleven scenes — a small pool instead of eleven resident rooms.
  *
  * The dorm scene keeps its fixed eye point and look-only interaction;
  * every other room uses a first-person walking controller. Only the room
@@ -72,8 +75,6 @@ const stairBlackout = document.getElementById('stairBlackout');
 const stairBlackoutTitle = document.getElementById('stairBlackoutTitle');
 const stairBlackoutSub = document.getElementById('stairBlackoutSub');
 const stairBlackoutBack = document.getElementById('stairBlackoutBack');
-const interactionBadge = document.getElementById('interactionBadge');
-const interactionText = document.getElementById('interactionText');
 const interactionMouseHint = document.getElementById('interactionMouseHint');
 const crosshair = document.getElementById('crosshair');
 const toast = document.getElementById('toast');
@@ -98,10 +99,44 @@ const sceneTransition = document.getElementById('sceneTransition');
 const sceneTransitionTitle = document.getElementById('sceneTransitionTitle');
 const sceneTransitionNumber = document.getElementById('sceneTransitionNumber');
 const sceneTransitionEn = document.getElementById('sceneTransitionEn');
+const dialogue = document.getElementById('dialogue');
+const dialogueBox = document.getElementById('dialogueBox');
+const dialogueName = document.getElementById('dialogueName');
+const dialogueRole = document.getElementById('dialogueRole');
+const dialogueText = document.getElementById('dialogueText');
+const dialogueOptions = document.getElementById('dialogueOptions');
+const dialoguePage = document.getElementById('dialoguePage');
+const dialogueHistory = document.getElementById('dialogueHistory');
+const historyList = document.getElementById('historyList');
+const historyClose = document.getElementById('historyClose');
+const controlsOverlay = document.getElementById('controlsOverlay');
+const controlsClose = document.getElementById('controlsClose');
+const interactFx = document.getElementById('interactFx');
+const interactMark = document.getElementById('interactMark');
+const actionHint = document.getElementById('actionHint');
+const dialogueEditor = document.getElementById('dialogueEditor');
+const editorPortraitMode = document.getElementById('editorPortraitMode');
+const editorPortraitScale = document.getElementById('editorPortraitScale');
+const editorOffsetX = document.getElementById('editorOffsetX');
+const editorOffsetY = document.getElementById('editorOffsetY');
+const editorName = document.getElementById('editorName');
+const editorRole = document.getElementById('editorRole');
+const editorText = document.getElementById('editorText');
+const editorChoices = document.getElementById('editorChoices');
+const editorThought = document.getElementById('editorThought');
+const editorStatus = document.getElementById('editorStatus');
+const editorApply = document.getElementById('editorApply');
+const editorReset = document.getElementById('editorReset');
+const editorCopy = document.getElementById('editorCopy');
+const editorClose = document.getElementById('editorClose');
+const editorFold = document.getElementById('editorFold');
+const editorPreset = document.getElementById('editorPreset');
+const editorOpenPreset = document.getElementById('editorOpenPreset');
+const editorGrid = document.getElementById('editorGrid');
+const editorDiag = document.getElementById('editorDiag');
+const portraitImage = document.getElementById('portraitImage');
+const portraitTag = document.querySelector('.portrait-tag');
 const helpButton = document.getElementById('helpButton');
-const howto = document.getElementById('howto');
-const howtoClose = document.getElementById('howtoClose');
-const uiLayer = document.querySelector('.ui-layer');
 const dormControls = document.getElementById('dormControls');
 const diningControlsBar = document.getElementById('diningControls');
 const kitchenControlsBar = document.getElementById('kitchenControls');
@@ -138,12 +173,18 @@ const state = {
   recenter: null,
   transitioning: false,
   coordHudVisible: false,
-  manualOpen: false,
+  dialogueOpen: false,
+  dialogue: null,
+  dialogueHadPointerLock: false,
+  doorFocus: null,
+  controlsOpen: false,
+  historyOpen: false,
 };
 
-/* Manual-overlay bookkeeping (UI only). */
-let manualPreviousFrozen = false;
-let manualReturnFocus = null;
+let dialogueHistoryEntries = [];
+let interactFxTimer = 0;
+/* 键位面板打开前的冻结状态，关闭后原样恢复。 */
+let controlsPreviousFrozen = false;
 
 let renderer = null;
 let camera = null;
@@ -162,6 +203,7 @@ let readingroomScene = null;
 let infirmaryScene = null;
 let corridorScene = null;
 let residenceScene = null;
+let arcadeScene = null;
 
 /* Controls live for the whole page: attaching the keyboard listeners
  * once per room avoids leaking a listener set every time a room is
@@ -176,6 +218,7 @@ let readingroomControls = null;
 let infirmaryControls = null;
 let corridorControls = null;
 let residenceControls = null;
+let arcadeControls = null;
 let lastLoungeEntrance = 'main';
 
 let raycaster = null;
@@ -225,6 +268,7 @@ const SCENE_IDS = Object.freeze([
   'lounge',
   'infirmary',
   'residence',
+  'arcade',
 ]);
 
 /** `start` fields use the authored camera of each room, used by the
@@ -280,6 +324,11 @@ const SCENE_META = Object.freeze({
     title: '住宿区 2F', eyebrow: "Hope's Peak · Residence 2F", hash: '#residence',
     fov: RESIDENCE_START.fov, near: 0.03, far: 70, exposure: 1.08, rayFar: 3.4,
   },
+  arcade: {
+    code: '11', en: 'UNDERGROUND ARCADE',
+    title: '地下游戏厅', eyebrow: "Hope's Peak · Arcade B2F", hash: '#arcade',
+    fov: ARCADE_START.fov, near: 0.04, far: 60, exposure: 1.16, rayFar: 4.2,
+  },
 });
 
 const toView = (start) => Object.freeze({
@@ -308,6 +357,7 @@ const ENTRY_SPAWNS = Object.freeze({
   lounge: toView(LOUNGE_START),
   infirmary: toView(INFIRMARY_START),
   residence: toView(RESIDENCE_START),
+  arcade: toView(ARCADE_START),
 });
 
 /** Authored starts, kept separately for `?capture=1` reproductions. */
@@ -321,6 +371,7 @@ const VIEW_STARTS = Object.freeze({
   lounge: toView(LOUNGE_START),
   infirmary: toView(INFIRMARY_START),
   residence: toView(RESIDENCE_START),
+  arcade: toView(ARCADE_START),
 });
 
 /** Most likely next room when the current one has a working door. */
@@ -341,6 +392,7 @@ const CONTROL_CLASSES = Object.freeze({
   lounge: LoungeControls,
   infirmary: InfirmaryControls,
   residence: ResidenceControls,
+  arcade: ArcadeControls,
 });
 
 const READY_FLAGS = Object.freeze({
@@ -354,6 +406,7 @@ const READY_FLAGS = Object.freeze({
   lounge: '__LOUNGE_READY__',
   infirmary: '__INFIRMARY_READY__',
   residence: '__RESIDENCE_READY__',
+  arcade: '__ARCADE_READY__',
 });
 
 const residentScenes = new Map();
@@ -381,8 +434,8 @@ let prewarmer = null;
 let lastSceneId = null;
 let lastInputAt = performance.now();
 
-const FULLSCREEN_HINT = '移动鼠标环顾 · 右键固定视线 · 中键回正 · E 互动 · ESC 退出';
-const LOCK_FALLBACK = '点击画面捕获鼠标 · 右键固定视野 · 中键回正';
+const FULLSCREEN_HINT = '全屏模式';
+const LOCK_FALLBACK = '点击画面捕获鼠标';
 
 function normalizeSceneId(name) {
   if (name === 'corridor') return 'residence';
@@ -410,6 +463,14 @@ function activeItem(id) {
   const instance = activeInstance();
   if (!instance) return null;
   return instance.interactiveById?.get(id) ?? null;
+}
+
+function activeHotspotMeshes() {
+  return activeInstance()?.hotspotMeshes ?? [];
+}
+
+function activeHotspot(id) {
+  return activeInstance()?.hotspotById?.get(id) ?? null;
 }
 
 function showToast(message, duration = 2200) {
@@ -552,7 +613,7 @@ function setCoordHud(visible, announce = true) {
   coordButton?.classList.toggle('is-active', state.coordHudVisible);
   if (state.coordHudVisible) {
     updateCoordHud();
-    if (announce) showToast('实时坐标已显示 · F1 关闭', 1200);
+    if (announce) showToast('实时坐标已显示', 1200);
   } else if (announce) {
     showToast('实时坐标已隐藏', 900);
   }
@@ -645,6 +706,7 @@ function buildSceneInstance(id) {
     case 'lounge': return new LoungeScene(options);
     case 'infirmary': return new InfirmaryScene(options);
     case 'residence': return new ResidenceScene(options);
+    case 'arcade': return new ArcadeScene(options);
     case 'dorm':
     default:
       return new SingleDormScene({ ...options, referenceArt });
@@ -661,6 +723,7 @@ function setSceneRefs(id, instance) {
   else if (id === 'readingroom') readingroomScene = instance;
   else if (id === 'lounge') loungeScene = instance;
   else if (id === 'infirmary') infirmaryScene = instance;
+  else if (id === 'arcade') arcadeScene = instance;
   else if (id === 'residence') {
     residenceScene = instance;
     corridorScene = instance;
@@ -676,6 +739,7 @@ function setControlsRefs(id, controls) {
   else if (id === 'readingroom') readingroomControls = controls;
   else if (id === 'lounge') loungeControls = controls;
   else if (id === 'infirmary') infirmaryControls = controls;
+  else if (id === 'arcade') arcadeControls = controls;
   else if (id === 'residence') {
     residenceControls = controls;
     corridorControls = controls;
@@ -705,6 +769,191 @@ function markSceneReady(id) {
 }
 
 /** Builds a room if it is not already in the pool and returns it. */
+/* --- Generic furniture investigation hotspots --------------------- */
+
+const HOTSPOT_RULES = Object.freeze([
+  { match: /^single-bed$/i, label: '床铺', text: '床铺整理得很整齐，被角没有一丝褶皱。', detail: '枕边有一道浅浅的压痕，像有人在这里坐过。' },
+  { match: /^desk-and-props$/i, label: '书桌', text: '书桌上摆着旧台灯、笔记本和一只笔筒。', detail: '笔记本的最后一页被撕掉了。' },
+  { match: /^wall-gallery$/i, label: '墙上的画', text: '三幅画框挂在墙上，画的是学园的徽记和空白的画布。', detail: '其中一幅画背后似乎有轻微的划痕。' },
+  { match: /^sealed-window-assembly$/i, label: '窗户与窗帘', text: '窗帘拉得严严实实，窗户被木板封死了。', detail: '木板钉得很牢，缝里漏不进一点风。' },
+  { match: /^air-conditioner$/i, label: '空调', text: '空调还在低声运转，出风口有一点凉意。' },
+  { match: /^air-vent$/i, label: '通风口', text: '通风口的格栅上积着一层薄灰。' },
+  { match: /^crt-and-cctv$|^surveillance-rig$|^crt-monitor$/i, label: '监控屏幕', text: 'CRT 屏幕里映着房间的角落。', detail: '画面偶尔跳一下，像是接触不良。' },
+  { match: /^pendant-lamp$/i, label: '吊灯', text: '吊灯罩里积着细小的飞虫。' },
+  { match: /^entry-rug$/i, label: '门口地毯', text: '地毯边缘沾着一点干掉的泥。' },
+  { match: /^pendulum-clock$/i, label: '挂钟', text: '钟摆还在缓慢摆动。', detail: '钟面停在十点十分。' },
+  { match: /^wall-crt-monitor$|^floor-crt-monitor$|^cold-store-wall-crt$/i, label: '监控屏幕', text: '屏幕亮着，画面里是空荡荡的房间。' },
+  { match: /^evaporator-fan$/i, label: '蒸发器', text: '冷库的蒸发器发出低低的嗡鸣。' },
+  { match: /^garbage-monitor$/i, label: '监视器', text: '监视器上落着灰，画面有些发白。' },
+  { match: /^garbage-recorder$/i, label: '录音机', text: '一台旧录音机，磁带还在缓慢转动。', detail: '按下播放键，只有沙沙的底噪。' },
+  { match: /^garbage-cables$/i, label: '电缆堆', text: '墙边堆着一团缠在一起的电缆。' },
+  { match: /^garbage-tin-dustpan$|^garbage-dustpan$/i, label: '簸箕', text: '簸箕里还剩着一点碎屑。' },
+  { match: /^garbage-bin-bin\.a$/i, label: '工业垃圾桶', text: '工业垃圾桶的盖子没有盖严。' },
+  { match: /^coat-rack$/i, label: '衣帽架', text: '衣帽架上挂着几件旧外套。' },
+  { match: /^globe-meridian$|^globe-spin$/i, label: '地球仪', text: '地球仪的轴有些歪，海面被磨得发白。' },
+  { match: /^wall-clock$/i, label: '挂钟', text: '挂钟的秒针走得很慢。' },
+  { match: /^fan\./i, label: '吊扇', text: '吊扇在头顶慢慢转着。' },
+  { match: /^storage-camera-head$|^storage-camera-casing$/i, label: '监控摄像头', text: '摄像头的红点一闪一闪。' },
+]);
+
+const HOTSPOT_SKIP = /wardrobe|shoe-cabinet|sideboard|toolbox|light-switch|readingroom-light-switch|door|gate|reader|curtain|cabinet|waste-bin|ladder|bin\.b|storage-switch|garbage-switch/i;
+
+const MANUAL_HOTSPOTS = Object.freeze({
+  dining: [
+    { label: '餐桌', text: '绿白格桌布上摆着餐具。', detail: '餐具摆得很整齐，但没有人用过。', center: [3.1, 0.78, -3.4], size: [2.6, 1.6, 2.2] },
+    { label: '餐桌', text: '桌布上有一小片水渍。', detail: '水渍已经干了，边缘发白。', center: [-3.1, 0.78, 3.4], size: [2.6, 1.6, 2.2] },
+    { label: '窗边餐桌', text: '靠窗的桌子被阳光照得发亮。', center: [9.3, 0.78, 3.4], size: [2.6, 1.6, 2.2] },
+    { label: '餐厅植物', text: '盆栽的叶子被擦得很干净。', center: [13.8, 1.0, 0], size: [1.4, 2.0, 1.4] },
+  ],
+  kitchen: [
+    { label: '中央料理岛', text: '料理岛上的不锈钢台面映着灯光。', detail: '台面有一道新划痕。', center: [0, 0.92, 0], size: [3.2, 1.3, 1.4] },
+    { label: '灶台', text: '灶台上的锅具已经冷透了。', center: [-4.6, 0.95, 0], size: [1.6, 1.4, 7.5] },
+    { label: '水槽', text: '水槽里还挂着几滴水。', center: [4.6, 0.95, 0], size: [1.6, 1.4, 7.5] },
+    { label: '备餐台', text: '备餐台上整齐地码着几只盘子。', center: [0, 0.95, 8.4], size: [7.0, 1.4, 1.4] },
+  ],
+  coldstore: [
+    { label: '左侧货架', text: '货架上码着贴了标签的箱子。', detail: '其中一只箱子的封条被撕开过。', center: [-1.05, 1.0, 0], size: [0.7, 2.2, 4.8] },
+    { label: '右侧货架', text: '货架上结着一层薄霜。', center: [1.05, 1.0, 0], size: [0.7, 2.2, 4.8] },
+    { label: '冷库推车', text: '推车上放着几只空筐。', center: [0, 0.5, 2.0], size: [1.0, 1.1, 1.2] },
+  ],
+  storage: [
+    { label: '五层钢架', text: '钢架上塞满了清洁用品和纸箱。', detail: '最上层的箱子没有贴标签。', center: [-0.82, 1.0, 0], size: [0.7, 2.2, 3.8] },
+    { label: '杂物堆', text: '墙角的杂物堆得快要碰到天花板。', detail: '袋子后面好像压着什么东西。', center: [0.65, 0.6, 1.2], size: [0.9, 1.2, 1.6] },
+    { label: '纸箱', text: '纸箱受潮变软了，箱口敞着。', center: [0.55, 0.35, -1.2], size: [0.8, 0.7, 0.8] },
+  ],
+  garbage: [
+    { label: '垃圾袋堆', text: '垃圾袋堆在墙边，散出一股闷味。', detail: '最上面的袋子没有扎紧。', center: [-1.45, 0.45, 0.5], size: [1.5, 1.1, 3.0] },
+    { label: '工业垃圾桶', text: '两只工业垃圾桶并排停着。', detail: '桶盖边缘沾着深色的污渍。', center: [1.65, 0.9, -0.8], size: [1.2, 1.8, 2.6] },
+    { label: '置物架', text: '生锈的置物架上挂着几样工具。', center: [-1.5, 1.2, -2.1], size: [1.0, 1.8, 1.4] },
+  ],
+  readingroom: [
+    { label: '阅览桌', text: '阅览桌上摊着几本翻开的书。', detail: '书页间夹着一张空白的借书卡。', center: [0, 0.8, 0], size: [3.4, 1.3, 2.0] },
+    { label: '书架', text: '书架上的书按编号排得很整齐。', center: [-2.5, 1.2, -0.8], size: [1.0, 2.2, 4.0] },
+    { label: '阅读灯', text: '绿色的阅读灯罩上有一道裂纹。', center: [2.0, 1.0, -2.0], size: [0.8, 1.2, 0.8] },
+  ],
+  lounge: [
+    { label: '沙发区', text: '沙发上的靠垫被压出了浅坑。', detail: '缝隙里掉着一枚硬币。', center: [0, 0.55, 0], size: [8.0, 1.3, 4.0] },
+    { label: '茶几', text: '茶几上摆着几只空杯子。', center: [5.2, 0.55, 0], size: [3.0, 1.2, 3.0] },
+    { label: '休息区绿植', text: '绿植的叶尖有一点发黄。', center: [-8.0, 1.0, 2.8], size: [1.6, 2.2, 1.6] },
+  ],
+  infirmary: [
+    { label: '病床', text: '病床的床单换得很整齐。', detail: '床头的病历夹是空的。', center: [0, 0.6, -2.0], size: [2.0, 1.0, 3.0] },
+    { label: '病床', text: '床边的帘子拉了一半。', center: [0, 0.6, 2.0], size: [2.0, 1.0, 3.0] },
+    { label: '医疗推车', text: '推车上放着消毒水和棉签。', center: [2.0, 0.8, -1.0], size: [1.0, 1.2, 1.4] },
+  ],
+  residence: [
+    { label: '走廊长椅', text: '长椅的漆面被磨得发亮。', center: [46.0, 0.5, 15.0], size: [3.0, 1.0, 1.2] },
+  ],
+  arcade: [
+    { label: '北墙街机排', text: '五台新机台并排亮着，摇杆和按键的背光颜色各不相同。', detail: '每台前面都摆着一张干净的街机凳。', center: [-4.2, 1.0, -4.55], size: [5.2, 1.85, 1.0] },
+    { label: '岛式街机排', text: '这一排街机的背面也缠着霓虹灯带，漆面没有一丝划痕。', center: [0.8, 1.0, 1.86], size: [5.2, 1.85, 1.0] },
+    { label: '西墙街机', text: '西墙的街机外壳是刚做好的亮面漆，屏幕稳定地亮着。', detail: '摇杆回中利落，没有使用留下的油光。', center: [-8.7, 1.0, -1.4], size: [1.1, 1.85, 4.6] },
+    { label: '跳舞机', text: '金属扶手只围在两侧和后侧，正前方留出一个出入口。', detail: '踏板四角的指示灯一轮一轮地亮。', center: [-4.72, 1.25, -2.02], size: [2.2, 2.7, 2.5] },
+    { label: '赛车模拟器', text: '两套赛车模拟器的座椅、方向盘、排挡和踏板都像刚装好。', detail: '座舱里没有横杆穿过座椅。', center: [3.3, 1.0, -3.1], size: [4.2, 1.75, 2.2] },
+    { label: '抓娃娃机', text: '玻璃门做了磨砂处理，看不清里面的奖品。', detail: '只能看到一团团被玻璃柔化的颜色。', center: [8.9, 1.0, -1.3], size: [1.2, 2.1, 4.1] },
+    { label: '复古点唱机', text: '弧形外壳里透出暖色的光，一张黑胶唱片和唱臂清晰可见。', detail: '唱片纹路在玻璃后面慢慢转。', center: [-1.2, 0.95, 4.4], size: [1.4, 1.9, 1.0] },
+    { label: '皮沙发', text: '两张沙发的皮面平整，靠枕摆得整整齐齐。', center: [-4.86, 0.55, 4.65], size: [2.8, 1.1, 1.2] },
+    { label: '金属茶几', text: '茶几上摆着空易拉罐、一叠干净杯垫和一个空瓶。', center: [-4.86, 0.5, 3.28], size: [1.4, 0.9, 0.95] },
+    { label: '收银台', text: '收银台上没有价目表，显示器屏幕端正地朝向柜台外。', center: [8.2, 1.15, 4.25], size: [2.3, 1.5, 1.0] },
+    { label: '监控墙', text: '三台 CRT 挂在同一只角钢架子上，红色指示灯一起一伏。', detail: '画面里能看到正门、两侧机列和收银台。', center: [9.0, 2.38, 4.6], size: [1.3, 1.5, 1.1] },
+    { label: '正门', text: '厚重的金属防爆门关着，门头霓虹灯把地面照成粉红色。', center: [4.8, 1.5, 5.2], size: [2.8, 2.9, 0.5] },
+  ],
+});
+
+function addHotspotProxy(instance, spot) {
+  if (!instance?.scene || !spot) return;
+  const geometry = new THREE.BoxGeometry(
+    Math.max(0.08, spot.size?.[0] ?? 0.2),
+    Math.max(0.08, spot.size?.[1] ?? 0.2),
+    Math.max(0.08, spot.size?.[2] ?? 0.2),
+  );
+  const material = new THREE.MeshBasicMaterial({
+    transparent: true,
+    opacity: 0,
+    depthWrite: false,
+    depthTest: false,
+    colorWrite: false,
+    /* 射线检测仍会命中 Mesh；把材质本身从渲染 pass 里摘掉，
+       避免每块调查代理都占一次 draw call。 */
+    visible: false,
+  });
+  const proxy = new THREE.Mesh(geometry, material);
+  proxy.position.set(spot.center?.[0] ?? 0, spot.center?.[1] ?? 0, spot.center?.[2] ?? 0);
+  proxy.name = `hotspot:${spot.id}`;
+  proxy.userData.hotspotId = spot.id;
+  proxy.renderOrder = -10;
+  proxy.frustumCulled = false;
+  proxy.updateMatrixWorld(true);
+  instance.scene.add(proxy);
+  spot.kind = 'hotspot';
+  spot.meshes = [proxy];
+  instance.hotspotMeshes.push(proxy);
+  instance.hotspotById.set(spot.id, spot);
+}
+
+function installSceneHotspots(id, instance) {
+  if (!instance?.scene) return;
+  instance.hotspotMeshes = [];
+  instance.hotspotById = new Map();
+
+  // Named groups still present after static batching are accurate hotspots.
+  const candidates = [];
+  instance.scene.traverse((object) => {
+    if (!object.isGroup || !object.name || HOTSPOT_SKIP.test(object.name)) return;
+    const rule = HOTSPOT_RULES.find((entry) => entry.match.test(object.name));
+    if (rule) candidates.push({ group: object, rule, name: object.name });
+  });
+
+  const isAncestor = (parent, child) => {
+    let pointer = child.parent;
+    while (pointer) {
+      if (pointer === parent) return true;
+      pointer = pointer.parent;
+    }
+    return false;
+  };
+
+  const visibleCandidates = candidates.filter((candidate) => !candidates.some(
+    (other) => other !== candidate && isAncestor(other.group, candidate.group),
+  ));
+
+  visibleCandidates.forEach((candidate, index) => {
+    const box = new THREE.Box3().setFromObject(candidate.group);
+    if (box.isEmpty()) return;
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const maxSize = Math.max(size.x, size.y, size.z);
+    const minSize = Math.min(size.x, size.y, size.z);
+    if (maxSize > 10 || maxSize < 0.1) return;
+    const duplicate = [...instance.hotspotById.values()].some((existing) => (
+      existing.label === candidate.rule.label
+      && Math.hypot(
+        existing.center[0] - center.x,
+        existing.center[1] - center.y,
+        existing.center[2] - center.z,
+      ) < 1.2
+    ));
+    if (duplicate) return;
+    addHotspotProxy(instance, {
+      id: `auto:${id}:${index}`,
+      label: candidate.rule.label,
+      text: candidate.rule.text,
+      detail: candidate.rule.detail || '',
+      thought: true,
+      center: [center.x, center.y, center.z],
+      size: [Math.max(0.12, size.x), Math.max(0.12, size.y), Math.max(0.12, size.z)],
+    });
+  });
+
+  (MANUAL_HOTSPOTS[id] || []).forEach((spot, index) => {
+    addHotspotProxy(instance, {
+      ...spot,
+      id: `manual:${id}:${index}`,
+      thought: true,
+    });
+  });
+}
+
 function ensureScene(name) {
   const id = normalizeSceneId(name);
   const existing = residentScenes.get(id);
@@ -723,6 +972,7 @@ function ensureScene(name) {
   }
 
   instance?.scene?.updateMatrixWorld?.(true);
+  installSceneHotspots(id, instance);
   setSceneRefs(id, instance);
 
   const controls = ensureControl(id);
@@ -1088,7 +1338,12 @@ function activateSceneControls(id) {
 async function transitionToScene(nextName, label, spawnOverride = null) {
   const next = normalizeSceneId(nextName);
   if (!state.ready || state.transitioning || state.active === next) return;
-  if (state.manualOpen) setManualOpen(false, { restoreFocus: false });
+  if (state.dialogueOpen) closeDialogue({ restoreView: false });
+  if (state.doorFocus) {
+    state.doorFocus = null;
+    document.body.classList.remove('is-door-focus');
+  }
+  if (state.controlsOpen) toggleControlsOverlay(false);
   state.transitioning = true;
   state.recenter = null;
   state.hovered = null;
@@ -1192,6 +1447,8 @@ function look(deltaX, deltaY, sensitivity) {
     corridorControls.look(deltaX, deltaY, sensitivity);
   } else if (state.active === 'residence') {
     residenceControls.look(deltaX, deltaY, sensitivity);
+  } else if (state.active === 'arcade') {
+    arcadeControls.look(deltaX, deltaY, sensitivity);
   } else {
     dormYaw -= deltaX * sensitivity;
     dormPitch = clamp(dormPitch - deltaY * sensitivity, -Math.PI / 2 + 0.075, Math.PI / 2 - 0.075);
@@ -1252,6 +1509,11 @@ function recenterView() {
     markHoverDirty();
     return;
   }
+  if (state.active === 'arcade') {
+    if (arcadeControls.recenter()) showToast('视野回正', 700);
+    markHoverDirty();
+    return;
+  }
   if (!dormHome) return;
   const deltaYaw = shortestAngle(dormHome.yaw - dormYaw);
   const deltaPitch = dormHome.pitch - dormPitch;
@@ -1303,56 +1565,1048 @@ function setFrozen(value, announce = false) {
   if (infirmaryControls) infirmaryControls.setFrozen(state.frozen);
   if (corridorControls) corridorControls.setFrozen(state.frozen);
   if (residenceControls) residenceControls.setFrozen(state.frozen);
+  if (arcadeControls) arcadeControls.setFrozen(state.frozen);
   document.body.classList.toggle('is-view-frozen', state.frozen);
-  if (announce) showToast(state.frozen ? '视线已固定 · 右键解锁' : '视线已解锁', 1200);
+  if (announce) showToast(state.frozen ? '视线已固定' : '视线已解锁', 1200);
   markHoverDirty();
 }
 
-/* --- Field manual overlay (H / ESC) ------------------------------- */
+/* 旧版「操作手册」浮层已由 controls-overlay 取代；见 toggleControlsOverlay()。 */
 
-function setManualOpen(open, { restoreFocus = true } = {}) {
-  const next = Boolean(open);
-  if (!howto || state.manualOpen === next) return;
-  state.manualOpen = next;
+/* --- Investigation dialogue / door focus / V3 interaction FX ------ */
 
-  if (next) {
-    manualReturnFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    manualPreviousFrozen = state.frozen;
-    if (document.pointerLockElement) document.exitPointerLock?.();
-    state.dragging = false;
-    document.body.classList.remove('is-dragging', 'can-interact');
-    disableWalkingControls();
-    setFrozen(true, false);
-    setPromptItem(null);
-    document.body.classList.add('is-manual-open');
-    document.body.classList.remove('is-cursor-visible');
-    if (uiLayer) uiLayer.inert = true;
-    if (coordHud) coordHud.inert = true;
-    if (canvas) canvas.inert = true;
-    howto.hidden = false;
-    howto.setAttribute('aria-hidden', 'false');
-    howto.classList.add('is-open');
-    howtoClose?.focus({ preventScroll: true });
-  } else {
-    howto.classList.remove('is-open');
-    howto.hidden = true;
-    howto.setAttribute('aria-hidden', 'true');
-    document.body.classList.remove('is-manual-open');
-    if (uiLayer) uiLayer.inert = false;
-    if (coordHud) coordHud.inert = false;
-    if (canvas) canvas.inert = false;
-    if (state.ready && !state.transitioning) {
-      activateSceneControls(state.active);
-      setFrozen(manualPreviousFrozen, false);
-    } else {
-      setFrozen(false, false);
-    }
-    if (restoreFocus && manualReturnFocus && document.contains(manualReturnFocus)) {
-      manualReturnFocus.focus({ preventScroll: true });
-    }
-    manualReturnFocus = null;
+function isDoorLike(item) {
+  if (!item) return false;
+  const id = String(item.id || '');
+  const label = String(item.label || '');
+  return Boolean(
+    item.portal
+    || item.sceneId
+    || item.choice === 'stair'
+    || id.startsWith('door.')
+    || id.startsWith('portal.')
+    || id.startsWith('transit.')
+    || id.startsWith('elevator.')
+    || id === 'storage.n'
+    || /淋浴室|厕所|电梯/.test(label)
+  );
+}
+/** Cheap sliding/pull cabinet doors, drawers and lids open directly —
+ *  no "open / leave" question.  Doors, curtains, beds, piles and other
+ *  scene props still use the 七海千秋 dialogue. */
+function isSimpleContainer(item) {
+  if (!item) return false;
+  if (item.kind === 'hotspot' || isDoorLike(item)) return false;
+  const id = String(item.id || '');
+  return /(drawer|wardrobe-door|shoe-cabinet-door|sideboard\.(door|drawer)|cabinet\.(glass|drawer)|gate\.|storage-toolbox|toolbox|waste\.bin|bin\.)/.test(id);
+}
+
+function captureFocusView() {
+  if (state.active === 'dorm') {
+    return {
+      x: camera.position.x,
+      y: camera.position.y,
+      z: camera.position.z,
+      yaw: camera.rotation.y,
+      pitch: camera.rotation.x,
+      mode: 'dorm',
+    };
+  }
+  const controls = currentControls();
+  const view = controls?.getView?.();
+  if (!view) return null;
+  return {
+    x: view.x,
+    y: view.y,
+    z: view.z,
+    yaw: view.yaw,
+    pitch: view.pitch,
+    mode: 'walk',
+  };
+}
+
+function applyFocusPose(pose) {
+  if (!pose) return;
+  if (state.active === 'dorm') {
+    dormYaw = pose.yaw;
+    dormPitch = clamp(pose.pitch, -Math.PI / 2 + 0.075, Math.PI / 2 - 0.075);
+    camera.position.set(pose.x, pose.y, pose.z);
+    camera.rotation.set(dormPitch, dormYaw, 0, 'YXZ');
+    return;
+  }
+  const controls = currentControls();
+  if (!controls) return;
+  controls.setView({
+    x: pose.x,
+    z: pose.z,
+    yaw: pose.yaw,
+    pitch: pose.pitch,
+  });
+}
+
+function computeDoorFocusPose(item) {
+  const roots = (item?.hitRoots || []).filter(Boolean);
+  if (!roots.length || !camera) return null;
+  const box = new THREE.Box3();
+  for (const root of roots) {
+    root.updateWorldMatrix?.(true, true);
+    box.expandByObject(root);
+  }
+  if (box.isEmpty()) return null;
+  const center = box.getCenter(new THREE.Vector3());
+  const dx = camera.position.x - center.x;
+  const dz = camera.position.z - center.z;
+  const length = Math.hypot(dx, dz);
+  const ux = length > 0.15 ? dx / length : 0;
+  const uz = length > 0.15 ? dz / length : 1;
+  const distance = 1.35;
+  const x = center.x + ux * distance;
+  const z = center.z + uz * distance;
+  const eyeY = clamp(center.y + 0.45, 1.35, 1.7);
+  const yaw = Math.atan2(-(center.x - x), -(center.z - z));
+  const horizontal = Math.max(0.2, Math.hypot(center.x - x, center.z - z));
+  const pitch = clamp(Math.atan2(center.y - eyeY, horizontal), -0.55, 0.55);
+  return { x, y: eyeY, z, yaw, pitch };
+}
+
+function lerpFocusPose(a, b, t) {
+  return {
+    x: a.x + (b.x - a.x) * t,
+    y: a.y + (b.y - a.y) * t,
+    z: a.z + (b.z - a.z) * t,
+    yaw: a.yaw + shortestAngle(b.yaw - a.yaw) * t,
+    pitch: a.pitch + (b.pitch - a.pitch) * t,
+  };
+}
+
+function beginDoorFocus(item) {
+  if (!camera || state.dialogueOpen || state.doorFocus) return false;
+  const end = computeDoorFocusPose(item);
+  const saved = captureFocusView();
+  if (!end || !saved) {
+    openDoorDialogue(item);
+    return true;
+  }
+
+  state.doorFocus = {
+    item,
+    saved,
+    start: { ...saved },
+    end,
+    phase: 'in',
+    t: 0,
+    duration: 0.18,
+    opened: false,
+    after: null,
+  };
+  state.dragging = false;
+  state.hovered = item;
+  setPromptItem(null);
+  disableWalkingControls();
+  setFrozen(true, false);
+  document.body.classList.add('is-door-focus');
+  applyFocusPose(saved);
+  markHoverDirty();
+  return true;
+}
+
+function startDoorRestore(after = null) {
+  const focus = state.doorFocus;
+  if (!focus) {
+    if (after) after();
+    return;
+  }
+  focus.phase = 'out';
+  focus.t = 0;
+  focus.duration = 0.16;
+  focus.start = captureFocusView() || focus.end;
+  focus.end = focus.saved;
+  focus.after = after;
+}
+
+function finishDoorFocus() {
+  const focus = state.doorFocus;
+  if (!focus) return;
+  const after = focus.after;
+  state.doorFocus = null;
+  document.body.classList.remove('is-door-focus');
+  if (state.ready && !state.transitioning) {
+    activateSceneControls(state.active);
+    setFrozen(false, false);
+    canvas?.focus({ preventScroll: true });
   }
   markHoverDirty();
+  if (after) after();
+}
+
+function updateDoorFocus(dt) {
+  const focus = state.doorFocus;
+  if (!focus) return;
+  if (focus.phase === 'hold') {
+    applyFocusPose(focus.end);
+    return;
+  }
+  focus.t = Math.min(1, focus.t + dt / focus.duration);
+  const eased = focus.t * focus.t * (3 - 2 * focus.t);
+  applyFocusPose(lerpFocusPose(focus.start, focus.end, eased));
+  if (focus.t >= 1) {
+    applyFocusPose(focus.end);
+    if (focus.phase === 'in') {
+      focus.phase = 'hold';
+      if (!focus.opened) {
+        focus.opened = true;
+        openDoorDialogue(focus.item);
+      }
+    } else if (focus.phase === 'out') {
+      finishDoorFocus();
+    }
+  }
+}
+
+function openDoorDialogue(item) {
+  const label = item.label || '这扇门';
+  const tabletLocked = Boolean(item.requiresTablet) && !isTabletUnlocked();
+  const locked = Boolean(item.locked) || tabletLocked;
+  const portal = Boolean(item.portal || item.sceneId || item.choice === 'stair'
+    || item.id === 'storage.n' || String(item.id).startsWith('portal.') || String(item.id).startsWith('transit.'));
+
+  if (locked) {
+    openDialogue({
+      kind: 'door',
+      item,
+      name: '内心',
+      role: 'INNER VOICE',
+      thought: true,
+      text: tabletLocked
+        ? '门禁没有反应……也许需要刷学生平板。'
+        : '门锁着……似乎打不开，去其他地方看看吧。',
+      choices: [{ label: '取消', action: 'leave' }],
+    });
+    return;
+  }
+
+  if (item.choice === 'stair') {
+    openDialogue({
+      kind: 'door',
+      item,
+      name: '七海千秋',
+      role: 'STAIR CHECK',
+      thought: false,
+      text: '楼梯间的黑屏已经接通投影。要去哪里？',
+      choices: [
+        { label: '礼堂', action: 'stair', target: 'auditorium' },
+        { label: '1F', action: 'stair', target: 'floor1' },
+        { label: '取消', action: 'leave' },
+      ],
+    });
+    return;
+  }
+
+  const stairCheck = item.choice === 'stair';
+  const leavingRoom = item.sceneId === 'residence' && state.active !== 'residence';
+  const enterLabel = leavingRoom ? '离开' : '进入';
+  openDialogue({
+    kind: 'door',
+    item,
+    name: '七海千秋',
+    role: stairCheck ? 'STAIR CHECK' : 'DOOR CHECK',
+    thought: false,
+    text: stairCheck
+      ? '楼梯间的黑屏已经接通投影。要去哪里？'
+      : leavingRoom
+        ? `要离开这里，前往「${label}」吗？`
+        : `要进入「${label}」吗？`,
+    choices: [
+      { label: enterLabel, action: 'enter' },
+      { label: '取消', action: 'leave' },
+    ],
+  });
+}
+
+function openFurnitureDialogue(item) {
+  if (!item) return;
+  if (item.kind === 'hotspot') {
+    openHotspotDialogue(item);
+    return;
+  }
+  const tabletLocked = Boolean(item.requiresTablet) && !isTabletUnlocked();
+  if (item.locked || tabletLocked) {
+    openDialogue({
+      kind: 'furniture',
+      item,
+      name: '内心',
+      role: 'INNER VOICE',
+      thought: true,
+      text: tabletLocked ? '这里需要学生平板才能打开。' : '好像打不开……去别处看看吧。',
+      choices: [{ label: '取消', action: 'leave' }],
+    });
+    return;
+  }
+  const closing = Boolean(item.open || item.target > 0.5);
+  openDialogue({
+    kind: 'furniture',
+    item,
+    name: '七海千秋',
+    role: 'FURNITURE LOG',
+    thought: false,
+    text: `要${closing ? '关闭' : '打开'}「${item.label}」吗？`,
+    choices: [
+      { label: closing ? '关闭' : '打开', action: 'toggle' },
+      { label: '取消', action: 'leave' },
+    ],
+  });
+}
+
+function openHotspotDialogue(spot) {
+  const detail = spot.detail || '';
+  const choices = detail
+    ? [{ label: '查看', action: 'detail' }, { label: '取消', action: 'leave' }]
+    : [{ label: '取消', action: 'leave' }];
+  openDialogue({
+    kind: 'hotspot',
+    item: spot,
+    name: '七海千秋',
+    role: 'SCENE NOTE',
+    thought: spot.thought !== false,
+    text: spot.text || `${spot.label}……看起来没有什么特别的。`,
+    choices,
+  });
+}
+
+function pushDialogueHistory() {
+  const entry = state.dialogue;
+  if (!entry) return;
+  dialogueHistoryEntries.push({
+    name: entry.name || '七海千秋',
+    text: entry.text || '',
+    thought: Boolean(entry.thought),
+  });
+  if (dialogueHistoryEntries.length > 40) dialogueHistoryEntries.shift();
+}
+
+function openDialogue(config) {
+  if (!dialogue || !config) return;
+  state.dialogueHadPointerLock = document.pointerLockElement === canvas;
+  if (document.pointerLockElement) document.exitPointerLock?.();
+  state.dialogueOpen = true;
+  state.dialogue = {
+    ...config,
+    source: config.source || config.item?.id || config.item?.label || 'scene',
+    selected: 0,
+    pages: 1,
+    page: 1,
+  };
+  dialogueHistoryEntries = [];
+  state.dragging = false;
+  state.hovered = state.hovered || config.item;
+  disableWalkingControls();
+  setFrozen(true, false);
+  setPromptItem(null);
+  document.body.classList.add('is-dialogue-open');
+  document.body.classList.remove('can-interact', 'is-dragging');
+  dialogue.hidden = false;
+  dialogue.setAttribute('aria-hidden', 'false');
+  dialogue.dataset.source = state.dialogue.source;
+  pushDialogueHistory();
+  renderDialogue();
+  if (dialogueEditor && !dialogueEditor.hidden) syncEditorFromDialogue();
+  markHoverDirty();
+}
+
+function renderDialogue() {
+  const entry = state.dialogue;
+  if (!entry || !dialogueText || !dialogueOptions) return;
+  if (dialogueName) dialogueName.textContent = entry.name || '七海千秋';
+  if (dialogueRole) dialogueRole.textContent = entry.role || 'INVESTIGATION LOG';
+  dialogueText.textContent = entry.text || '';
+  dialogueText.classList.toggle('is-thought', Boolean(entry.thought));
+
+  dialogueOptions.innerHTML = '';
+  const choices = entry.choices || [];
+  dialogueOptions.hidden = choices.length === 0;
+  choices.forEach((choice, index) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = `dialogue-option${index === entry.selected ? ' is-selected' : ''}`;
+    button.dataset.index = String(index);
+    button.setAttribute('role', 'option');
+    button.setAttribute('aria-selected', index === entry.selected ? 'true' : 'false');
+    const number = document.createElement('span');
+    number.className = 'option-no';
+    number.textContent = String(index + 1).padStart(2, '0');
+    const label = document.createElement('span');
+    label.className = 'option-label';
+    label.textContent = choice.label;
+    button.append(number, label);
+    button.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      if (!state.dialogue) return;
+      state.dialogue.selected = index;
+      confirmDialogue();
+    });
+    dialogueOptions.append(button);
+  });
+
+  if (dialoguePage) {
+    dialoguePage.textContent = `${entry.page || 1} / ${entry.pages || 1}`;
+  }
+  /* 每句台词（含「仔细看看」等分支）都同步到调试面板，避免显示上一句。 */
+  syncEditorFromDialogue();
+  updateEditorDiag();
+}
+
+function selectDialogueChoice(delta) {
+  const entry = state.dialogue;
+  if (!entry || !entry.choices?.length) return;
+  entry.selected = (entry.selected + delta + entry.choices.length) % entry.choices.length;
+  renderDialogue();
+}
+
+function setDialogueContent(text, { thought = false, choices = null, role = null } = {}) {
+  const entry = state.dialogue;
+  if (!entry) return;
+  entry.text = text;
+  entry.thought = Boolean(thought);
+  if (role) entry.role = role;
+  if (choices) {
+    entry.choices = choices;
+    entry.selected = 0;
+  }
+  pushDialogueHistory();
+  renderDialogue();
+}
+
+function confirmDialogue() {
+  const entry = state.dialogue;
+  if (!entry) return;
+  if (entry.choices?.length) {
+    const choice = entry.choices[entry.selected] || entry.choices[0];
+    handleDialogueChoice(choice);
+    return;
+  }
+  closeDialogue();
+}
+
+function handleDialogueChoice(choice) {
+  const entry = state.dialogue;
+  if (!entry) return;
+  const item = entry.item;
+  if (!choice) return;
+
+  if (choice.action === 'leave') {
+    closeDialogue();
+    return;
+  }
+  if (choice.action === 'stair') {
+    closeDialogue({
+      restoreView: false,
+      after: () => enterStairTarget(choice.target),
+    });
+    return;
+  }
+  if (choice.action === 'enter') {
+    const target = item;
+    closeDialogue({
+      restoreView: false,
+      after: () => performItemAction(target),
+    });
+    return;
+  }
+  if (choice.action === 'toggle') {
+    const target = item;
+    closeDialogue({
+      restoreView: true,
+      after: () => performItemAction(target),
+    });
+    return;
+  }
+  if (choice.action === 'detail') {
+    setDialogueContent(
+      item?.detail || '再靠近一点，也许能看得更清楚。',
+      {
+        thought: true,
+        role: 'INNER VOICE',
+        choices: [{ label: '取消', action: 'leave' }],
+      },
+    );
+    return;
+  }
+  closeDialogue();
+}
+
+function resumeAfterDialogue(after = null) {
+  if (state.ready && !state.transitioning) {
+    activateSceneControls(state.active);
+    setFrozen(false, false);
+    canvas?.focus({ preventScroll: true });
+  }
+  markHoverDirty();
+  if (after) after();
+}
+
+function closeDialogue({ restoreView = true, after = null } = {}) {
+  const resumeLook = state.dialogueHadPointerLock;
+  state.dialogueHadPointerLock = false;
+  if (!state.dialogueOpen) {
+    if (after) after();
+    return;
+  }
+  state.dialogueOpen = false;
+  state.dialogue = null;
+  if (dialogue) {
+    dialogue.hidden = true;
+    dialogue.setAttribute('aria-hidden', 'true');
+  }
+  if (dialogueOptions) dialogueOptions.innerHTML = '';
+  document.body.classList.remove('is-dialogue-open');
+  closeDialogueHistory(false);
+  // We intentionally release pointer lock while the dialogue is open so
+  // the options can be clicked.  Put it back on the same gesture that
+  // closes the dialogue, otherwise the mouse stops looking around until
+  // the player clicks the canvas again.
+  if (resumeLook && state.isFullscreen) tryPointerLock(false);
+
+  if (state.doorFocus && restoreView) {
+    startDoorRestore(after);
+  } else {
+    if (state.doorFocus && !restoreView) {
+      state.doorFocus = null;
+      document.body.classList.remove('is-door-focus');
+    }
+    resumeAfterDialogue(after);
+  }
+}
+
+function performItemAction(item) {
+  if (!item) return false;
+  const previous = state.hovered;
+  state.hovered = item;
+  const result = toggleHovered();
+  state.hovered = previous;
+  markHoverDirty();
+  return result;
+}
+
+function playInteractFx(x = state.pointerX, y = state.pointerY) {
+  if (!interactFx || !interactMark) return;
+  const px = Math.max(0, Math.min(window.innerWidth, Number.isFinite(x) ? x : window.innerWidth / 2));
+  const py = Math.max(0, Math.min(window.innerHeight, Number.isFinite(y) ? y : window.innerHeight / 2));
+  interactMark.style.left = `${px}px`;
+  interactMark.style.top = `${py}px`;
+  const top = interactFx.querySelector('.fx-top');
+  const bottom = interactFx.querySelector('.fx-bottom');
+  const right = interactFx.querySelector('.fx-right');
+  if (top) {
+    top.style.left = `${px}px`;
+    top.style.height = `${py}px`;
+  }
+  if (bottom) {
+    bottom.style.left = `${px}px`;
+    bottom.style.height = `${window.innerHeight - py}px`;
+  }
+  if (right) {
+    right.style.top = `${py}px`;
+    right.style.width = `${window.innerWidth - px}px`;
+  }
+  interactFx.classList.remove('is-playing');
+  void interactFx.offsetWidth;
+  interactFx.classList.add('is-playing');
+  window.clearTimeout(interactFxTimer);
+  interactFxTimer = window.setTimeout(() => interactFx.classList.remove('is-playing'), 220);
+}
+
+function handleInteract(x = state.pointerX, y = state.pointerY) {
+  if (state.dialogueOpen) {
+    confirmDialogue();
+    return true;
+  }
+  if (state.doorFocus) return false;
+  const item = state.hovered;
+  if (!item) return false;
+  playInteractFx(
+    state.isFullscreen ? window.innerWidth / 2 : x,
+    state.isFullscreen ? window.innerHeight / 2 : y,
+  );
+  if (isSimpleContainer(item)) {
+    performItemAction(item);
+    return true;
+  }
+  if (isDoorLike(item)) {
+    beginDoorFocus(item);
+    return true;
+  }
+  if (item.kind === 'hotspot') {
+    openHotspotDialogue(item);
+    return true;
+  }
+  openFurnitureDialogue(item);
+  return true;
+}
+
+function toggleControlsOverlay(force = null) {
+  if (!controlsOverlay) return;
+  const opening = force === null ? !state.controlsOpen : Boolean(force);
+  if (opening === state.controlsOpen) return;
+  state.controlsOpen = opening;
+  controlsOverlay.hidden = !state.controlsOpen;
+  controlsOverlay.setAttribute('aria-hidden', state.controlsOpen ? 'false' : 'true');
+  document.body.classList.toggle('is-controls-open', state.controlsOpen);
+  if (state.controlsOpen) {
+    /* 键位面板是模态的：打开期间停止环顾与调查，关闭后恢复原先的冻结状态。 */
+    controlsPreviousFrozen = state.frozen;
+    setPromptItem(null);
+    disableWalkingControls();
+    setFrozen(true, false);
+    controlsClose?.focus({ preventScroll: true });
+  } else {
+    /* 打开时禁用了行走控制，关闭必须显式恢复，否则玩家关掉面板后走不动。 */
+    if (state.ready && !state.transitioning) activateSceneControls(state.active);
+    setFrozen(controlsPreviousFrozen, false);
+  }
+  markHoverDirty();
+}
+
+/* --- Dialogue Lab: portrait placement + current-line tuning -------- */
+
+const PORTRAIT_SETTINGS_KEY = 'dsh-dialogue-lab-portrait-v1';
+const PORTRAIT_DEFAULTS = Object.freeze({ mode: 'left', scale: 1.06, x: 0, y: 0 });
+
+function normalizePortraitSettings(value) {
+  const mode = ['left', 'center', 'hidden'].includes(value?.mode) ? value.mode : PORTRAIT_DEFAULTS.mode;
+  const scale = Number.isFinite(Number(value?.scale)) ? Math.min(1.6, Math.max(0.8, Number(value.scale))) : PORTRAIT_DEFAULTS.scale;
+  const x = Number.isFinite(Number(value?.x)) ? Math.min(20, Math.max(-20, Number(value.x))) : 0;
+  const y = Number.isFinite(Number(value?.y)) ? Math.min(20, Math.max(-20, Number(value.y))) : 0;
+  return { mode, scale, x, y };
+}
+
+function readPortraitSettings() {
+  try {
+    return normalizePortraitSettings(JSON.parse(window.localStorage.getItem(PORTRAIT_SETTINGS_KEY) || 'null'));
+  } catch {
+    return { ...PORTRAIT_DEFAULTS };
+  }
+}
+
+function applyPortraitSettings(value) {
+  if (!dialogue) return null;
+  const settings = normalizePortraitSettings(value);
+  dialogue.classList.toggle('portrait-center', settings.mode === 'center');
+  dialogue.classList.toggle('portrait-hidden', settings.mode === 'hidden');
+  dialogue.style.setProperty('--portrait-scale', String(settings.scale));
+  dialogue.style.setProperty('--portrait-x', `${settings.x}px`);
+  dialogue.style.setProperty('--portrait-y', `${settings.y}px`);
+  return settings;
+}
+
+function savePortraitSettings(value) {
+  try {
+    window.localStorage.setItem(PORTRAIT_SETTINGS_KEY, JSON.stringify(normalizePortraitSettings(value)));
+  } catch {
+    // Local storage can be unavailable in private embeds; preview still works.
+  }
+}
+
+function portraitSettingsFromEditor() {
+  return normalizePortraitSettings({
+    mode: editorPortraitMode?.value,
+    scale: editorPortraitScale?.value,
+    x: editorOffsetX?.value,
+    y: editorOffsetY?.value,
+  });
+}
+
+function syncEditorFromDialogue({ force = false } = {}) {
+  if (!dialogueEditor || dialogueEditor.hidden) return;
+  /* 正在面板里打字时不要覆盖输入；打开新对话时才强制同步。 */
+  const focused = document.activeElement;
+  if (!force && focused && dialogueEditor.contains(focused)
+      && ['INPUT', 'TEXTAREA', 'SELECT'].includes(focused.tagName)) return;
+  const settings = readPortraitSettings();
+  if (editorPortraitMode) editorPortraitMode.value = settings.mode;
+  if (editorPortraitScale) editorPortraitScale.value = String(settings.scale);
+  if (editorOffsetX) editorOffsetX.value = String(settings.x);
+  if (editorOffsetY) editorOffsetY.value = String(settings.y);
+  const entry = state.dialogue;
+  if (editorName) editorName.value = entry?.name || '七海千秋';
+  if (editorRole) editorRole.value = entry?.role || '超高校级的游戏玩家';
+  if (editorText) editorText.value = entry?.text || '';
+  if (editorChoices) editorChoices.value = (entry?.choices || []).map((choice) => choice.label).join('\n');
+  if (editorThought) editorThought.checked = Boolean(entry?.thought);
+}
+
+function updatePortraitFromEditor() {
+  const settings = portraitSettingsFromEditor();
+  applyPortraitSettings(settings);
+  savePortraitSettings(settings);
+  if (editorStatus) editorStatus.textContent = `立绘 ${settings.mode} · ${Math.round(settings.scale * 100)}%`;
+}
+
+function applyDialogueFromEditor() {
+  if (!state.dialogue) {
+    if (editorStatus) editorStatus.textContent = '先打开一个互动对话';
+    return;
+  }
+  const entry = state.dialogue;
+  if (editorName) entry.name = editorName.value.trim() || '七海千秋';
+  if (editorRole) entry.role = editorRole.value.trim() || 'DIALOGUE';
+  if (editorText) entry.text = editorText.value;
+  if (editorChoices) {
+    const labels = editorChoices.value.split('\n').map((line) => line.trim()).filter(Boolean);
+    const previous = entry.choices || [];
+    /* 允许清空：留空即移除全部选项，方便单独调试纯台词。 */
+    entry.choices = labels.map((label, index) => ({
+      ...(previous[index] || { action: 'leave' }),
+      label,
+    }));
+    entry.selected = Math.min(entry.selected || 0, Math.max(0, entry.choices.length - 1));
+  }
+  if (editorThought) entry.thought = editorThought.checked;
+  renderDialogue();
+  if (editorStatus) editorStatus.textContent = '当前对话已应用';
+}
+
+/* ------------------------------------------------------------------ *
+ * 可直开的示例对话：?dlg=<id>、面板下拉、__DIALOGUE_DEBUG__.open() 共用。
+ * 选项只使用 detail / leave，不依赖真实场景物件，任何房间都能复现。
+ * ------------------------------------------------------------------ */
+
+const DIALOGUE_PRESETS = Object.freeze({
+  door: {
+    label: '门 · 三选项',
+    name: '七海千秋',
+    role: '超高校级的游戏玩家',
+    text: '这扇门……好像被谁从另一侧锁上了。要不要再检查一下门把手的痕迹？',
+    item: { detail: '门缝里透出的风带着一点铁锈味。这个时间点，应该没人来过才对。' },
+    choices: [
+      { label: '进入', action: 'detail' },
+      { label: '仔细看看', action: 'detail' },
+      { label: '取消', action: 'leave' },
+    ],
+  },
+  furniture: {
+    label: '家具 · 开合与查看',
+    name: '七海千秋',
+    role: 'INVESTIGATION LOG',
+    text: '柜门关得很整齐，但最下层有一道新鲜的擦痕。',
+    item: { detail: '擦痕的方向是从里往外的……像是有人从这里把什么东西拖了出去。' },
+    choices: [
+      { label: '打开柜门', action: 'detail' },
+      { label: '仔细看看', action: 'detail' },
+      { label: '离开', action: 'leave' },
+    ],
+  },
+  hotspot: {
+    label: '现场痕迹 · 分支台词',
+    name: '七海千秋',
+    role: '超高校级的游戏玩家',
+    text: '地板上有一小片反光。不蹲下来的话，大概会直接漏掉。',
+    item: { detail: '是碎掉的玻璃，边缘还沾着一点蓝色涂料。和这间房间的配色不一样。' },
+    choices: [
+      { label: '记录线索', action: 'detail' },
+      { label: '暂不处理', action: 'leave' },
+    ],
+  },
+  thought: {
+    label: '内心独白 · 蓝字',
+    name: '七海千秋',
+    role: 'INNER VOICE',
+    text: '（……如果那时候我没有停下来，是不是就不会变成这样了。）',
+    thought: true,
+    item: { detail: '（现在想这些也没用。先把能确认的东西一件件确认掉。）' },
+    choices: [
+      { label: '继续想', action: 'detail' },
+      { label: '回到现场', action: 'leave' },
+    ],
+  },
+  monologue: {
+    label: '长台词 · 溢出滚动',
+    name: '七海千秋',
+    role: '超高校级的游戏玩家',
+    text: '我把今天看到的东西按时间顺序排了一遍：早上门禁记录没有异常，厨房的灯是后来才开的，冷库地面的水痕却已经干了。'
+      + '\n也就是说，有人在我们到达之前，至少提前了半个小时进过这里。'
+      + '\n……而且那个人很清楚监控的盲区在哪。',
+    thought: false,
+    item: { detail: '（推理到这里，还缺一块最关键的东西。）' },
+    choices: [],
+  },
+});
+
+function buildDialoguePreset(id, textOverride = null) {
+  const key = Object.prototype.hasOwnProperty.call(DIALOGUE_PRESETS, id) ? id : 'door';
+  const { label, ...config } = DIALOGUE_PRESETS[key];
+  config.source = `preset:${key}`;
+  config.choices = (config.choices || []).map((choice) => ({ ...choice }));
+  config.item = { ...(config.item || {}) };
+  if (textOverride) config.text = textOverride;
+  return config;
+}
+
+function portraitIsLoaded() {
+  return Boolean(portraitImage && portraitImage.complete && portraitImage.naturalWidth > 0);
+}
+
+function rectOf(node) {
+  const el = typeof node === 'string' ? document.querySelector(node) : node;
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+}
+
+/** 各对话层的实时几何，供回归脚本与面板状态区读取。 */
+function dialogueLayout() {
+  return {
+    viewport: { w: window.innerWidth, h: window.innerHeight },
+    portrait: rectOf('.dialogue-portrait'),
+    portraitImage: rectOf(portraitImage),
+    box: rectOf(dialogueBox),
+    options: rectOf(dialogueOptions),
+    editor: rectOf(dialogueEditor),
+    history: rectOf(dialogueHistory),
+  };
+}
+
+function refreshPortraitStatus() {
+  if (portraitTag) {
+    const loaded = portraitIsLoaded();
+    portraitTag.textContent = loaded
+      ? `七海千秋 / ${portraitImage.naturalWidth}x${portraitImage.naturalHeight} / PORTRAIT`
+      : '立绘未加载 · 检查 assets/art/nanami-portrait.png';
+    portraitTag.classList.toggle('is-error', !loaded);
+  }
+  updateEditorDiag();
+}
+
+function updateEditorDiag() {
+  if (!editorDiag || !dialogueEditor || dialogueEditor.hidden) return;
+  const settings = readPortraitSettings();
+  const layout = dialogueLayout();
+  const fmt = (r) => (r ? `${r.x},${r.y} ${r.w}x${r.h}` : '—');
+  const entry = state.dialogue;
+  editorDiag.textContent = [
+    `VIEWPORT  ${layout.viewport.w} x ${layout.viewport.h}`,
+    `PORTRAIT  ${portraitIsLoaded()
+      ? `${portraitImage.naturalWidth}x${portraitImage.naturalHeight} OK`
+      : 'NOT LOADED'}  ${settings.mode} ${settings.scale.toFixed(2)} (${settings.x}, ${settings.y})`,
+    `BOX       ${fmt(layout.box)}`,
+    `OPTIONS   ${fmt(layout.options)}`,
+    `LAB       ${fmt(layout.editor)}${dialogueEditor.classList.contains('is-collapsed') ? ' [folded]' : ''}`,
+    `LINE      ${entry
+      ? `${entry.source} · ${(entry.choices || []).length} opts · ${dialogueHistoryEntries.length} log`
+      : 'closed'}`,
+  ].join('\n');
+}
+
+function syncLabBodyClass() {
+  if (!dialogueEditor) return;
+  const expanded = !dialogueEditor.hidden && !dialogueEditor.classList.contains('is-collapsed');
+  /* 面板展开时把对话选项挪到左侧，避免 z-index 95 的面板盖住它们。 */
+  document.body.classList.toggle('is-lab-open', expanded);
+}
+
+function setDialogueLabVisible(show) {
+  if (!dialogueEditor) return false;
+  const visible = Boolean(show);
+  dialogueEditor.hidden = !visible;
+  dialogueEditor.setAttribute('aria-hidden', visible ? 'false' : 'true');
+  syncLabBodyClass();
+  if (visible) {
+    syncEditorFromDialogue({ force: true });
+    refreshPortraitStatus();
+  }
+  return visible;
+}
+
+function setDialogueLabFolded(folded) {
+  if (!dialogueEditor) return;
+  const next = Boolean(folded);
+  dialogueEditor.classList.toggle('is-collapsed', next);
+  if (editorFold) {
+    editorFold.textContent = next ? '+' : '−';
+    editorFold.setAttribute('aria-label', next ? '展开调试面板' : '折叠调试面板');
+  }
+  syncLabBodyClass();
+  updateEditorDiag();
+}
+
+function setPortraitGrid(on) {
+  const next = Boolean(on);
+  document.body.classList.toggle('is-portrait-grid', next);
+  if (editorGrid) editorGrid.checked = next;
+  updateEditorDiag();
+}
+
+/** URL 直达：?edit=1 / ?dlg=door / ?dlg=thought&text=... / ?grid=1 */
+function applyDebugQuery() {
+  const labParam = params.get('edit') === '1' || params.get('dialogue-lab') === '1';
+  if (labParam) setDialogueLabVisible(true);
+  if (params.get('grid') === '1') setPortraitGrid(true);
+  const dlg = params.get('dlg');
+  if (dlg) openDialogue(buildDialoguePreset(dlg === '1' ? 'door' : dlg, params.get('text')));
+}
+
+/** 控制台 / CDP 调试入口，无需真的走到家具前即可复现任意对话。 */
+function installDialogueDebugApi() {
+  const api = {
+    presets: () => Object.entries(DIALOGUE_PRESETS).map(([id, preset]) => ({ id, label: preset.label })),
+    open: (preset = 'door', extra = {}) => {
+      const config = typeof preset === 'string'
+        ? buildDialoguePreset(preset, extra.text || null)
+        : { ...preset, source: preset.source || 'debug-api' };
+      if (extra.text && typeof preset !== 'string') config.text = extra.text;
+      openDialogue(config);
+      return api.state();
+    },
+    close: () => { closeDialogue(); return api.state(); },
+    confirm: () => { confirmDialogue(); return api.state(); },
+    select: (index) => {
+      const choices = state.dialogue?.choices || [];
+      if (choices.length) {
+        const n = Number(index) || 0;
+        state.dialogue.selected = ((n % choices.length) + choices.length) % choices.length;
+        renderDialogue();
+      }
+      return api.state();
+    },
+    state: () => ({
+      open: state.dialogueOpen,
+      source: state.dialogue?.source ?? null,
+      name: state.dialogue?.name ?? null,
+      role: state.dialogue?.role ?? null,
+      text: state.dialogue?.text ?? null,
+      thought: Boolean(state.dialogue?.thought),
+      choices: (state.dialogue?.choices || []).map((choice) => ({ ...choice })),
+      selected: state.dialogue?.selected ?? null,
+      history: dialogueHistoryEntries.slice(),
+      portrait: readPortraitSettings(),
+      portraitLoaded: portraitIsLoaded(),
+      labOpen: dialogueEditor ? !dialogueEditor.hidden : false,
+      labFolded: dialogueEditor?.classList.contains('is-collapsed') ?? false,
+      grid: document.body.classList.contains('is-portrait-grid'),
+      controlsOpen: state.controlsOpen,
+      frozen: state.frozen,
+      /* null 表示该场景是固定机位、没有行走控制器。 */
+      walkingControlsEnabled: controlPool.has(state.active)
+        ? Boolean(controlPool.get(state.active)?.enabled)
+        : null,
+      historyOpen: state.historyOpen,
+    }),
+    portrait: (settings) => {
+      const applied = applyPortraitSettings(settings);
+      if (applied) savePortraitSettings(applied);
+      syncEditorFromDialogue({ force: true });
+      updateEditorDiag();
+      return applied;
+    },
+    lab: (show = true) => setDialogueLabVisible(show),
+    fold: (folded = true) => setDialogueLabFolded(folded),
+    grid: (on = true) => setPortraitGrid(on),
+    layout: dialogueLayout,
+    history: () => dialogueHistoryEntries.slice(),
+    json: () => JSON.stringify({
+      url: window.location.href,
+      viewport: { w: window.innerWidth, h: window.innerHeight },
+      portrait: readPortraitSettings(),
+      portraitLoaded: portraitIsLoaded(),
+      layout: dialogueLayout(),
+      state: api.state(),
+    }, null, 2),
+  };
+  window.__DIALOGUE_DEBUG__ = api;
+  return api;
+}
+
+function initDialogueLab() {
+  applyPortraitSettings(readPortraitSettings());
+  if (!dialogueEditor) return;
+
+  editorPreset?.append(...Object.entries(DIALOGUE_PRESETS).map(([id, preset]) => {
+    const option = document.createElement('option');
+    option.value = id;
+    option.textContent = preset.label;
+    return option;
+  }));
+  if (editorPreset) editorPreset.value = 'door';
+
+  for (const control of [editorPortraitMode, editorPortraitScale, editorOffsetX, editorOffsetY]) {
+    control?.addEventListener('input', updatePortraitFromEditor);
+    control?.addEventListener('change', updatePortraitFromEditor);
+  }
+  editorApply?.addEventListener('click', applyDialogueFromEditor);
+  editorReset?.addEventListener('click', () => {
+    const settings = applyPortraitSettings({ ...PORTRAIT_DEFAULTS });
+    savePortraitSettings(settings);
+    syncEditorFromDialogue({ force: true });
+    if (editorStatus) editorStatus.textContent = '立绘已重置';
+    updateEditorDiag();
+  });
+  editorClose?.addEventListener('click', () => setDialogueLabVisible(false));
+  editorFold?.addEventListener('click', () => {
+    setDialogueLabFolded(!dialogueEditor.classList.contains('is-collapsed'));
+  });
+  editorOpenPreset?.addEventListener('click', () => {
+    const id = editorPreset?.value || 'door';
+    openDialogue(buildDialoguePreset(id));
+    if (editorStatus) editorStatus.textContent = `已打开示例对话：${id}`;
+  });
+  editorGrid?.addEventListener('change', () => setPortraitGrid(editorGrid.checked));
+  editorCopy?.addEventListener('click', async () => {
+    const text = (window.__DIALOGUE_DEBUG__ || installDialogueDebugApi()).json();
+    try {
+      await navigator.clipboard.writeText(text);
+      if (editorStatus) editorStatus.textContent = '配置 JSON 已复制';
+    } catch {
+      if (editorStatus) editorStatus.textContent = '复制失败，请查看控制台';
+      console.log(text);
+    }
+  });
+  portraitImage?.addEventListener('load', refreshPortraitStatus);
+  portraitImage?.addEventListener('error', refreshPortraitStatus);
+  window.addEventListener('resize', updateEditorDiag);
+  refreshPortraitStatus();
+}
+
+function renderDialogueHistory() {
+  if (!historyList) return;
+  historyList.innerHTML = '';
+  for (const entry of dialogueHistoryEntries) {
+    const row = document.createElement('div');
+    row.className = `history-entry${entry.thought ? ' is-thought' : ''}`;
+    const name = document.createElement('span');
+    name.className = 'history-name';
+    name.textContent = entry.name;
+    const text = document.createElement('p');
+    text.className = 'history-text';
+    text.textContent = entry.text;
+    row.append(name, text);
+    historyList.append(row);
+  }
+  historyList.scrollTop = historyList.scrollHeight;
+}
+
+function openDialogueHistory() {
+  if (!state.dialogueOpen || !dialogueHistory) return;
+  renderDialogueHistory();
+  state.historyOpen = true;
+  dialogueHistory.hidden = false;
+  dialogueHistory.setAttribute('aria-hidden', 'false');
+}
+
+function closeDialogueHistory(clear = true) {
+  state.historyOpen = false;
+  if (dialogueHistory) {
+    dialogueHistory.hidden = true;
+    dialogueHistory.setAttribute('aria-hidden', 'true');
+  }
+  if (clear && !state.dialogueOpen) {
+    dialogueHistoryEntries = [];
+  }
+}
+
+function toggleDialogueHistory() {
+  if (!state.dialogueOpen) return;
+  if (state.historyOpen) closeDialogueHistory(false);
+  else openDialogueHistory();
 }
 
 function isVisible(object) {
@@ -1371,66 +2625,63 @@ function pickAt(clientX, clientY) {
   const ndcY = state.isFullscreen ? 0 : -(clientY / window.innerHeight) * 2 + 1;
   raycaster.far = (SCENE_META[state.active] ?? SCENE_META.dorm).rayFar;
   raycaster.setFromCamera({ x: ndcX, y: ndcY }, camera);
-  const hits = raycaster.intersectObjects(activeMeshes(), false);
+  const meshes = activeMeshes().concat(activeHotspotMeshes());
+  const hits = raycaster.intersectObjects(meshes, false);
+  let best = null;
   for (const hit of hits) {
     if (!isVisible(hit.object)) continue;
     if (state.active === 'dining' && hit.distance > 3.9) continue;
-    const item = activeItem(hit.object.userData.interactiveId);
-    if (item) return item;
+    const item = activeItem(hit.object.userData.interactiveId)
+      || activeHotspot(hit.object.userData.hotspotId);
+    if (!item) continue;
+    // Doors and explicit props win when they are effectively in the same
+    // plane as a large furniture proxy; a genuinely nearer hotspot (the
+    // storage pile in front of a toolbox, for example) still wins.
+    if (!best || hit.distance < best.distance - 0.18) {
+      best = { item, distance: hit.distance };
+    }
   }
-  return null;
+  return best?.item ?? null;
+}
+
+function actionHintFor(item) {
+  if (!item) return '';
+  if (item.requiresTablet && !isTabletUnlocked()) return '需要平板';
+  if (item.locked) return '锁着';
+  if (item.kind === 'hotspot') return '查看';
+  if (isSimpleContainer(item)) {
+    const closing = Boolean(item.open || item.target > 0.5);
+    return `${closing ? '关闭' : '打开'} ${item.label || ''}`.trim();
+  }
+  if (isDoorLike(item)) return item.choice === 'stair' ? '前往' : '进入';
+  return '调查';
 }
 
 function setPromptItem(item) {
   state.hovered = item;
-  if (!interactionBadge || !interactionText) return;
+  if (!crosshair) return;
   if (item) {
-    if (state.active === 'lounge' && item.id === 'door.main') {
-      interactionText.textContent = '返回住宿区';
-      crosshair.classList.add('has-target');
-      if (!state.isFullscreen) document.body.classList.add('can-interact');
-    } else if (state.active === 'lounge' && (item.id === 'door.supervisor.male' || item.id === 'reader.male')) {
-      interactionText.textContent = '返回男生区';
-      crosshair.classList.add('has-target');
-      if (!state.isFullscreen) document.body.classList.add('can-interact');
-    } else if (state.active === 'lounge' && (item.id === 'door.supervisor.female' || item.id === 'reader.female')) {
-      interactionText.textContent = '返回女生区';
-      crosshair.classList.add('has-target');
-      if (!state.isFullscreen) document.body.classList.add('can-interact');
-    } else if (item.choice === 'stair') {
-      interactionText.textContent = '进入礼堂 / 1F';
-      crosshair.classList.add('has-target');
-      if (!state.isFullscreen) document.body.classList.add('can-interact');
-    } else if (item.portal) {
-      const portalLabel = item.label.endsWith('门') ? item.label.slice(0, -1) : item.label;
-      interactionText.textContent = `进入${portalLabel}`;
-      crosshair.classList.add('has-target');
-      if (!state.isFullscreen) document.body.classList.add('can-interact');
-    } else if (item.requiresTablet && !isTabletUnlocked()) {
-      interactionText.textContent = `${item.label} · 需刷学生平板`;
-      crosshair.classList.remove('has-target');
-      document.body.classList.remove('can-interact');
-    } else if (item.locked) {
-      interactionText.textContent = item.prompt ? `${item.label} · ${item.prompt}` : `${item.label} · 暂未开放`;
-      crosshair.classList.remove('has-target');
-      document.body.classList.remove('can-interact');
-    } else {
-      const verb = item.target > 0.5 ? '关闭' : '打开';
-      interactionText.textContent = `${verb}${item.label}`;
-      crosshair.classList.add('has-target');
-      if (!state.isFullscreen) document.body.classList.add('can-interact');
+    crosshair.classList.add('has-target');
+    if (!state.isFullscreen) document.body.classList.add('can-interact');
+    if (actionHint) {
+      actionHint.textContent = actionHintFor(item);
+      const x = state.isFullscreen ? window.innerWidth / 2 : state.pointerX;
+      const y = state.isFullscreen ? window.innerHeight / 2 : state.pointerY;
+      actionHint.style.left = `${x + 34}px`;
+      actionHint.style.top = `${y - 64}px`;
+      actionHint.classList.toggle('is-below', y < 64);
+      actionHint.classList.add('visible');
     }
-    interactionBadge.classList.add('visible');
   } else {
-    interactionBadge.classList.remove('visible');
     crosshair.classList.remove('has-target');
     document.body.classList.remove('can-interact');
+    actionHint?.classList.remove('visible');
   }
 }
 
 function refreshHover() {
   hoverDirty = false;
-  if (state.manualOpen) {
+  if (state.controlsOpen || state.dialogueOpen || state.doorFocus) {
     setPromptItem(null);
     return;
   }
@@ -1457,7 +2708,9 @@ function toggleHovered() {
   if (state.active === 'dining') {
     const result = diningScene.toggleInteractive(item.id);
     if (result?.sceneId === 'kitchen') {
-      transitionToScene('kitchen', '餐厅后厨');
+      // Enter the kitchen at its dining-return door, not at the scene's
+      // generic start pose, so the two rooms read as one doorway.
+      transitionToScene('kitchen', '餐厅后厨', DOOR_SPAWNS.kitchen);
     } else if (result?.locked) {
       showToast(lockResultMessage(result), 2400);
     } else if (result) {
@@ -1469,7 +2722,7 @@ function toggleHovered() {
       // Return through the same east-wall kitchen door that was used to enter.
       transitionToScene('dining', '学生餐厅', DOOR_SPAWNS.dining);
     } else if (result?.sceneId === 'coldstore') {
-      transitionToScene('coldstore', '冷库储藏室');
+      transitionToScene('coldstore', '冷库储藏室', DOOR_SPAWNS.coldstore);
     } else {
       return false;
     }
@@ -1590,7 +2843,7 @@ function syncLockHint() {
   lockHint.setAttribute('aria-hidden', visible ? 'false' : 'true');
   if (lockHintText) {
     lockHintText.textContent = state.pointerLockUnavailable
-      ? '鼠标锁定不可用 · 按住左键拖动环顾'
+      ? '鼠标锁定不可用'
       : LOCK_FALLBACK;
   }
 }
@@ -1604,7 +2857,7 @@ async function tryPointerLock(userInitiated = false) {
       await result.catch(() => {
         if (userInitiated) {
           state.pointerLockUnavailable = true;
-          showToast('未捕获鼠标：按住左键仍可拖动环顾。', 2600);
+          showToast('未捕获鼠标，仍可拖动环顾。', 2600);
         }
         syncLockHint();
       });
@@ -1617,7 +2870,7 @@ async function tryPointerLock(userInitiated = false) {
   } catch {
     if (userInitiated) {
       state.pointerLockUnavailable = true;
-      showToast('未捕获鼠标：按住左键仍可拖动环顾。', 2600);
+      showToast('未捕获鼠标，仍可拖动环顾。', 2600);
     }
     syncLockHint();
     return false;
@@ -1627,7 +2880,7 @@ async function tryPointerLock(userInitiated = false) {
 async function toggleFullscreen() {
   if (!document.fullscreenElement) {
     if (!document.fullscreenEnabled) {
-      showToast('当前环境不允许网页全屏，可尝试按 F11。', 3000);
+      showToast('当前环境不允许网页全屏。', 3000);
       return;
     }
     try {
@@ -1639,7 +2892,7 @@ async function toggleFullscreen() {
       if (!state.pointerLocked) await tryPointerLock(false);
     } catch {
       if (document.pointerLockElement) document.exitPointerLock();
-      showToast('浏览器未允许全屏，可尝试按 F11。', 3000);
+      showToast('浏览器未允许全屏。', 3000);
     }
   } else {
     try {
@@ -1706,7 +2959,15 @@ function updateCursorVisual(event) {
 function onPointerDown(event) {
   lastInputAt = performance.now();
   if (event.target === canvas) crosshair?.classList.add('is-clicking');
-  if (!state.ready || state.transitioning || state.manualOpen) return;
+  if (state.dialogueOpen) {
+    if (event.button === 1) {
+      event.preventDefault();
+      toggleDialogueHistory();
+    }
+    return;
+  }
+  if (state.doorFocus) return;
+  if (!state.ready || state.transitioning || state.controlsOpen) return;
   if (event.button === 1) {
     event.preventDefault();
     recenterView();
@@ -1770,6 +3031,8 @@ function onPointerMove(event) {
   state.pointerY = event.clientY;
   state.hasPointerPosition = true;
 
+  if (state.dialogueOpen || state.doorFocus) return;
+
   if (state.isFullscreen) {
     if (state.pointerLocked) {
       if (!state.frozen) look(event.movementX || 0, event.movementY || 0, 0.00215);
@@ -1798,6 +3061,7 @@ function onPointerMove(event) {
 
 function endDrag(event) {
   if (!state.dragging) return;
+  if (state.dialogueOpen || state.doorFocus) return;
   const wasDragging = state.dragging;
   const moved = state.dragMoved;
   const duration = performance.now() - state.dragStartTime;
@@ -1814,7 +3078,7 @@ function endDrag(event) {
     const item = pickAt(event.clientX, event.clientY);
     if (item) {
       state.hovered = item;
-      toggleHovered();
+      handleInteract(event.clientX, event.clientY);
     }
   }
   markHoverDirty();
@@ -1822,29 +3086,56 @@ function endDrag(event) {
 
 function onKeyDown(event) {
   lastInputAt = performance.now();
+  /* F2 随时开关 DIALOGUE LAB，对话中也能用；不占用字符输入。 */
+  if (event.code === 'F2' && !event.repeat) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (dialogueEditor) setDialogueLabVisible(dialogueEditor.hidden);
+    return;
+  }
   const target = event.target;
   const typing = target instanceof HTMLElement
     && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable);
 
-  // The field manual owns H and ESC while it is open, and H opens it
-  // from normal play. Game keys are ignored until it closes.
-  if (!typing && !event.ctrlKey && !event.metaKey && !event.altKey
-    && (event.code === 'KeyH' || event.key === 'h' || event.key === 'H')) {
-    if (!event.repeat && state.ready && !state.transitioning) {
+  if (typing) return;
+
+  if (state.dialogueOpen) {
+    /* 对话期间吞掉 Tab：否则会弹出全屏键位面板盖住对话与选项。 */
+    if (event.code === 'Tab') {
       event.preventDefault();
       event.stopPropagation();
-      setManualOpen(!state.manualOpen);
+      return;
+    }
+    let handled = true;
+    if (event.code === 'KeyW' || event.code === 'ArrowUp') selectDialogueChoice(-1);
+    else if (event.code === 'KeyS' || event.code === 'ArrowDown') selectDialogueChoice(1);
+    else if (event.code === 'KeyF' || event.code === 'KeyE' || event.code === 'Space' || event.code === 'Enter') confirmDialogue();
+    else if (event.code === 'Escape') {
+      if (state.historyOpen) closeDialogueHistory(false);
+      else closeDialogue();
+    } else handled = false;
+    if (handled) {
+      event.preventDefault();
+      event.stopPropagation();
     }
     return;
   }
-  if (state.manualOpen) {
-    if (event.key === 'Escape') {
-      event.preventDefault();
-      event.stopPropagation();
-      setManualOpen(false);
-    }
+
+  if (event.code === 'Tab') {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleControlsOverlay();
     return;
   }
+
+  if (state.controlsOpen && event.key === 'Escape') {
+    event.preventDefault();
+    event.stopPropagation();
+    toggleControlsOverlay(false);
+    return;
+  }
+
+  if (state.doorFocus) return;
 
   if (event.key === 'F1' || event.code === 'F1') {
     event.preventDefault();
@@ -1858,8 +3149,8 @@ function onKeyDown(event) {
     return;
   }
   if (!state.ready || state.transitioning) return;
-  if (event.code === 'KeyE' && !event.repeat) {
-    if (toggleHovered()) event.preventDefault();
+  if ((event.code === 'KeyF' || event.code === 'KeyE') && !event.repeat) {
+    if (handleInteract()) event.preventDefault();
     return;
   }
   if (event.key === 'F11') {
@@ -1940,6 +3231,7 @@ function animate(now) {
   const dt = Math.min(0.05, frameMs / 1000);
   lastFrameTime = now;
   elapsedTime += dt;
+  updateDoorFocus(dt);
 
   if (state.active === 'dining') {
     diningControls.update(dt);
@@ -1981,6 +3273,10 @@ function animate(now) {
     residenceControls.update(dt);
     residenceScene.update(dt, elapsedTime);
     if (residenceControls.getSpeed() > 0.02) markHoverDirty();
+  } else if (state.active === 'arcade') {
+    arcadeControls.update(dt);
+    arcadeScene.update(dt, elapsedTime);
+    if (arcadeControls.getSpeed() > 0.02) markHoverDirty();
   } else {
     updateDormRecenter(dt);
     dormScene.update(dt, elapsedTime);
@@ -2019,6 +3315,7 @@ function getView() {
   if (state.active === 'infirmary') return infirmaryControls.getView();
   if (state.active === 'corridor') return corridorControls.getView();
   if (state.active === 'residence') return residenceControls.getView();
+  if (state.active === 'arcade') return arcadeControls.getView();
   return {
     x: dormHome.position.x,
     z: dormHome.position.z,
@@ -2110,6 +3407,14 @@ function setView(view = {}) {
       yaw: typeof view.yaw === 'number' ? view.yaw : current.yaw,
       pitch: typeof view.pitch === 'number' ? view.pitch : current.pitch,
     });
+  } else if (state.active === 'arcade') {
+    const current = arcadeControls.getView();
+    arcadeControls.setView({
+      x: typeof view.x === 'number' ? view.x : current.x,
+      z: typeof view.z === 'number' ? view.z : current.z,
+      yaw: typeof view.yaw === 'number' ? view.yaw : current.yaw,
+      pitch: typeof view.pitch === 'number' ? view.pitch : current.pitch,
+    });
   } else {
     if (typeof view.yaw === 'number') dormYaw = view.yaw;
     if (typeof view.pitch === 'number') {
@@ -2192,6 +3497,13 @@ function resetView() {
       z: RESIDENCE_START.z,
       yaw: RESIDENCE_START.yaw,
       pitch: RESIDENCE_START.pitch,
+    });
+  } else if (state.active === 'arcade') {
+    arcadeControls.setView({
+      x: ARCADE_START.x,
+      z: ARCADE_START.z,
+      yaw: ARCADE_START.yaw,
+      pitch: ARCADE_START.pitch,
     });
   } else {
     dormYaw = dormHome.yaw;
@@ -2289,6 +3601,7 @@ function loadImage(url) {
 
 async function boot() {
   if (window.location.protocol === 'file:') return;
+  initDialogueLab();
   await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
 
   try {
@@ -2448,6 +3761,7 @@ async function boot() {
     get infirmary() { return residentScenes.get('infirmary')?.instance ?? null; },
     get corridor() { return residentScenes.get('residence')?.instance ?? null; },
     get residence() { return residentScenes.get('residence')?.instance ?? null; },
+    get arcade() { return residentScenes.get('arcade')?.instance ?? null; },
     kitchenControls,
     coldStoreControls,
     storageControls,
@@ -2457,6 +3771,7 @@ async function boot() {
     infirmaryControls,
     corridorControls,
     residenceControls,
+    arcadeControls,
     getScene: () => state.active,
     setScene: (name) => setScene(name),
     setView,
@@ -2503,7 +3818,10 @@ async function boot() {
     getInteractives,
     getStats,
   };
+  installDialogueDebugApi();
   window.__PREVIEW_READY__ = true;
+  /* URL 直达放在 ready 之后：?dlg= 需要场景控制已就绪才能安全冻结/恢复。 */
+  applyDebugQuery();
   requestAnimationFrame(animate);
 
   // Warm the room behind the current one once the first seconds of input
@@ -2531,6 +3849,11 @@ function attachEvents() {
   document.addEventListener('fullscreenchange', onFullscreenChange);
   document.addEventListener('pointerlockchange', onPointerLockChange);
   document.addEventListener('contextmenu', (event) => {
+    if (state.dialogueOpen) {
+      event.preventDefault();
+      closeDialogue();
+      return;
+    }
     if (event.target === canvas || state.isFullscreen || state.pointerLocked) event.preventDefault();
   });
   document.addEventListener('mousedown', (event) => {
@@ -2550,21 +3873,58 @@ function attachEvents() {
     helpButton.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      setManualOpen(!state.manualOpen);
+      toggleControlsOverlay(!state.controlsOpen);
     });
   }
-  if (howtoClose) {
-    howtoClose.addEventListener('click', (event) => {
+  if (dialogueBox) {
+    dialogueBox.addEventListener('click', (event) => {
+      if (event.target.closest('button')) return;
+      confirmDialogue();
+    });
+    dialogueBox.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      closeDialogue();
+    });
+    dialogueBox.addEventListener('pointerdown', (event) => {
+      if (event.button === 1) {
+        event.preventDefault();
+        toggleDialogueHistory();
+      }
+    });
+  }
+  if (dialogueOptions) {
+    dialogueOptions.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      closeDialogue();
+    });
+    dialogueOptions.addEventListener('pointerdown', (event) => {
+      if (event.button === 1) {
+        event.preventDefault();
+        toggleDialogueHistory();
+      }
+    });
+  }
+  if (controlsClose) {
+    controlsClose.addEventListener('click', (event) => {
       event.preventDefault();
       event.stopPropagation();
-      setManualOpen(false);
+      toggleControlsOverlay(false);
     });
   }
-  if (howto) {
-    howto.addEventListener('click', (event) => {
-      if (event.target === howto) setManualOpen(false);
+  if (historyClose) {
+    historyClose.addEventListener('click', (event) => {
+      event.preventDefault();
+      event.stopPropagation();
+      closeDialogueHistory(false);
     });
   }
+  window.addEventListener('wheel', (event) => {
+    if (!state.dialogueOpen) return;
+    if (event.target instanceof Node && dialogueHistory?.contains(event.target)) return;
+    event.preventDefault();
+    if (!state.historyOpen) openDialogueHistory();
+    if (historyList) historyList.scrollTop += event.deltaY;
+  }, { passive: false });
   if (coordButton) {
     coordButton.addEventListener('click', (event) => {
       event.preventDefault();

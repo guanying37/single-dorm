@@ -1,0 +1,40 @@
+{
+  "info": {
+    "view": {
+      "x": 4.8,
+      "y": 1.8,
+      "z": 4.26,
+      "yaw": 17.2,
+      "pitch": -0.7
+    },
+    "stats": {
+      "calls": 86,
+      "triangles": 180042,
+      "fps": 60,
+      "textures": 20,
+      "geometries": 68,
+      "batches": 64,
+      "lights": 18,
+      "mirrorMeshes": 7,
+      "cabinets": 15,
+      "racers": 2,
+      "claws": 3
+    },
+    "meshes": 74,
+    "lights": 14,
+    "sceneChildren": 2,
+    "coordinates": "scene=arcade mode=walk x=4.80 y=1.80 z=4.26 yaw=17.2° pitch=-0.7°"
+  },
+  "controls": {
+    "walk": {
+      "x": 3.79,
+      "z": 1.01,
+      "speed": 3.6
+    },
+    "pitchUp": 82,
+    "pitchDown": -82,
+    "roll": 0
+  },
+  "errors": [],
+  "warnings": []
+}
